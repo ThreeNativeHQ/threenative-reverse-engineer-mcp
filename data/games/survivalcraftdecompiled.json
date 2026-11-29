@@ -1,0 +1,1161 @@
+{
+  "version": 1,
+  "id": "survivalcraftdecompiled",
+  "title": "Survivalcraft 2.2 (decompiled reference)",
+  "repo": "https://github.com/Hetchell/SurvivalcraftDecompiled",
+  "sha": "e2b52042f8ecd2b7b6fe552deea1bd06bcbe30da",
+  "nodes": [
+    {
+      "id": "nutrition",
+      "name": "Food and exertion",
+      "purpose": "Uses movement, consumption and fatigue to maintain survival reserves.",
+      "paths": [
+        "Survivalcraft/Game/ComponentVitalStats.cs",
+        "Survivalcraft/Game/ComponentBody.cs"
+      ],
+      "functions": [
+        {
+          "name": "Eat",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            100,
+            168
+          ]
+        },
+        {
+          "name": "Update",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            177,
+            189
+          ]
+        },
+        {
+          "name": "UpdateFood",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            254,
+            325
+          ]
+        },
+        {
+          "name": "UpdateStamina",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            328,
+            405
+          ]
+        },
+        {
+          "name": "UpdateSleep",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            408,
+            485
+          ]
+        },
+        {
+          "name": "ApplyDensityModifier",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            681,
+            689
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "weather",
+      "name": "Local weather and surface change",
+      "purpose": "Turns terrain height and climate into local precipitation and terrain transitions.",
+      "paths": [
+        "Survivalcraft/Game/SubsystemWeather.cs",
+        "Survivalcraft/Game/IceBlock.cs",
+        "Survivalcraft/Game/SnowBlock.cs",
+        "Survivalcraft/Game/WaterBlock.cs"
+      ],
+      "functions": [
+        {
+          "name": "GetPrecipitationShaftInfo",
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "lines": [
+            74,
+            104
+          ]
+        },
+        {
+          "name": "GetTemperatureAdjustmentAtHeight",
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "lines": [
+            131,
+            134
+          ]
+        },
+        {
+          "name": "FreezeThawAndDepositSnow",
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "lines": [
+            362,
+            414
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "thermal",
+      "name": "Wetness and body temperature",
+      "purpose": "Processes immersion, rain, clothing and thermal injury on a living character.",
+      "paths": [
+        "Survivalcraft/Game/ComponentVitalStats.cs",
+        "Survivalcraft/Game/SubsystemWeather.cs"
+      ],
+      "functions": [
+        {
+          "name": "UpdateTemperature",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            488,
+            614
+          ]
+        },
+        {
+          "name": "UpdateWetness",
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "lines": [
+            617,
+            678
+          ]
+        }
+      ],
+      "dependsOn": [
+        "weather"
+      ]
+    },
+    {
+      "id": "creatures",
+      "name": "Creature steering and pursuit",
+      "purpose": "Steers active creatures around bodies and terrain, with herd and pursuit behaviors.",
+      "paths": [
+        "Survivalcraft/Game/ComponentPilot.cs",
+        "Survivalcraft/Game/ComponentHerdBehavior.cs",
+        "Survivalcraft/Game/ComponentChaseBehavior.cs"
+      ],
+      "functions": [
+        {
+          "name": "IsTerrainSafeToGo",
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "lines": [
+            238,
+            277
+          ]
+        },
+        {
+          "name": "FindNearestBodyInFront",
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "lines": [
+            280,
+            303
+          ]
+        },
+        {
+          "name": "AvoidNearestBody",
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "lines": [
+            306,
+            326
+          ]
+        },
+        {
+          "name": "FindHerdCenter",
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "lines": [
+            58,
+            88
+          ]
+        },
+        {
+          "name": "Load",
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "lines": [
+            102,
+            186
+          ]
+        },
+        {
+          "name": "FindTarget",
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "lines": [
+            271,
+            292
+          ]
+        },
+        {
+          "name": "ScoreTarget",
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "lines": [
+            295,
+            311
+          ]
+        },
+        {
+          "name": "IsTargetInWater",
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "lines": [
+            314,
+            317
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "hunger-by-effort",
+      "node": "nutrition",
+      "name": "Swimming costs more food than walking",
+      "summary": "Immersion changes the incremental food cost of movement.",
+      "behavior": "When survival mechanics are enabled outside creative mode, drain food by elapsed game time and the player hunger factor. Walking effort adds to this base, with a higher rate while swimming or submerged. Jump input adds a discrete charge and digging adds another time-based charge. An awake character at zero food takes periodic hunger damage.",
+      "constants": [
+        {
+          "name": "Baseline time divisor",
+          "value": 2880,
+          "unit": "game seconds per full food reserve at unit hunger factor",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:266"
+        },
+        {
+          "name": "Swimming effort divisor",
+          "value": 1440,
+          "unit": "game seconds per full food reserve at unit effort and hunger factor",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:269"
+        },
+        {
+          "name": "Jump charge divisor",
+          "value": 1200,
+          "unit": "jump-order units per full food reserve at unit hunger factor",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:275"
+        },
+        {
+          "name": "Starvation cadence",
+          "value": 50,
+          "unit": "game seconds",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:284"
+        },
+        {
+          "name": "Starvation hit",
+          "value": 0.05,
+          "unit": "health fraction per starvation event",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:286"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 254
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 261
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 263
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 267
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 275
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 280
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "movement"
+      ],
+      "tags": [
+        "food",
+        "hunger",
+        "exertion"
+      ]
+    },
+    {
+      "id": "repeated-food-sickness",
+      "node": "nutrition",
+      "name": "Repeated meals build food-specific satiation",
+      "summary": "Eating the same food repeatedly can cause sickness even when it has no intrinsic sickness chance.",
+      "behavior": "The default eating path tracks a recent consumption score for each block type. Each accepted meal adds at least the minimum score. A randomized check uses the item sickness probability, while exceeding the accumulated-score cutoff can also start sickness. A regular game-time event decreases every score and removes entries that reach zero.",
+      "constants": [
+        {
+          "name": "Food fullness gate",
+          "value": 0.98,
+          "unit": "normalized food reserve checked per bite",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:119"
+        },
+        {
+          "name": "Minimum score addition",
+          "value": 0.5,
+          "unit": "satiation units per accepted bite",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:132"
+        },
+        {
+          "name": "Sickness score cutoff",
+          "value": 3.5,
+          "unit": "satiation units checked per accepted bite",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:162"
+        },
+        {
+          "name": "Decay cadence",
+          "value": 1,
+          "unit": "game seconds",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:309"
+        },
+        {
+          "name": "Decay amount",
+          "value": 0.00041666668,
+          "unit": "satiation units per decay event",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:316"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 100
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 119
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 129
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 162
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 309
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 316
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "food"
+      ],
+      "tags": [
+        "satiety",
+        "sickness",
+        "diet"
+      ]
+    },
+    {
+      "id": "swim-exhaustion",
+      "node": "nutrition",
+      "name": "Low stamina can make swimmers lose buoyancy",
+      "summary": "Exertion can turn a long swim into periodic damage and intermittent sinking.",
+      "behavior": "Stamina regenerates over game time and spends reserve on jumping and movement. The swimming and submerged branches continue spending reserve even at zero walk input. Below the severe threshold, a swimmer takes periodic damage and may receive a jump order. Low stamina also raises the chance that the noise check adds a temporary density modifier to the body.",
+      "constants": [
+        {
+          "name": "Regeneration",
+          "value": 0.07,
+          "unit": "normalized stamina per game second",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:348"
+        },
+        {
+          "name": "Severe exhaustion cutoff",
+          "value": 0.1,
+          "unit": "normalized stamina checked per update, rate unverified",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:366"
+        },
+        {
+          "name": "Swim damage cadence",
+          "value": 5,
+          "unit": "game seconds",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:370"
+        },
+        {
+          "name": "Swim damage",
+          "value": 0.05,
+          "unit": "health fraction per swim exhaustion event",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:372"
+        },
+        {
+          "name": "Density penalty",
+          "value": 0.6,
+          "unit": "body density units applied while the exhaustion test is true",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:401"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 328
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 348
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 350
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 366
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 398
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 681
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentBody.cs",
+          "line": 474
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "movement",
+        "physics"
+      ],
+      "tags": [
+        "swimming",
+        "stamina",
+        "buoyancy"
+      ]
+    },
+    {
+      "id": "fatigue-blackouts",
+      "node": "nutrition",
+      "name": "Sleep debt causes escalating blackouts",
+      "summary": "Very low rest can interrupt sight before the character falls asleep.",
+      "behavior": "Sleeping at full sleep factor refills the rest reserve. When awake outside the immersion and recent-attack exclusions, the reserve drains over elapsed game time. Under the blackout threshold, a random check scaled by elapsed time can darken the view, with a longer candidate duration below the lower threshold. At zero, an awake player enters sleep.",
+      "constants": [
+        {
+          "name": "Full sleep recovery rate",
+          "value": 0.05,
+          "unit": "normalized rest per game second",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:417"
+        },
+        {
+          "name": "Awake drain divisor",
+          "value": 1800,
+          "unit": "game seconds per full rest reserve",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:430"
+        },
+        {
+          "name": "Blackout gate",
+          "value": 0.075,
+          "unit": "normalized rest checked per update, rate unverified",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:449"
+        },
+        {
+          "name": "Long blackout gate",
+          "value": 0.0375,
+          "unit": "normalized rest checked per update, rate unverified",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:452"
+        },
+        {
+          "name": "Long blackout maximum",
+          "value": 6,
+          "unit": "seconds per blackout duration draw",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:452"
+        },
+        {
+          "name": "Recent-attack exclusion",
+          "value": 10,
+          "unit": "game seconds after a recorded attack",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:424"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 408
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 419
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 424
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 449
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 459
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 473
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "rest"
+      ],
+      "tags": [
+        "sleep",
+        "fatigue",
+        "blackout"
+      ]
+    },
+    {
+      "id": "body-wetness-and-drying",
+      "node": "thermal",
+      "name": "Water, rain and heat compete over character wetness",
+      "summary": "Swimming and exposed rain add wetness while warmer locations remove it faster.",
+      "behavior": "Above the immersion threshold, blend wetness toward twice the immersed fraction using an elapsed-time factor. At or above the rain shaft boundary, add rain intensity times the wetting rate. Then subtract elapsed time divided by a temperature-selected drying duration, even on updates that add moisture. The reserve stays clamped to its normalized range.",
+      "constants": [
+        {
+          "name": "Immersion gate",
+          "value": 0.2,
+          "unit": "fraction of body immersed per wetness evaluation",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:620"
+        },
+        {
+          "name": "Immersion blend gain",
+          "value": 3,
+          "unit": "per game second before clamping",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:623"
+        },
+        {
+          "name": "Rain wetting",
+          "value": 0.05,
+          "unit": "normalized wetness per game second at full rain",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:631"
+        },
+        {
+          "name": "Default drying time",
+          "value": 180,
+          "unit": "game seconds per full wetness reserve",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:633"
+        },
+        {
+          "name": "Hottest drying time",
+          "value": 30,
+          "unit": "game seconds per full wetness reserve above the hottest tier",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:644"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 77
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 617
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 620
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 628
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 633
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 646
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 74
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "weather"
+      ],
+      "tags": [
+        "wetness",
+        "water",
+        "rain",
+        "evaporation"
+      ]
+    },
+    {
+      "id": "insulation-and-thermal-inertia",
+      "node": "thermal",
+      "name": "Soaked clothing makes the body track local temperature",
+      "summary": "Wetness can largely remove the insulation used by periodic terrain temperature samples.",
+      "behavior": "Use a clamped multiple of wetness to blend the insulation multiplier from full value down to its wet floor. Sample an environment target and heat flux at the character cell with a recurring, character-offset event. Each survival update moves body temperature toward that target by a clamped elapsed-time factor that increases with flux. The living-player update calculates temperature before applying that update’s wetness change.",
+      "constants": [
+        {
+          "name": "Wetness gain",
+          "value": 4,
+          "unit": "dimensionless factor per insulation evaluation",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:492"
+        },
+        {
+          "name": "Wet insulation floor",
+          "value": 0.05,
+          "unit": "fraction of clothing insulation per calculation",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:492"
+        },
+        {
+          "name": "Environment sampling cadence",
+          "value": 2,
+          "unit": "game seconds",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:509"
+        },
+        {
+          "name": "Base approach factor",
+          "value": 0.01,
+          "unit": "per game second before heat flux and clamping",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:519"
+        },
+        {
+          "name": "Heat-flux contribution",
+          "value": 0.005,
+          "unit": "per game second per heat-flux unit before clamping",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:519"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 177
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 488
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 492
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 509
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 516
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "weather"
+      ],
+      "tags": [
+        "temperature",
+        "insulation",
+        "heat-transfer"
+      ]
+    },
+    {
+      "id": "thermal-damage-and-blackout",
+      "node": "thermal",
+      "name": "Extreme cold injures while extreme heat can black out vision",
+      "summary": "Cold and heat use different thresholds and feedback.",
+      "behavior": "At the cold floor the update requests a full health hit. Below the less severe cold threshold, it requests a smaller hit on the injury cadence. At the hot ceiling it requests periodic damage and schedules a separate timed blackout. A lower hot band can produce a shorter blackout without the same damage branch.",
+      "constants": [
+        {
+          "name": "Cold damage threshold",
+          "value": 3,
+          "unit": "internal temperature units tested per update, rate unverified",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:530"
+        },
+        {
+          "name": "Temperature ceiling",
+          "value": 24,
+          "unit": "internal temperature units tested per update, rate unverified",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:551"
+        },
+        {
+          "name": "Damage cadence",
+          "value": 10,
+          "unit": "game seconds for nonfatal cold and extreme heat",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:532"
+        },
+        {
+          "name": "Thermal damage",
+          "value": 0.05,
+          "unit": "health fraction per injury event",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:534"
+        },
+        {
+          "name": "Extreme heat blackout cadence",
+          "value": 8,
+          "unit": "game seconds",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:559"
+        },
+        {
+          "name": "Extreme heat blackout duration floor",
+          "value": 6,
+          "unit": "game seconds on a scheduled blackout",
+          "source": "Survivalcraft/Game/ComponentVitalStats.cs:561"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 526
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 530
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 551
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 559
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 565
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentVitalStats.cs",
+          "line": 573
+        }
+      ],
+      "capabilities": [
+        "survival",
+        "health"
+      ],
+      "tags": [
+        "temperature",
+        "cold",
+        "heat",
+        "blackout"
+      ]
+    },
+    {
+      "id": "altitude-precipitation",
+      "node": "weather",
+      "name": "Elevation and humidity determine where precipitation reaches the ground",
+      "summary": "Columns under one storm can see rain, snow or dry conditions.",
+      "behavior": "Read seasonal temperature and the top terrain height, then apply the rounded height adjustment. Above the reference elevation, the correction cools quadratically. Below it, the correction warms linearly. A frozen column uses snow. A nonfrozen column uses rain only if the seasonal temperature or humidity passes its separate gate. The shaft starts one cell above the terrain top.",
+      "constants": [
+        {
+          "name": "Reference elevation",
+          "value": 64,
+          "unit": "terrain cells sampled per precipitation evaluation",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:133"
+        },
+        {
+          "name": "High-altitude cooling coefficient",
+          "value": -0.0008,
+          "unit": "internal temperature units per squared cell above reference elevation per sample",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:133"
+        },
+        {
+          "name": "Low-altitude warming coefficient",
+          "value": 0.1,
+          "unit": "internal temperature units per cell below reference elevation per sample",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:133"
+        },
+        {
+          "name": "Rain temperature gate",
+          "value": 8,
+          "unit": "seasonal temperature units per shaft evaluation",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:89"
+        },
+        {
+          "name": "Rain humidity gate",
+          "value": 8,
+          "unit": "seasonal humidity units per shaft evaluation",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:89"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 74
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 79
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 89
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 131
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 137
+        }
+      ],
+      "capabilities": [
+        "weather",
+        "terrain"
+      ],
+      "tags": [
+        "altitude",
+        "precipitation",
+        "rain",
+        "snow"
+      ]
+    },
+    {
+      "id": "shore-ice-and-snow",
+      "node": "weather",
+      "name": "Living terrain freezes at shores and gains snow on supported surfaces",
+      "summary": "A climate change can alter the blocks that the character crosses.",
+      "behavior": "At the end of scanning a chunk in living environments, probabilistically sample surface columns. In a snow column, turn top water into ice if a cardinal neighbor at the same height is neither air nor water. Other supporting surfaces receive snow above sufficient intensity, with a coordinate-based ice exception. When the shaft is no longer classified as snow, remove top snow or ice.",
+      "constants": [
+        {
+          "name": "Chunk width and depth",
+          "value": 16,
+          "unit": "terrain cells on each horizontal axis per chunk scan",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:365"
+        },
+        {
+          "name": "Snow cover intensity gate",
+          "value": 0.5,
+          "unit": "normalized precipitation intensity tested per sampled surface",
+          "source": "Survivalcraft/Game/SubsystemWeather.cs:395"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 332
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 362
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 369
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 377
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 390
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 395
+        },
+        {
+          "path": "Survivalcraft/Game/SubsystemWeather.cs",
+          "line": 400
+        },
+        {
+          "path": "Survivalcraft/Game/IceBlock.cs",
+          "line": 9
+        },
+        {
+          "path": "Survivalcraft/Game/SnowBlock.cs",
+          "line": 47
+        },
+        {
+          "path": "Survivalcraft/Game/WaterBlock.cs",
+          "line": 26
+        }
+      ],
+      "capabilities": [
+        "weather",
+        "terrain"
+      ],
+      "tags": [
+        "ice",
+        "snow",
+        "terrain",
+        "surface"
+      ]
+    },
+    {
+      "id": "terrain-risk-probe",
+      "node": "creatures",
+      "name": "Creature movement checks hazards and vertical support",
+      "summary": "A movement candidate can be rejected even if it points directly at the goal.",
+      "behavior": "Sample the forward-side cells and probe beneath them for block avoidance flags. A flagged block rejects the movement, while an ordinary collision stops that column search. Then inspect the projected forward column for acceptable support, allowing a greater downward probe when the current behavior takes risks.",
+      "constants": [
+        {
+          "name": "Hazard search depth",
+          "value": -2,
+          "unit": "terrain-cell offset from the projected height per directional test",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:247"
+        },
+        {
+          "name": "Ordinary support search depth",
+          "value": 5,
+          "unit": "terrain cells below the projected position per step test",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:265"
+        },
+        {
+          "name": "Risk-taking support search depth",
+          "value": 7,
+          "unit": "terrain cells below the projected position per step test",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:265"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 148
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 238
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 247
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 263
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 265
+        }
+      ],
+      "capabilities": [
+        "ai",
+        "movement",
+        "terrain"
+      ],
+      "tags": [
+        "navigation",
+        "hazard",
+        "cliffs"
+      ]
+    },
+    {
+      "id": "short-range-body-avoidance",
+      "node": "creatures",
+      "name": "Steering detours around a nearby body",
+      "summary": "A creature can bend its immediate destination away from a blocking actor.",
+      "behavior": "Cache nearby body candidates and select the nearest body ahead in the horizontal plane inside a vertical tolerance. If the body is eligible for avoidance and lies too close to the planned segment, propose a detour based on both body widths. Accept the detour only while it still points sufficiently forward. Preserve planned horizontal travel length and destination height.",
+      "constants": [
+        {
+          "name": "Nearby body cache refresh",
+          "value": 0.5,
+          "unit": "game seconds",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:284"
+        },
+        {
+          "name": "Nearby body search radius",
+          "value": 4,
+          "unit": "world units in the horizontal plane per cache refresh",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:286"
+        },
+        {
+          "name": "Vertical tolerance",
+          "value": 1.1,
+          "unit": "world units per candidate test",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:292"
+        },
+        {
+          "name": "Body width gain",
+          "value": 0.72,
+          "unit": "dimensionless multiplier per clearance calculation",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:312"
+        },
+        {
+          "name": "Forward dot cutoff",
+          "value": 0.5,
+          "unit": "unitless dot product per detour acceptance test",
+          "source": "Survivalcraft/Game/ComponentPilot.cs:319"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 109
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 280
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 292
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 306
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 315
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentPilot.cs",
+          "line": 319
+        }
+      ],
+      "capabilities": [
+        "ai",
+        "movement",
+        "physics"
+      ],
+      "tags": [
+        "navigation",
+        "steering",
+        "collision"
+      ]
+    },
+    {
+      "id": "herd-regrouping",
+      "node": "creatures",
+      "name": "Separated animals raise their priority to regroup",
+      "summary": "The further a creature strays, the more urgency the herd behavior receives.",
+      "behavior": "Average positions of living nearby creatures with the same herd identifier. When inactive, sample distance to that center on an offset periodic check and raise priority at successively larger distances. On entering the herd state, choose a path toward the center when still separated. Higher priority uses faster movement, and the highest tier permits a larger search budget.",
+      "constants": [
+        {
+          "name": "Regroup check cadence",
+          "value": 1,
+          "unit": "game seconds per inactive herd check",
+          "source": "Survivalcraft/Game/ComponentHerdBehavior.cs:117"
+        },
+        {
+          "name": "First urgency distance",
+          "value": 10,
+          "unit": "world units from the herd center per priority check",
+          "source": "Survivalcraft/Game/ComponentHerdBehavior.cs:123"
+        },
+        {
+          "name": "Highest urgency distance",
+          "value": 20,
+          "unit": "world units from the herd center per priority check",
+          "source": "Survivalcraft/Game/ComponentHerdBehavior.cs:135"
+        },
+        {
+          "name": "Herd state movement gate",
+          "value": 6,
+          "unit": "world units from the herd center on state entry",
+          "source": "Survivalcraft/Game/ComponentHerdBehavior.cs:158"
+        },
+        {
+          "name": "High-priority path search budget",
+          "value": 100,
+          "unit": "candidate path positions per destination request",
+          "source": "Survivalcraft/Game/ComponentHerdBehavior.cs:161"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "line": 58
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "line": 69
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "line": 115
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "line": 123
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "line": 135
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentHerdBehavior.cs",
+          "line": 155
+        }
+      ],
+      "capabilities": [
+        "ai",
+        "movement"
+      ],
+      "tags": [
+        "herd",
+        "navigation",
+        "regrouping"
+      ]
+    },
+    {
+      "id": "pursuit-target-selection",
+      "node": "creatures",
+      "name": "Water-bound predators prefer eligible nearby targets",
+      "summary": "Target scoring combines a gameplay eligibility filter with actual 3D distance.",
+      "behavior": "Gather candidates in the horizontal search area, then score each by distance remaining inside the full three-dimensional range. Exclude dead and unregistered targets and apply difficulty or creature-category gates to new targets. Water predators and other water creatures require immersion, which can be inherited from a parent body or a body under the target. Select the highest positive score.",
+      "constants": [
+        {
+          "name": "Minimum selected score",
+          "value": 0,
+          "unit": "world units of range remaining, tested as a strict lower bound per search",
+          "source": "Survivalcraft/Game/ComponentChaseBehavior.cs:275"
+        },
+        {
+          "name": "Immersion threshold",
+          "value": 0,
+          "unit": "world units of depth tested as a strict lower bound per water eligibility check",
+          "source": "Survivalcraft/Game/ComponentChaseBehavior.cs:316"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "line": 271
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "line": 283
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "line": 295
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "line": 302
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "line": 304
+        },
+        {
+          "path": "Survivalcraft/Game/ComponentChaseBehavior.cs",
+          "line": 314
+        }
+      ],
+      "capabilities": [
+        "ai",
+        "creatures"
+      ],
+      "tags": [
+        "pursuit",
+        "targeting",
+        "water"
+      ]
+    }
+  ]
+}
