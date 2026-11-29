@@ -1,0 +1,1322 @@
+{
+  "version": 1,
+  "id": "minetest-game",
+  "title": "Minetest Game",
+  "repo": "https://github.com/luanti-org/minetest_game",
+  "sha": "9e895af6e9feb98332fa1a778001442f5669bc20",
+  "nodes": [
+    {
+      "id": "tools",
+      "name": "Hand and tool definitions",
+      "purpose": "Data tables for the bare hand and every pickaxe, shovel, axe and sword tier: dig times per node group rating, uses, maximum level, punch interval and damage. The tool recipes are generated from one material table.",
+      "paths": [
+        "mods/default/tools.lua"
+      ],
+      "functions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "world-nodes",
+      "name": "Terrain, liquid and utility node definitions",
+      "purpose": "Group ratings and physical flags of the base nodes: stone, ores, dirt, sand, trees, ice, water, lava and ladders.",
+      "paths": [
+        "mods/default/nodes.lua"
+      ],
+      "functions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "crafting-data",
+      "name": "Craft, cooking and fuel recipes",
+      "purpose": "Recipe tables for wood planks, sticks, torches, smelting, fuel burn times and the tool repair rule.",
+      "paths": [
+        "mods/default/crafting.lua",
+        "mods/default/craftitems.lua",
+        "mods/default/torch.lua"
+      ],
+      "functions": [],
+      "dependsOn": [
+        "tools"
+      ]
+    },
+    {
+      "id": "furnace",
+      "name": "Furnace node timer",
+      "purpose": "The furnace block that burns fuel and cooks one input stack into an output list on a one-second node timer.",
+      "paths": [
+        "mods/default/furnace.lua"
+      ],
+      "functions": [
+        {
+          "name": "furnace_node_timer",
+          "path": "mods/default/furnace.lua",
+          "lines": [
+            126,
+            352
+          ]
+        }
+      ],
+      "dependsOn": [
+        "crafting-data"
+      ]
+    },
+    {
+      "id": "world-simulation",
+      "name": "Lava cooling and tree growth",
+      "purpose": "Active block modifiers and node timers that change the world without player input: lava turning to stone and saplings growing into trees.",
+      "paths": [
+        "mods/default/functions.lua",
+        "mods/default/trees.lua"
+      ],
+      "functions": [
+        {
+          "name": "default.cool_lava",
+          "path": "mods/default/functions.lua",
+          "lines": [
+            155,
+            163
+          ]
+        },
+        {
+          "name": "default.can_grow",
+          "path": "mods/default/trees.lua",
+          "lines": [
+            14,
+            27
+          ]
+        },
+        {
+          "name": "default.on_grow_failed",
+          "path": "mods/default/trees.lua",
+          "lines": [
+            29,
+            31
+          ]
+        },
+        {
+          "name": "default.grow_sapling",
+          "path": "mods/default/trees.lua",
+          "lines": [
+            550,
+            566
+          ]
+        }
+      ],
+      "dependsOn": [
+        "world-nodes"
+      ]
+    },
+    {
+      "id": "beds",
+      "name": "Beds: night skip and respawn point",
+      "purpose": "Sleeping in a bed at night, the majority vote that skips the night and the bed as a respawn position.",
+      "paths": [
+        "mods/beds/functions.lua",
+        "mods/beds/init.lua"
+      ],
+      "functions": [
+        {
+          "name": "check_in_beds",
+          "path": "mods/beds/functions.lua",
+          "lines": [
+            47,
+            61
+          ]
+        },
+        {
+          "name": "update_formspecs",
+          "path": "mods/beds/functions.lua",
+          "lines": [
+            197,
+            218
+          ]
+        },
+        {
+          "name": "beds.skip_night",
+          "path": "mods/beds/functions.lua",
+          "lines": [
+            230,
+            232
+          ]
+        },
+        {
+          "name": "schedule_update",
+          "path": "mods/beds/functions.lua",
+          "lines": [
+            235,
+            252
+          ]
+        },
+        {
+          "name": "beds.on_rightclick",
+          "path": "mods/beds/functions.lua",
+          "lines": [
+            272,
+            306
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "farming",
+      "name": "Farming: soil, seeds and crop stages",
+      "purpose": "Hoed soil that gets wet near water, seed placement on soil and timed crop growth through stages with light limits.",
+      "paths": [
+        "mods/farming/api.lua",
+        "mods/farming/init.lua",
+        "mods/farming/nodes.lua"
+      ],
+      "functions": [
+        {
+          "name": "tick",
+          "path": "mods/farming/api.lua",
+          "lines": [
+            124,
+            126
+          ]
+        },
+        {
+          "name": "farming.place_seed",
+          "path": "mods/farming/api.lua",
+          "lines": [
+            133,
+            190
+          ]
+        },
+        {
+          "name": "farming.grow_plant",
+          "path": "mods/farming/api.lua",
+          "lines": [
+            198,
+            257
+          ]
+        },
+        {
+          "name": "farming.register_plant",
+          "path": "mods/farming/api.lua",
+          "lines": [
+            260,
+            406
+          ]
+        }
+      ],
+      "dependsOn": [
+        "world-nodes"
+      ]
+    },
+    {
+      "id": "fire",
+      "name": "Fire spread",
+      "purpose": "The flame node and the two periodic rules that light flammable nodes near igniters and burn them away.",
+      "paths": [
+        "mods/fire/init.lua"
+      ],
+      "functions": [
+        {
+          "name": "flame_fire_node.on_timer",
+          "path": "mods/fire/init.lua",
+          "lines": [
+            63,
+            70
+          ]
+        }
+      ],
+      "dependsOn": [
+        "world-nodes"
+      ]
+    },
+    {
+      "id": "tnt",
+      "name": "TNT explosions",
+      "purpose": "Fused explosive blocks, chain merging of nearby charges, a noisy spherical crater, drops and knockback damage on players and entities.",
+      "paths": [
+        "mods/tnt/init.lua"
+      ],
+      "functions": [
+        {
+          "name": "calc_velocity",
+          "path": "mods/tnt/init.lua",
+          "lines": [
+            131,
+            162
+          ]
+        },
+        {
+          "name": "entity_physics",
+          "path": "mods/tnt/init.lua",
+          "lines": [
+            164,
+            212
+          ]
+        },
+        {
+          "name": "tnt_explode",
+          "path": "mods/tnt/init.lua",
+          "lines": [
+            295,
+            431
+          ]
+        },
+        {
+          "name": "tnt.boom",
+          "path": "mods/tnt/init.lua",
+          "lines": [
+            433,
+            456
+          ]
+        }
+      ],
+      "dependsOn": [
+        "fire"
+      ]
+    },
+    {
+      "id": "bones",
+      "name": "Death and bones",
+      "purpose": "On death the inventory moves into a bones node at the death spot, owned by the dead player for a set time.",
+      "paths": [
+        "mods/bones/init.lua"
+      ],
+      "functions": [
+        {
+          "name": "minetest.register_on_dieplayer",
+          "path": "mods/bones/init.lua",
+          "lines": [
+            212,
+            310
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "player-model",
+      "name": "Player model and animation state",
+      "purpose": "The default 3D character model, its collision box and eye height, and the per-step choice of animation from the player controls.",
+      "paths": [
+        "mods/player_api/init.lua",
+        "mods/player_api/api.lua"
+      ],
+      "functions": [
+        {
+          "name": "player_api.register_model",
+          "path": "mods/player_api/api.lua",
+          "lines": [
+            24,
+            49
+          ]
+        },
+        {
+          "name": "player_api.globalstep",
+          "path": "mods/player_api/api.lua",
+          "lines": [
+            192,
+            222
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "hand-dig-times",
+      "node": "tools",
+      "name": "Bare hand dig times",
+      "summary": "The bare hand digs soft soil, plants and hand-breakable nodes such as wood, with no wear. It cannot dig stone at all, which forces the first crafted tool.",
+      "behavior": "The game overrides the engine hand with three group capabilities. In the crumbly group, the hand digs rating 2 in 3 seconds and rating 3, for example dirt and sand, in 0.7 seconds. In the snappy group it digs only rating 3, such as leaves, in 0.4 seconds. In the special hand-breakable group, rating 1 takes 3.5 seconds, rating 2 takes 2 seconds and rating 3 takes 0.7 seconds. Trees carry hand-breakable rating 1, so a log takes 3.5 seconds by hand. Uses are 0, so the hand never wears. The hand has no cracky entry, so stone and ores cannot be dug by hand. The hand punches with fleshy damage 1 and a full punch interval of 0.9 seconds. Its maximum drop level is 0.",
+      "constants": [
+        {
+          "name": "hand crumbly rating 3 time",
+          "value": 0.7,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:14"
+        },
+        {
+          "name": "hand crumbly rating 2 time",
+          "value": 3,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:14"
+        },
+        {
+          "name": "hand snappy rating 3 time",
+          "value": 0.4,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:15"
+        },
+        {
+          "name": "hand-breakable rating 1 time",
+          "value": 3.5,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:16"
+        },
+        {
+          "name": "hand-breakable rating 2 time",
+          "value": 2,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:16"
+        },
+        {
+          "name": "hand punch interval",
+          "value": 0.9,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:11"
+        },
+        {
+          "name": "hand damage",
+          "value": 1,
+          "unit": "hit points per full punch",
+          "source": "mods/default/tools.lua:18"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/tools.lua",
+          "line": 8
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 13
+        }
+      ],
+      "capabilities": [
+        "early-game gate",
+        "no-wear hand",
+        "soft node digging"
+      ],
+      "tags": [
+        "tools",
+        "digging",
+        "progression",
+        "survival"
+      ]
+    },
+    {
+      "id": "pickaxe-tiers",
+      "node": "tools",
+      "name": "Pickaxe tiers and hard-node levels",
+      "summary": "Each pickaxe tier digs the cracky group faster and reaches a higher maximum level. Obsidian and some metal blocks have level 2, so they need at least a steel-tier pickaxe.",
+      "behavior": "The wooden pickaxe digs only cracky rating 3, such as stone and cobble, in 1.6 seconds and lasts 10 uses. The stone pickaxe adds rating 2, such as iron ore, at 2 seconds and digs rating 3 in 1 second, with 20 uses. Both have maximum level 1. The steel pickaxe adds rating 1 at 4 seconds, 1.6 seconds at rating 2 and 0.8 seconds at rating 3, with maximum level 2. It is therefore the first tier that can dig level 2 nodes such as obsidian, which is cracky 1 with level 2. The diamond pickaxe digs 2, 1 and 0.5 seconds for ratings 1 to 3, with 30 uses and maximum level 3. The engine divides the time by the level difference when the difference is above 1. A diamond pickaxe on plain stone, at level 0, therefore digs three times faster than its table value. Stone is cracky 3, iron ore is cracky 2, and diamond ore is cracky 1 at level 0.",
+      "constants": [
+        {
+          "name": "wooden pickaxe stone time",
+          "value": 1.6,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:33"
+        },
+        {
+          "name": "wooden pickaxe uses",
+          "value": 10,
+          "unit": "digs at equal level",
+          "source": "mods/default/tools.lua:33"
+        },
+        {
+          "name": "stone pickaxe rating 2 time",
+          "value": 2,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:48"
+        },
+        {
+          "name": "stone pickaxe stone time",
+          "value": 1,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:48"
+        },
+        {
+          "name": "steel pickaxe rating 1 time",
+          "value": 4,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:78"
+        },
+        {
+          "name": "steel pickaxe maximum level",
+          "value": 2,
+          "unit": "node level",
+          "source": "mods/default/tools.lua:78"
+        },
+        {
+          "name": "diamond pickaxe rating 1 time",
+          "value": 2,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:108"
+        },
+        {
+          "name": "diamond pickaxe uses",
+          "value": 30,
+          "unit": "digs at equal level",
+          "source": "mods/default/tools.lua:108"
+        },
+        {
+          "name": "diamond pickaxe maximum level",
+          "value": 3,
+          "unit": "node level",
+          "source": "mods/default/tools.lua:108"
+        },
+        {
+          "name": "obsidian level",
+          "value": 2,
+          "unit": "node level",
+          "source": "mods/default/nodes.lua:419"
+        },
+        {
+          "name": "stone cracky rating",
+          "value": 3,
+          "unit": "group rating",
+          "source": "mods/default/nodes.lua:262"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/tools.lua",
+          "line": 26
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 71
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 101
+        },
+        {
+          "path": "mods/default/nodes.lua",
+          "line": 1310
+        }
+      ],
+      "capabilities": [
+        "tool progression",
+        "hard-node gating",
+        "faster digging on soft tiers"
+      ],
+      "tags": [
+        "tools",
+        "digging",
+        "progression",
+        "balance"
+      ]
+    },
+    {
+      "id": "tool-roles-by-group",
+      "node": "tools",
+      "name": "One tool family per node group",
+      "summary": "Shovels dig the crumbly group, axes the choppy group, swords the snappy group and pickaxes the cracky group. Swords are the melee weapons, with the highest damage and the shortest punch interval.",
+      "behavior": "Every node declares its material through one main group and a rating, and every tool family carries a capability for exactly one group. The steel shovel digs crumbly ratings 1 to 3 in 1.5, 0.9 and 0.4 seconds with 30 uses. The stone axe digs choppy ratings 1 to 3 in 3, 2 and 1.3 seconds. A tree log is choppy 2, so the stone axe cuts it in 2 seconds, against 3.5 seconds by hand. The steel sword cuts snappy ratings 1 to 3 in 2.5, 1.2 and 0.35 seconds. It deals fleshy damage 6 with a full punch interval of 0.8 seconds, the strongest steel-tier hit. Other tools also deal damage but less. A clone can keep this one-group-per-family split so that each tool has a clear job.",
+      "constants": [
+        {
+          "name": "steel shovel crumbly rating 3 time",
+          "value": 0.4,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:176"
+        },
+        {
+          "name": "steel shovel uses",
+          "value": 30,
+          "unit": "digs at equal level",
+          "source": "mods/default/tools.lua:176"
+        },
+        {
+          "name": "stone axe choppy rating 2 time",
+          "value": 2,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:242"
+        },
+        {
+          "name": "tree choppy rating",
+          "value": 2,
+          "unit": "group rating",
+          "source": "mods/default/nodes.lua:704"
+        },
+        {
+          "name": "steel sword snappy rating 3 time",
+          "value": 0.35,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:366"
+        },
+        {
+          "name": "steel sword damage",
+          "value": 6,
+          "unit": "hit points per full punch",
+          "source": "mods/default/tools.lua:368"
+        },
+        {
+          "name": "steel sword punch interval",
+          "value": 0.8,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:363"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/tools.lua",
+          "line": 168
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 235
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 359
+        }
+      ],
+      "capabilities": [
+        "material-specific tools",
+        "melee weapon tier",
+        "readable tool jobs"
+      ],
+      "tags": [
+        "tools",
+        "combat",
+        "digging",
+        "balance"
+      ]
+    },
+    {
+      "id": "early-recipes",
+      "node": "crafting-data",
+      "name": "Starter recipe chain: planks, sticks, torches and tools",
+      "summary": "One log makes 4 planks, one plank makes 4 sticks, and coal over a stick makes 4 torches. Each tool shape is one recipe pattern reused for every material.",
+      "behavior": "The chain starts with a single log in any grid cell, which gives 4 planks. A plank of any wood type, written as a group ingredient, gives 4 sticks. A coal lump above a stick gives 4 torches, so light needs the first mining trip. The tool recipes come from a loop over a material table: wood planks, any stone, steel ingot, bronze ingot, mese crystal and diamond. A pickaxe is three material cells across the top row with two sticks below the middle. A shovel is one material over two sticks. An axe is two material cells and one more beside the upper stick. A sword is two material cells over one stick. Group ingredients let every wood and stone variant serve, which keeps the recipe list short. The engine matches these shapes anywhere in the 3 by 3 grid.",
+      "constants": [
+        {
+          "name": "planks per log",
+          "value": "default:wood 4",
+          "unit": "item string: item name and count",
+          "source": "mods/default/crafting.lua:4"
+        },
+        {
+          "name": "sticks per plank",
+          "value": "default:stick 4",
+          "unit": "item string: item name and count",
+          "source": "mods/default/craftitems.lua:463"
+        },
+        {
+          "name": "torches per craft",
+          "value": "default:torch 4",
+          "unit": "item string: item name and count",
+          "source": "mods/default/torch.lua:146"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/crafting.lua",
+          "line": 3
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 408
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 421
+        },
+        {
+          "path": "mods/default/torch.lua",
+          "line": 145
+        }
+      ],
+      "capabilities": [
+        "short tech tree",
+        "one pattern per tool",
+        "group ingredients"
+      ],
+      "tags": [
+        "crafting",
+        "progression",
+        "recipes"
+      ]
+    },
+    {
+      "id": "furnace-smelting",
+      "node": "furnace",
+      "name": "Furnace fuel and cooking timer",
+      "summary": "A furnace has one input slot, one fuel slot and four output slots. A one-second node timer burns fuel and advances the cook time, and catches up on time that passed while the area was unloaded.",
+      "behavior": "Any change to the furnace inventory starts a node timer of 1 second. Each timer call receives the elapsed time and loops while time remains. In each pass it asks the engine for the cooking result of the input slot and takes the smaller of the elapsed time, the fuel left and the cook time left. While fuel burns, the fuel time and the cook time advance. When the cook time reaches the recipe time and the output list has room, the result is added and the input loses one item. When fuel runs out and there is still something to cook, the next fuel item is taken and its burn time is added. With nothing to cook, the fuel stops and the cook progress resets. The loop lets a furnace finish several items in one call after a long unload. The interface shows the cook progress and the remaining fuel as percentages. A log burns for 30 seconds and a coal lump for 40 seconds. Cobble cooks into stone, and sand cooks into glass.",
+      "constants": [
+        {
+          "name": "furnace timer interval",
+          "value": 1,
+          "unit": "seconds",
+          "source": "mods/default/furnace.lua:390"
+        },
+        {
+          "name": "output slots",
+          "value": 4,
+          "unit": "slots",
+          "source": "mods/default/furnace.lua:385"
+        },
+        {
+          "name": "log burn time",
+          "value": 30,
+          "unit": "seconds",
+          "source": "mods/default/crafting.lua:451"
+        },
+        {
+          "name": "coal lump burn time",
+          "value": 40,
+          "unit": "seconds",
+          "source": "mods/default/craftitems.lua:530"
+        },
+        {
+          "name": "progress scale",
+          "value": 100,
+          "unit": "percent",
+          "source": "mods/default/furnace.lua:267"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/furnace.lua",
+          "line": 126
+        },
+        {
+          "path": "mods/default/furnace.lua",
+          "line": 146
+        },
+        {
+          "path": "mods/default/furnace.lua",
+          "line": 209
+        },
+        {
+          "path": "mods/default/crafting.lua",
+          "line": 425
+        }
+      ],
+      "capabilities": [
+        "offline catch-up smelting",
+        "fuel burn time",
+        "progress bars"
+      ],
+      "tags": [
+        "crafting",
+        "smelting",
+        "timers",
+        "survival"
+      ]
+    },
+    {
+      "id": "tool-repair",
+      "node": "crafting-data",
+      "name": "Tool merge repair bonus",
+      "summary": "Two worn tools of the same kind placed alone in the craft grid combine into one, with a small bonus of 2 percent of full durability.",
+      "behavior": "The game registers the engine tool repair recipe with an additional wear of minus 0.02. The engine adds the remaining uses of the two tools and then applies the additional wear as a fraction of the full wear range. A negative value repairs a little more than the sum. Two half-worn tools therefore give a nearly new tool plus a 2 percent bonus. The tools must be identical in name, count 1 each and not flagged against repair. It is a cheap way to recycle damaged tools without new materials.",
+      "constants": [
+        {
+          "name": "repair additional wear",
+          "value": -0.02,
+          "unit": "fraction of full durability, negative is a bonus",
+          "source": "mods/default/crafting.lua:404"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/crafting.lua",
+          "line": 402
+        }
+      ],
+      "capabilities": [
+        "tool recycling",
+        "durability bonus"
+      ],
+      "tags": [
+        "crafting",
+        "tools",
+        "durability"
+      ]
+    },
+    {
+      "id": "bed-night-skip",
+      "node": "beds",
+      "name": "Sleep to skip the night and set the respawn point",
+      "summary": "A bed works only at night. When all players lie down, the night skips to morning after 2 seconds. When more than half lie down, any sleeper can force the skip. The bed also becomes the respawn point.",
+      "behavior": "The game defines day as the part of the cycle between 0.2 and 0.805. A right click on a bed during the day only sets the spawn point, or tells the player to sleep at night when it is already set. At night the player lies down, the physics are frozen and the bed becomes the respawn position. After each change the game checks if every connected player is in bed. If so, it schedules one update after 2 seconds, which sets the time to 0.23 and stands everyone up. In multiplayer the bed screen shows how many players sleep. When the sleepers are more than half of the connected players, a force button skips the night at once. After death the player respawns at the saved bed when respawn at beds is on, which is the default. Use a strict majority and a short delay for the same feel.",
+      "constants": [
+        {
+          "name": "day start",
+          "value": 0.2,
+          "unit": "fraction of the day cycle",
+          "source": "mods/beds/init.lua:20"
+        },
+        {
+          "name": "day end",
+          "value": 0.805,
+          "unit": "fraction of the day cycle",
+          "source": "mods/beds/init.lua:21"
+        },
+        {
+          "name": "wake-up time",
+          "value": 0.23,
+          "unit": "fraction of the day cycle",
+          "source": "mods/beds/functions.lua:231"
+        },
+        {
+          "name": "skip delay",
+          "value": 2,
+          "unit": "seconds",
+          "source": "mods/beds/functions.lua:241"
+        },
+        {
+          "name": "majority divisor",
+          "value": 2,
+          "unit": "players in bed must exceed connected players divided by this value",
+          "source": "mods/beds/functions.lua:200"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/beds/functions.lua",
+          "line": 272
+        },
+        {
+          "path": "mods/beds/functions.lua",
+          "line": 47
+        },
+        {
+          "path": "mods/beds/functions.lua",
+          "line": 235
+        },
+        {
+          "path": "mods/beds/functions.lua",
+          "line": 320
+        }
+      ],
+      "capabilities": [
+        "night skip",
+        "majority vote",
+        "bed respawn"
+      ],
+      "tags": [
+        "time",
+        "multiplayer",
+        "survival",
+        "respawn"
+      ]
+    },
+    {
+      "id": "liquid-hazards",
+      "node": "world-nodes",
+      "name": "Water, river water and lava as hazards",
+      "summary": "Water and lava both drown a submerged player at 1 hit point per drowning tick. Lava also burns for 8 hit points per second, flows thick and short, and never renews.",
+      "behavior": "Water source and flowing water have a drowning value of 1 and a viscosity of 1, and they renew, so two sources make a third. River water has the same drowning value. It does not renew and flows only 2 nodes, so rivers do not flood their banks. Lava has a drowning value of 1, a viscosity of 7, which makes it flow and fill slowly, and no renewal. Its damage per second is 4 times 2, so a player standing in lava loses 8 hit points per second of a default 20. Lava also glows one step below the maximum light and is an igniter for fire. Lava that touches water, ice or snow cools after a periodic check every 2 seconds with a chance of one in 2. A lava source becomes obsidian and flowing lava becomes plain stone.",
+      "constants": [
+        {
+          "name": "water drowning damage",
+          "value": 1,
+          "unit": "hit points per drowning tick",
+          "source": "mods/default/nodes.lua:2238"
+        },
+        {
+          "name": "water viscosity",
+          "value": 1,
+          "unit": "unitless flow slowdown",
+          "source": "mods/default/nodes.lua:2242"
+        },
+        {
+          "name": "river water range",
+          "value": 2,
+          "unit": "nodes of flow",
+          "source": "mods/default/nodes.lua:2339"
+        },
+        {
+          "name": "lava viscosity",
+          "value": 7,
+          "unit": "unitless flow slowdown",
+          "source": "mods/default/nodes.lua:2431"
+        },
+        {
+          "name": "lava damage per second",
+          "value": "4 * 2",
+          "unit": "hit points per second, written as 4 times 2",
+          "source": "mods/default/nodes.lua:2433"
+        },
+        {
+          "name": "lava cooling interval",
+          "value": 2,
+          "unit": "seconds between checks",
+          "source": "mods/default/functions.lua:170"
+        },
+        {
+          "name": "lava cooling chance",
+          "value": 2,
+          "unit": "one in this many nodes per check",
+          "source": "mods/default/functions.lua:171"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/nodes.lua",
+          "line": 2204
+        },
+        {
+          "path": "mods/default/nodes.lua",
+          "line": 2394
+        },
+        {
+          "path": "mods/default/functions.lua",
+          "line": 155
+        }
+      ],
+      "capabilities": [
+        "drowning",
+        "lava burns",
+        "obsidian from lava",
+        "non-flooding rivers"
+      ],
+      "tags": [
+        "hazard",
+        "liquids",
+        "survival",
+        "world"
+      ]
+    },
+    {
+      "id": "sapling-growth",
+      "node": "world-simulation",
+      "name": "Saplings grow into trees on a random timer",
+      "summary": "A placed sapling starts a node timer between 5 and 25 minutes. When the timer ends on soil with light 13 or more, a tree grows there, otherwise it retries after 5 minutes.",
+      "behavior": "When a sapling is placed, its construct handler starts a node timer with a random length from 300 to 1500 seconds. When the timer fires, the growth rule checks two conditions. The node below must be in the soil group, and the light at the sapling must be at least 13. If both hold, the sapling is replaced with a tree shape for its species. If either fails, the timer restarts with 300 seconds. A node timer keeps counting while the area is unloaded, so trees can grow while the player is away. Sapling kinds share one growth table that maps each sapling to its growth function. The light test makes trees grow in daylight or under strong lamps but not in caves.",
+      "constants": [
+        {
+          "name": "minimum growth time",
+          "value": 300,
+          "unit": "seconds",
+          "source": "mods/default/nodes.lua:739"
+        },
+        {
+          "name": "maximum growth time",
+          "value": 1500,
+          "unit": "seconds",
+          "source": "mods/default/nodes.lua:739"
+        },
+        {
+          "name": "minimum light",
+          "value": 13,
+          "unit": "light level from 0 to 14",
+          "source": "mods/default/trees.lua:23"
+        },
+        {
+          "name": "retry delay",
+          "value": 300,
+          "unit": "seconds",
+          "source": "mods/default/trees.lua:30"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/default/nodes.lua",
+          "line": 720
+        },
+        {
+          "path": "mods/default/trees.lua",
+          "line": 14
+        },
+        {
+          "path": "mods/default/trees.lua",
+          "line": 550
+        }
+      ],
+      "capabilities": [
+        "renewable wood",
+        "light-gated growth",
+        "offline growth"
+      ],
+      "tags": [
+        "farming",
+        "world",
+        "timers",
+        "survival"
+      ]
+    },
+    {
+      "id": "crop-growth",
+      "node": "farming",
+      "name": "Hoed soil, wet soil and crop stages",
+      "summary": "A hoe turns dirt into soil, soil within 3 nodes of water turns wet, and a seed planted on soil grows through 8 stages. Each stage needs wet soil and light from 13 to the maximum.",
+      "behavior": "A seed can be placed only on the top face of a node with a soil rating of at least 2, and the cell above must be replaceable. Placement starts a node timer of 166 to 286 seconds. When a seed timer fires, the seed becomes the first plant stage on a fertile soil, ignoring light. A plant stage grows only when the soil below has a soil rating of at least 3, which is wet soil, and the light is between the minimum and the maximum of the plant. Wheat and cotton use 8 stages and a minimum light of 13. A failed check retries in 40 to 80 seconds. A success swaps in the next stage and restarts the normal timer until the last stage. Separately, every 15 seconds with a chance of one in 4, each soil node checks for water within 3 nodes. Dry soil near water turns wet, and wet soil away from water dries. Dry soil with no plant turns back to dirt.",
+      "constants": [
+        {
+          "name": "stage timer minimum",
+          "value": 166,
+          "unit": "seconds",
+          "source": "mods/farming/api.lua:125"
+        },
+        {
+          "name": "stage timer maximum",
+          "value": 286,
+          "unit": "seconds",
+          "source": "mods/farming/api.lua:125"
+        },
+        {
+          "name": "retry timer minimum",
+          "value": 40,
+          "unit": "seconds",
+          "source": "mods/farming/api.lua:129"
+        },
+        {
+          "name": "wet soil rating",
+          "value": 3,
+          "unit": "soil group rating",
+          "source": "mods/farming/api.lua:195"
+        },
+        {
+          "name": "wheat stages",
+          "value": 8,
+          "unit": "growth stages",
+          "source": "mods/farming/init.lua:26"
+        },
+        {
+          "name": "wheat minimum light",
+          "value": 13,
+          "unit": "light level from 0 to 14",
+          "source": "mods/farming/init.lua:27"
+        },
+        {
+          "name": "soil check interval",
+          "value": 15,
+          "unit": "seconds",
+          "source": "mods/farming/nodes.lua:182"
+        },
+        {
+          "name": "soil check chance",
+          "value": 4,
+          "unit": "one in this many nodes per check",
+          "source": "mods/farming/nodes.lua:183"
+        },
+        {
+          "name": "water search radius",
+          "value": 3,
+          "unit": "nodes",
+          "source": "mods/farming/nodes.lua:207"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/farming/api.lua",
+          "line": 133
+        },
+        {
+          "path": "mods/farming/api.lua",
+          "line": 198
+        },
+        {
+          "path": "mods/farming/nodes.lua",
+          "line": 179
+        }
+      ],
+      "capabilities": [
+        "irrigation",
+        "staged crops",
+        "light-limited farming"
+      ],
+      "tags": [
+        "farming",
+        "timers",
+        "survival",
+        "world"
+      ]
+    },
+    {
+      "id": "fire-spread",
+      "node": "fire",
+      "name": "Fire spread and burn-out",
+      "summary": "Flammable nodes next to an igniter catch fire in a free neighbour cell. Flames eat adjacent flammable nodes and go out when nothing flammable is left near them.",
+      "behavior": "Two periodic rules run on loaded nodes. Every 7 seconds, each flammable node next to an igniter, such as lava or an existing flame, has a chance of one in 12 to place a flame in an adjacent air cell. Every 5 seconds, each flame next to a flammable node has a chance of one in 18 to burn one adjacent flammable node. The burned node runs its own burn handler or is removed, and nodes above may fall. A new flame starts a timer of 30 to 60 seconds. When the timer fires, the flame removes itself if no flammable node is within 1 node, and otherwise it restarts. A flame glows at light 13, is replaceable, can be washed away by liquid and deals 4 hit points per second to a player inside it. Both rules skip catch-up after unload, so a fire does not burn a whole forest while nobody watches.",
+      "constants": [
+        {
+          "name": "ignite interval",
+          "value": 7,
+          "unit": "seconds",
+          "source": "mods/fire/init.lua:275"
+        },
+        {
+          "name": "ignite chance",
+          "value": 12,
+          "unit": "one in this many nodes per check",
+          "source": "mods/fire/init.lua:276"
+        },
+        {
+          "name": "burn interval",
+          "value": 5,
+          "unit": "seconds",
+          "source": "mods/fire/init.lua:291"
+        },
+        {
+          "name": "burn chance",
+          "value": 18,
+          "unit": "one in this many flames per check",
+          "source": "mods/fire/init.lua:292"
+        },
+        {
+          "name": "flame lifetime check minimum",
+          "value": 30,
+          "unit": "seconds",
+          "source": "mods/fire/init.lua:72"
+        },
+        {
+          "name": "flame damage",
+          "value": 4,
+          "unit": "hit points per second",
+          "source": "mods/fire/init.lua:53"
+        },
+        {
+          "name": "flame light",
+          "value": 13,
+          "unit": "light level from 0 to 14",
+          "source": "mods/fire/init.lua:48"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/fire/init.lua",
+          "line": 271
+        },
+        {
+          "path": "mods/fire/init.lua",
+          "line": 287
+        },
+        {
+          "path": "mods/fire/init.lua",
+          "line": 63
+        }
+      ],
+      "capabilities": [
+        "spreading fire",
+        "self-extinguishing flames",
+        "fire damage"
+      ],
+      "tags": [
+        "hazard",
+        "world",
+        "simulation"
+      ]
+    },
+    {
+      "id": "tnt-explosion",
+      "node": "tnt",
+      "name": "TNT crater, chain blasts and knockback",
+      "summary": "A lit TNT block explodes after 4 seconds with radius 3. Adjacent charges merge into one bigger blast, the crater edge is noisy, and players take damage and knockback that fall off with distance.",
+      "behavior": "Igniting a TNT block swaps it for a burning block with a 4 second timer. On detonation, the blast first counts other TNT blocks within 2 nodes and removes them. The radius becomes the base radius times the cube root of that count, rounded down, so the blast volume grows with the amount of TNT. For each cell in the cube of that radius, a cell is destroyed when the squared radius over the squared distance is at least a random value from 0.8 to 1.25. That gives a round crater with a rough edge. Destroyed nodes give drops and some become flames. Then nodes within 1.4 times the radius are checked for falling. Objects inside the damage radius, by default twice the blast radius, take damage of 4 divided by the distance times the radius. Players get a push of 2 divided by the distance times the radius along the line from the centre. Entities get a velocity scaled by 10 times the radius over the distance, capped at 250 nodes per second.",
+      "constants": [
+        {
+          "name": "default blast radius",
+          "value": 3,
+          "unit": "nodes",
+          "source": "mods/tnt/init.lua:16"
+        },
+        {
+          "name": "fuse time",
+          "value": 4,
+          "unit": "seconds",
+          "source": "mods/tnt/init.lua:714"
+        },
+        {
+          "name": "crater noise low bound",
+          "value": 80,
+          "unit": "percent of the ideal sphere",
+          "source": "mods/tnt/init.lua:370"
+        },
+        {
+          "name": "crater noise high bound",
+          "value": 125,
+          "unit": "percent of the ideal sphere",
+          "source": "mods/tnt/init.lua:370"
+        },
+        {
+          "name": "damage numerator",
+          "value": 4,
+          "unit": "hit points times nodes, divided by distance",
+          "source": "mods/tnt/init.lua:171"
+        },
+        {
+          "name": "player push numerator",
+          "value": 2,
+          "unit": "nodes per second times nodes, divided by distance",
+          "source": "mods/tnt/init.lua:174"
+        },
+        {
+          "name": "entity speed cap",
+          "value": 250,
+          "unit": "nodes per second",
+          "source": "mods/tnt/init.lua:158"
+        },
+        {
+          "name": "damage radius factor",
+          "value": 2,
+          "unit": "times the blast radius",
+          "source": "mods/tnt/init.lua:436"
+        },
+        {
+          "name": "fall check radius factor",
+          "value": 1.4,
+          "unit": "times the blast radius",
+          "source": "mods/tnt/init.lua:405"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/tnt/init.lua",
+          "line": 295
+        },
+        {
+          "path": "mods/tnt/init.lua",
+          "line": 341
+        },
+        {
+          "path": "mods/tnt/init.lua",
+          "line": 164
+        },
+        {
+          "path": "mods/tnt/init.lua",
+          "line": 433
+        }
+      ],
+      "capabilities": [
+        "explosive mining",
+        "chain reactions",
+        "distance falloff damage",
+        "knockback"
+      ],
+      "tags": [
+        "explosion",
+        "physics",
+        "combat",
+        "voxel"
+      ]
+    },
+    {
+      "id": "death-bones",
+      "node": "bones",
+      "name": "Death drops the inventory into a bones block",
+      "summary": "On death the whole inventory moves into a bones block at the death spot. Only the owner can open it for 20 minutes, then anyone can loot it.",
+      "behavior": "When a player dies, the game reads the bones mode. Keep mode or creative mode keeps the inventory. An empty inventory places nothing. In the default bones mode, the game tries the death cell and then a free air cell within 1 node, and falls back to dropping items when no cell fits. It places a bones block that faces the look direction, gives it a 32-slot inventory and moves every stack from all player lists into it. Stacks that do not fit drop to the ground. The bones belong to the dead player. A node timer of 10 seconds adds elapsed time until the share time of 1200 seconds is reached, and then the owner is cleared so anyone can take the items. When the death spot is protected against the dead player, the counter starts near the end, so the bones open to everyone after only a quarter of the share time. Taking every item removes the bones block and gives the player a bones item. This gives a corpse run that is not lost when the area unloads.",
+      "constants": [
+        {
+          "name": "share time",
+          "value": 1200,
+          "unit": "seconds",
+          "source": "mods/bones/init.lua:49"
+        },
+        {
+          "name": "early share divisor",
+          "value": 4,
+          "unit": "share time divided by this value",
+          "source": "mods/bones/init.lua:50"
+        },
+        {
+          "name": "bones timer",
+          "value": 10,
+          "unit": "seconds",
+          "source": "mods/bones/init.lua:306"
+        },
+        {
+          "name": "bones inventory columns",
+          "value": 8,
+          "unit": "slots per row, 4 rows",
+          "source": "mods/bones/init.lua:280"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/bones/init.lua",
+          "line": 212
+        },
+        {
+          "path": "mods/bones/init.lua",
+          "line": 244
+        },
+        {
+          "path": "mods/bones/init.lua",
+          "line": 146
+        }
+      ],
+      "capabilities": [
+        "corpse run",
+        "timed ownership",
+        "safe item storage on death"
+      ],
+      "tags": [
+        "death",
+        "inventory",
+        "survival",
+        "multiplayer"
+      ]
+    },
+    {
+      "id": "player-animation",
+      "node": "player-model",
+      "name": "Character animation from controls",
+      "summary": "The default 3D character is 1.7 nodes tall with a 0.6 node step height. Each server step chooses lay, walk, walk-and-mine, mine or stand from the controls, at 30 frames per second, or half that while sneaking.",
+      "behavior": "The character model defines frame ranges for stand, sit, lay, walk, mine and walk while mining. It sets a collision box 0.6 nodes wide and 1.7 nodes tall, a step height of 0.6 nodes and an eye height of 1.47 nodes. Lying and sitting override the collision box and the eye height. Every global step, for each player who is not attached to a vehicle or a bed, the animation speed starts at 30 frames per second and is halved while sneaking. A player at 0 hit points plays the lay range. A player holding a direction key plays walk, or walk while mining when a mouse button is held. A player holding only a mouse button plays mine, and otherwise stand. The animation changes only when the chosen range or speed differs from the current one. Attached players do not take knockback. This is a small state machine that a third-person view can reuse.",
+      "constants": [
+        {
+          "name": "animation speed",
+          "value": 30,
+          "unit": "frames per second",
+          "source": "mods/player_api/init.lua:5"
+        },
+        {
+          "name": "sneak animation divisor",
+          "value": 2,
+          "unit": "speed divided by this value",
+          "source": "mods/player_api/api.lua:203"
+        },
+        {
+          "name": "collision box height",
+          "value": 1.7,
+          "unit": "nodes",
+          "source": "mods/player_api/init.lua:18"
+        },
+        {
+          "name": "step height",
+          "value": 0.6,
+          "unit": "nodes",
+          "source": "mods/player_api/init.lua:19"
+        },
+        {
+          "name": "eye height",
+          "value": 1.47,
+          "unit": "nodes",
+          "source": "mods/player_api/init.lua:20"
+        },
+        {
+          "name": "walk first frame",
+          "value": 168,
+          "unit": "animation frame",
+          "source": "mods/player_api/init.lua:12"
+        },
+        {
+          "name": "mine first frame",
+          "value": 189,
+          "unit": "animation frame",
+          "source": "mods/player_api/init.lua:13"
+        }
+      ],
+      "sources": [
+        {
+          "path": "mods/player_api/init.lua",
+          "line": 4
+        },
+        {
+          "path": "mods/player_api/api.lua",
+          "line": 192
+        },
+        {
+          "path": "mods/player_api/api.lua",
+          "line": 207
+        }
+      ],
+      "capabilities": [
+        "third-person character",
+        "control-driven animation",
+        "death pose"
+      ],
+      "tags": [
+        "animation",
+        "character",
+        "camera",
+        "third-person"
+      ]
+    }
+  ]
+}
