@@ -1,0 +1,817 @@
+{
+  "version": 1,
+  "id": "sail",
+  "title": "Sail",
+  "repo": "https://github.com/kapoost/sail",
+  "sha": "279352f2e44420f955591a295ce0395d6e9e9156",
+  "nodes": [
+    {
+      "id": "wind-field",
+      "name": "Local wind and moving rig",
+      "purpose": "Samples wind around the boat and converts it to flow relative to each part of the rig.",
+      "paths": [
+        "crates/sail-core/src/wind.rs",
+        "crates/sail-core/src/sim.rs"
+      ],
+      "functions": [
+        {
+          "name": "shear_factor",
+          "path": "crates/sail-core/src/wind.rs",
+          "lines": [
+            26,
+            28
+          ]
+        },
+        {
+          "name": "sample",
+          "path": "crates/sail-core/src/wind.rs",
+          "lines": [
+            1157,
+            1167
+          ]
+        },
+        {
+          "name": "apparent_wind",
+          "path": "crates/sail-core/src/sim.rs",
+          "lines": [
+            1772,
+            1788
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "rig-trim",
+      "name": "Sail trim and rig choices",
+      "purpose": "Turns controls into changes in depth, twist, and the sail area exposed to wind.",
+      "paths": [
+        "crates/sail-core/src/sail.rs",
+        "crates/sail-core/src/boat.rs",
+        "crates/sail-core/src/sim.rs"
+      ],
+      "functions": [
+        {
+          "name": "camber_for_outhaul",
+          "path": "crates/sail-core/src/sail.rs",
+          "lines": [
+            57,
+            60
+          ]
+        },
+        {
+          "name": "camber_rolled",
+          "path": "crates/sail-core/src/sail.rs",
+          "lines": [
+            102,
+            111
+          ]
+        },
+        {
+          "name": "twist_for_vang",
+          "path": "crates/sail-core/src/sail.rs",
+          "lines": [
+            160,
+            170
+          ]
+        },
+        {
+          "name": "reefed_main",
+          "path": "crates/sail-core/src/boat.rs",
+          "lines": [
+            726,
+            739
+          ]
+        },
+        {
+          "name": "trysail_drawing",
+          "path": "crates/sail-core/src/boat.rs",
+          "lines": [
+            746,
+            751
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "helm",
+      "name": "Tacks and helm response",
+      "purpose": "Integrates the change of sail side and the forces that turn or slow the boat.",
+      "paths": [
+        "crates/sail-core/src/sim.rs",
+        "crates/sail-core/src/hull.rs"
+      ],
+      "functions": [
+        {
+          "name": "step",
+          "path": "crates/sail-core/src/sim.rs",
+          "lines": [
+            203,
+            217
+          ]
+        },
+        {
+          "name": "rudder",
+          "path": "crates/sail-core/src/hull.rs",
+          "lines": [
+            99,
+            108
+          ]
+        },
+        {
+          "name": "forces",
+          "path": "crates/sail-core/src/hull.rs",
+          "lines": [
+            110,
+            134
+          ]
+        },
+        {
+          "name": "residuary_resistance",
+          "path": "crates/sail-core/src/hull.rs",
+          "lines": [
+            29,
+            40
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "apparent-wind",
+      "node": "wind-field",
+      "name": "Apparent wind at the sail",
+      "summary": "Different sail sections can experience different apparent wind on the same boat.",
+      "behavior": "Scale environmental flow for the sampling height and subtract the boat's motion. Convert the result into boat coordinates, subtract the section's lateral motion and derive apparent direction and speed from that vector.",
+      "constants": [
+        {
+          "name": "Wind reference height",
+          "value": 10,
+          "unit": "meters above water per sample",
+          "source": "crates/sail-core/src/wind.rs:16"
+        },
+        {
+          "name": "Wind shear exponent",
+          "value": 0.11,
+          "unit": "dimensionless exponent per altitude adjustment",
+          "source": "crates/sail-core/src/wind.rs:20"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 383
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 390
+        },
+        {
+          "path": "crates/sail-core/src/wind.rs",
+          "line": 27
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1779
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1784
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1786
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "wind",
+        "physics"
+      ],
+      "tags": [
+        "wind-field",
+        "sailing",
+        "wind",
+        "physics"
+      ]
+    },
+    {
+      "id": "moving-squall",
+      "node": "wind-field",
+      "name": "Squall wind footprint",
+      "summary": "Nearby storm cells combine a local speed increase with an outflow that can change heading.",
+      "behavior": "At the boat's position and simulation time, start with the prevailing flow. For each squall, scale the current vector by the cell depth and add the cell's outflow vector before taking the next cell into account.",
+      "constants": [
+        {
+          "name": "Squall core speed gain",
+          "value": 0.35,
+          "unit": "dimensionless gain per unit cell depth per wind sample",
+          "source": "crates/sail-core/src/wind.rs:1163"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/wind.rs",
+          "line": 1158
+        },
+        {
+          "path": "crates/sail-core/src/wind.rs",
+          "line": 1163
+        },
+        {
+          "path": "crates/sail-core/src/wind.rs",
+          "line": 1164
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "weather",
+        "wind"
+      ],
+      "tags": [
+        "wind-field",
+        "sailing",
+        "weather",
+        "wind"
+      ]
+    },
+    {
+      "id": "outhaul-depth",
+      "node": "rig-trim",
+      "name": "Outhaul flattens mainsail",
+      "summary": "Tightening the foot reduces the main's draft.",
+      "behavior": "Clamp the normalized control, then interpolate between the deep and flat camber endpoints. On a reefed main, take an additional share of the remaining difference to the flat endpoint based on the reef taken.",
+      "constants": [
+        {
+          "name": "Eased draft fraction",
+          "value": 0.15,
+          "unit": "chord fraction per trim evaluation",
+          "source": "crates/sail-core/src/sail.rs:21"
+        },
+        {
+          "name": "Tight draft fraction",
+          "value": 0.07,
+          "unit": "chord fraction per trim evaluation",
+          "source": "crates/sail-core/src/sail.rs:23"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 21
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 23
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 59
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 78
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "trim",
+        "wind"
+      ],
+      "tags": [
+        "rig-trim",
+        "sailing",
+        "trim",
+        "wind"
+      ]
+    },
+    {
+      "id": "vang-twist",
+      "node": "rig-trim",
+      "name": "Vang and sheet share leech tension",
+      "summary": "Vang trim has more effect as the boom eases out.",
+      "behavior": "Estimate the sheet's downward pull using the square of the clamped boom-angle cosine. Use the stronger of that pull and the vang setting to reduce the sail's twist.",
+      "constants": [
+        {
+          "name": "Maximum main twist",
+          "value": 28,
+          "unit": "degrees converted to radians per trim evaluation",
+          "source": "crates/sail-core/src/sail.rs:114"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 167
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 168
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 169
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "trim",
+        "controls"
+      ],
+      "tags": [
+        "rig-trim",
+        "sailing",
+        "trim",
+        "controls"
+      ]
+    },
+    {
+      "id": "rolled-genoa",
+      "node": "rig-trim",
+      "name": "Furling changes headsail shape",
+      "summary": "Rolling the genoa changes draft as well as the amount of cloth in use.",
+      "behavior": "Clamp the furl command and apply a fractional power so early turns have a stronger effect on draft. Blend from the original camber toward a deeper endpoint as the sail is rolled.",
+      "constants": [
+        {
+          "name": "Furl response exponent",
+          "value": 0.6,
+          "unit": "dimensionless exponent per camber evaluation",
+          "source": "crates/sail-core/src/sail.rs:109"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 102
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 103
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 109
+        },
+        {
+          "path": "crates/sail-core/src/sail.rs",
+          "line": 110
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "trim",
+        "wind"
+      ],
+      "tags": [
+        "rig-trim",
+        "sailing",
+        "trim",
+        "wind"
+      ]
+    },
+    {
+      "id": "storm-sail-change",
+      "node": "rig-trim",
+      "name": "Reefing and storm-sail handoff",
+      "summary": "Reefing lowers mainsail force application, and dropping the main enables the trysail.",
+      "behavior": "As reefing increases, reduce both area and center-of-effort height. At the drop threshold the main contributes zero area. Only from that threshold onward can an independent trysail setting expose its area.",
+      "constants": [
+        {
+          "name": "Main drop threshold",
+          "value": 0.98,
+          "unit": "normalized reef setting per rig evaluation",
+          "source": "crates/sail-core/src/boat.rs:398"
+        },
+        {
+          "name": "Reef center-of-effort coefficient",
+          "value": 0.55,
+          "unit": "dimensionless height reduction per unit reef fraction",
+          "source": "crates/sail-core/src/boat.rs:737"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/boat.rs",
+          "line": 731
+        },
+        {
+          "path": "crates/sail-core/src/boat.rs",
+          "line": 736
+        },
+        {
+          "path": "crates/sail-core/src/boat.rs",
+          "line": 737
+        },
+        {
+          "path": "crates/sail-core/src/boat.rs",
+          "line": 747
+        },
+        {
+          "path": "crates/sail-core/src/boat.rs",
+          "line": 750
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "trim",
+        "controls"
+      ],
+      "tags": [
+        "rig-trim",
+        "sailing",
+        "trim",
+        "controls"
+      ]
+    },
+    {
+      "id": "flying-sail-collapse",
+      "node": "rig-trim",
+      "name": "Flying headsail angle limit",
+      "summary": "A flying headsail can lose drive when the apparent wind comes forward.",
+      "behavior": "Blend sail fill across a band around the selected sail's angular limit. A symmetric spinnaker uses a narrower band than the other flying sails, making the loss of fill sharper.",
+      "constants": [
+        {
+          "name": "Spinnaker collapse half-band",
+          "value": 3,
+          "unit": "degrees converted to radians per fill evaluation",
+          "source": "crates/sail-core/src/sim.rs:706"
+        },
+        {
+          "name": "Other flying sail collapse half-band",
+          "value": 8,
+          "unit": "degrees converted to radians per fill evaluation",
+          "source": "crates/sail-core/src/sim.rs:698"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 698
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 705
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 706
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 770
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "trim",
+        "wind"
+      ],
+      "tags": [
+        "rig-trim",
+        "sailing",
+        "trim",
+        "wind"
+      ]
+    },
+    {
+      "id": "headsail-crossing",
+      "node": "helm",
+      "name": "Headsail crossing during a tack",
+      "summary": "A tack briefly leaves the headsail backwinded and poorly filled.",
+      "behavior": "An eligible wind-side change resets crossing progress except for the symmetric spinnaker. Advance progress by time divided by a wind-dependent duration. The headsail is backwinded during the first half, and its effective fill falls most in the middle before recovering.",
+      "constants": [
+        {
+          "name": "Minimum headsail crossing time",
+          "value": 1.2,
+          "unit": "simulation seconds per crossing at the upper wind band",
+          "source": "crates/sail-core/src/sim.rs:1373"
+        },
+        {
+          "name": "Wind speed at minimum crossing time",
+          "value": 22,
+          "unit": "knots of apparent wind per crossing-time evaluation",
+          "source": "crates/sail-core/src/sim.rs:1373"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 474
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 480
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 744
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 745
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 747
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1373
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1374
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "tack",
+        "trim"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "tack",
+        "trim"
+      ]
+    },
+    {
+      "id": "rudder-stall",
+      "node": "helm",
+      "name": "Rudder loses authority at high incidence",
+      "summary": "The helm can lose lift even while the steering command remains high.",
+      "behavior": "Clamp steering angle, sample water velocity at rudder depth, and account for boat yaw at the rudder's lever arm. Compute foil incidence from local flow and steering. Lift rises to a peak and then blends down while separation adds drag.",
+      "constants": [
+        {
+          "name": "Rudder stall onset",
+          "value": 28,
+          "unit": "degrees of foil incidence per force sample",
+          "source": "crates/sail-core/src/hull.rs:104"
+        },
+        {
+          "name": "Rudder post-stall lift fraction",
+          "value": 0.45,
+          "unit": "fraction of peak lift coefficient once transition completes",
+          "source": "crates/sail-core/src/hull.rs:105"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 979
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 984
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 986
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 993
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 104
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 119
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 122
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 125
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "steering",
+        "physics"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "steering",
+        "physics"
+      ]
+    },
+    {
+      "id": "keel-grip",
+      "node": "helm",
+      "name": "Keel side force from water at depth",
+      "summary": "A boat's side-slip depends on the current and orbital water motion around its keel.",
+      "behavior": "Sample water at lateral-plane depth rather than using surface flow. Subtract it and the stream from boat velocity, then add yaw-induced sway at the keel. Apply the heel-dependent lift factor and charge induced drag for side force.",
+      "constants": [
+        {
+          "name": "Lateral plane stall onset",
+          "value": 14,
+          "unit": "degrees of foil incidence per force sample",
+          "source": "crates/sail-core/src/hull.rs:93"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 963
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 964
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 965
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 972
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 974
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 975
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 93
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "steering",
+        "physics"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "steering",
+        "physics"
+      ]
+    },
+    {
+      "id": "weather-helm",
+      "node": "helm",
+      "name": "Yaw from heel and sail offset",
+      "summary": "The same sail drive can produce a different steering load as trim or heel changes.",
+      "behavior": "For each main and headsail section, combine the leeward offset from trim with the sideways shift produced by heel. Apply drive through that lever arm. Add the separate yaw contribution from the tilted hull and then the forces from its underwater appendages.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1145
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1154
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1162
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1166
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1174
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 1184
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "steering",
+        "wind"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "steering",
+        "wind"
+      ]
+    },
+    {
+      "id": "displacement-speed-wall",
+      "node": "helm",
+      "name": "Wave-making speed resistance",
+      "summary": "Displacement hull drag increases sharply as speed climbs.",
+      "behavior": "Use a fourth-power Froude term for basic wave-making resistance. Add a quadratic rise and then a cubic rise to the multiplier beyond their respective thresholds, preserving the sign of travel in the returned force term.",
+      "constants": [
+        {
+          "name": "First wave resistance threshold",
+          "value": 0.32,
+          "unit": "dimensionless Froude number per drag evaluation",
+          "source": "crates/sail-core/src/hull.rs:36"
+        },
+        {
+          "name": "Second wave resistance threshold",
+          "value": 0.4,
+          "unit": "dimensionless Froude number per drag evaluation",
+          "source": "crates/sail-core/src/hull.rs:37"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 30
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 36
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 37
+        },
+        {
+          "path": "crates/sail-core/src/hull.rs",
+          "line": 39
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "hull",
+        "physics"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "hull",
+        "physics"
+      ]
+    },
+    {
+      "id": "sailing-substeps",
+      "node": "helm",
+      "name": "Fixed sailing physics cadence",
+      "summary": "Sail, hull and rudder motion advance in small fixed ticks independent of rendering.",
+      "behavior": "Accumulate elapsed time, take fixed simulation steps with the current controls, and preserve the remaining time for the next frame. Clear the backlog when the catch-up cap is reached.",
+      "constants": [
+        {
+          "name": "Physics tick rate denominator",
+          "value": 200,
+          "unit": "fixed substeps per simulation second",
+          "source": "crates/sail-core/src/sim.rs:24"
+        },
+        {
+          "name": "Maximum catch-up steps",
+          "value": 20,
+          "unit": "substeps per outer simulation call",
+          "source": "crates/sail-core/src/sim.rs:206"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 24
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 203
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 206
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 208
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 210
+        },
+        {
+          "path": "crates/sail-core/src/sim.rs",
+          "line": 215
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "physics",
+        "timestep"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "physics",
+        "timestep"
+      ]
+    }
+  ]
+}

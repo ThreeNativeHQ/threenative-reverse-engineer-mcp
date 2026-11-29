@@ -1,0 +1,946 @@
+{
+  "version": 1,
+  "id": "corsairs",
+  "title": "Corsairs",
+  "repo": "https://github.com/Elkhan-Isayev/corsairs",
+  "sha": "22467f438be328924e6abf0578e970943eb0fd88",
+  "nodes": [
+    {
+      "id": "helm",
+      "name": "Arcade sailing and helm",
+      "purpose": "Feeds wind and ship state into movement on the 3D sea.",
+      "paths": [
+        "core/sailing.gd",
+        "scripts/sea_battle.gd"
+      ],
+      "functions": [
+        {
+          "name": "wind_profile",
+          "path": "core/sailing.gd",
+          "lines": [
+            9,
+            18
+          ]
+        },
+        {
+          "name": "ship_speed",
+          "path": "core/sailing.gd",
+          "lines": [
+            22,
+            33
+          ]
+        },
+        {
+          "name": "turn_speed",
+          "path": "core/sailing.gd",
+          "lines": [
+            37,
+            40
+          ]
+        },
+        {
+          "name": "drift_wind",
+          "path": "core/sailing.gd",
+          "lines": [
+            44,
+            47
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "naval-encounters",
+      "name": "Ship encounter actions",
+      "purpose": "Resolves fictional ship combat input and routes boarding encounters to the deck.",
+      "paths": [
+        "core/combat.gd",
+        "scripts/sea_battle.gd",
+        "core/game_state.gd"
+      ],
+      "functions": [
+        {
+          "name": "fire_broadside",
+          "path": "core/combat.gd",
+          "lines": [
+            29,
+            69
+          ]
+        },
+        {
+          "name": "reload_time",
+          "path": "core/combat.gd",
+          "lines": [
+            73,
+            78
+          ]
+        },
+        {
+          "name": "tick_reload",
+          "path": "core/combat.gd",
+          "lines": [
+            81,
+            84
+          ]
+        },
+        {
+          "name": "_in_arc",
+          "path": "scripts/sea_battle.gd",
+          "lines": [
+            394,
+            398
+          ]
+        },
+        {
+          "name": "_try_player_fire",
+          "path": "scripts/sea_battle.gd",
+          "lines": [
+            461,
+            482
+          ]
+        },
+        {
+          "name": "_try_boarding",
+          "path": "scripts/sea_battle.gd",
+          "lines": [
+            567,
+            572
+          ]
+        },
+        {
+          "name": "_roll_encounter",
+          "path": "core/game_state.gd",
+          "lines": [
+            121,
+            144
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "boarding-deck",
+      "name": "Boarding deck play",
+      "purpose": "Represents ship crew in the deck encounter and resolves player attacks.",
+      "paths": [
+        "scripts/boarding_deck.gd"
+      ],
+      "functions": [
+        {
+          "name": "_try_attack",
+          "path": "scripts/boarding_deck.gd",
+          "lines": [
+            343,
+            361
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "voyages",
+      "name": "Daily expenses and market stock",
+      "purpose": "Updates crews and island stores across days spent sailing.",
+      "paths": [
+        "core/game_state.gd",
+        "core/market.gd",
+        "scripts/port.gd"
+      ],
+      "functions": [
+        {
+          "name": "_advance_day",
+          "path": "core/game_state.gd",
+          "lines": [
+            94,
+            117
+          ]
+        },
+        {
+          "name": "buy_price",
+          "path": "core/market.gd",
+          "lines": [
+            29,
+            40
+          ]
+        },
+        {
+          "name": "sell_price",
+          "path": "core/market.gd",
+          "lines": [
+            44,
+            54
+          ]
+        },
+        {
+          "name": "player_buy",
+          "path": "core/market.gd",
+          "lines": [
+            58,
+            69
+          ]
+        },
+        {
+          "name": "daily_tick",
+          "path": "core/market.gd",
+          "lines": [
+            83,
+            90
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "arcade-polar",
+      "node": "helm",
+      "name": "Wind-angle speed profile",
+      "summary": "The ship makes headway directly into the wind and reaches peak wind-angle speed on a broad reach.",
+      "behavior": "Fold the course angle around the wind direction. Keep a floor in the upwind band, interpolate upward toward the broad reach, then taper the factor slightly downwind.",
+      "constants": [
+        {
+          "name": "Upwind speed factor",
+          "value": 0.75,
+          "unit": "dimensionless speed multiplier per sailing evaluation",
+          "source": "core/sailing.gd:12"
+        },
+        {
+          "name": "Peak course angle",
+          "value": 135,
+          "unit": "degrees from the incoming wind per sailing evaluation",
+          "source": "core/sailing.gd:15"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/sailing.gd",
+          "line": 10
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 11
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 12
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 14
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 16
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 18
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 337
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "wind",
+        "movement"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "wind",
+        "movement"
+      ]
+    },
+    {
+      "id": "sail-setting",
+      "node": "helm",
+      "name": "Sail control and ship condition",
+      "summary": "Sail orders and damage scale how fast the ship moves.",
+      "behavior": "Adjust sail in discrete steps and clamp to the furled-to-full range. Critical crew forces speed to zero. Otherwise scale base speed by deployed sail, remaining sail health, the wind factors and navigation skill.",
+      "constants": [
+        {
+          "name": "Sail command step",
+          "value": 0.5,
+          "unit": "normalized sail fraction per button press",
+          "source": "scripts/sea_battle.gd:330"
+        },
+        {
+          "name": "Navigation speed bonus",
+          "value": 0.02,
+          "unit": "dimensionless coefficient per skill point per speed evaluation",
+          "source": "core/sailing.gd:30"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 330
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 332
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 23
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 29
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 30
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 32
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 33
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 343
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "movement",
+        "controls"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "movement",
+        "controls"
+      ]
+    },
+    {
+      "id": "speed-linked-turn",
+      "node": "helm",
+      "name": "Steering needs forward motion",
+      "summary": "A stationary ship gets no turn from the helm, and steering improves as speed builds.",
+      "behavior": "Scale base yaw rate by the clamped speed ratio and the navigation skill factor. Apply this rate times the simulation delta to left or right input and wrap the heading.",
+      "constants": [
+        {
+          "name": "Speed for full steering factor",
+          "value": 6,
+          "unit": "knots per turn-rate evaluation",
+          "source": "core/sailing.gd:39"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/sailing.gd",
+          "line": 37
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 39
+        },
+        {
+          "path": "core/sailing.gd",
+          "line": 40
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 338
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 340
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 342
+        }
+      ],
+      "capabilities": [
+        "sailing",
+        "steering",
+        "movement"
+      ],
+      "tags": [
+        "helm",
+        "sailing",
+        "steering",
+        "movement"
+      ]
+    },
+    {
+      "id": "parallel-batteries",
+      "node": "naval-encounters",
+      "name": "Parallel battery cooldowns",
+      "summary": "Firing one side resets only that side's readiness.",
+      "behavior": "Reject an unready side. When the volley executes, consume the lesser of the available guns and stock in ammunition and reset the selected battery. Both sides regain readiness each tick according to elapsed time over the crew- and skill-adjusted reload duration.",
+      "constants": [
+        {
+          "name": "Minimum simulated reload time",
+          "value": 5,
+          "unit": "seconds per battery cooldown calculation",
+          "source": "core/combat.gd:77"
+        },
+        {
+          "name": "Battery crew factor floor",
+          "value": 0.3,
+          "unit": "dimensionless divisor floor per reload calculation",
+          "source": "core/combat.gd:75"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/combat.gd",
+          "line": 31
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 40
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 46
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 48
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 50
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 74
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 75
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 76
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 77
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 82
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 84
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "combat",
+        "cooldowns"
+      ],
+      "tags": [
+        "naval-encounters",
+        "naval",
+        "combat",
+        "cooldowns"
+      ]
+    },
+    {
+      "id": "side-target-selection",
+      "node": "naval-encounters",
+      "name": "Nearest target on selected side",
+      "summary": "The selected battery gets an eligible target from the player's 3D encounter.",
+      "behavior": "Filter out sunk vessels. Keep the nearest vessel whose direction from the player crosses the selected side's arc threshold. Pass that vessel and its distance to the game's action resolver.",
+      "constants": [
+        {
+          "name": "Side arc projection threshold",
+          "value": 0.35,
+          "unit": "dimensionless normalized dot product per target check",
+          "source": "scripts/sea_battle.gd:398"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 394
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 397
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 398
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 469
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 472
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 479
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "combat",
+        "targeting"
+      ],
+      "tags": [
+        "naval-encounters",
+        "naval",
+        "combat",
+        "targeting"
+      ]
+    },
+    {
+      "id": "boarding-handoff",
+      "node": "naval-encounters",
+      "name": "Sea-to-deck boarding handoff",
+      "summary": "A close ship encounter can transfer control to the 3D boarding deck.",
+      "behavior": "Use the nearest afloat enemy selected by the battle loop. Deny the input only when both the core boarding predicate fails on the scaled distance and the scene distance exceeds its own cutoff. An accepted input saves game state and opens the enemy deck scene.",
+      "constants": [
+        {
+          "name": "Scene boarding bypass distance",
+          "value": 120,
+          "unit": "scene distance units checked per boarding input",
+          "source": "scripts/sea_battle.gd:568"
+        },
+        {
+          "name": "Core distance threshold",
+          "value": 60,
+          "unit": "scaled distance units checked per boarding input",
+          "source": "core/combat.gd:93"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 360
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 366
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 403
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 568
+        },
+        {
+          "path": "scripts/sea_battle.gd",
+          "line": 572
+        },
+        {
+          "path": "core/combat.gd",
+          "line": 93
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "boarding",
+        "transitions"
+      ],
+      "tags": [
+        "naval-encounters",
+        "naval",
+        "boarding",
+        "transitions"
+      ]
+    },
+    {
+      "id": "squadron-roll",
+      "node": "naval-encounters",
+      "name": "Voyage squadron selection",
+      "summary": "A sighting can represent a group rather than a single sail.",
+      "behavior": "Choose a faction from the waters' local faction and pirates. Increase the ship pool with player level. Set hostility from faction, war and reputation, then use one random draw to select the group size sent to the encounter.",
+      "constants": [
+        {
+          "name": "Maximum encounter size",
+          "value": 4,
+          "unit": "vessels per generated squadron",
+          "source": "core/game_state.gd:139"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/game_state.gd",
+          "line": 122
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 127
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 132
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 134
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 137
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 139
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 144
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "fleet",
+        "encounter"
+      ],
+      "tags": [
+        "naval-encounters",
+        "naval",
+        "fleet",
+        "encounter"
+      ]
+    },
+    {
+      "id": "boarding-crew-proxy",
+      "node": "boarding-deck",
+      "name": "Deck fighters represent crew groups",
+      "summary": "The playable deck encounter limits actor count without ignoring the starting crews.",
+      "behavior": "Clamp visible fighter counts separately for each side. Assign the fielded share of each crew to these actors in integer chunks with a minimum of one represented sailor, and keep the rest in separate reserve totals.",
+      "constants": [
+        {
+          "name": "Crew fraction assigned to field",
+          "value": 0.7,
+          "unit": "fraction of starting crew per side on deck setup",
+          "source": "scripts/boarding_deck.gd:175"
+        },
+        {
+          "name": "Maximum visible allied fighters",
+          "value": 8,
+          "unit": "actors per allied deck setup",
+          "source": "scripts/boarding_deck.gd:173"
+        },
+        {
+          "name": "Maximum visible enemy fighters",
+          "value": 9,
+          "unit": "actors per enemy deck setup",
+          "source": "scripts/boarding_deck.gd:174"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 173
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 174
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 175
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 177
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 183
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 187
+        }
+      ],
+      "capabilities": [
+        "boarding",
+        "crew",
+        "spawn"
+      ],
+      "tags": [
+        "boarding-deck",
+        "boarding",
+        "crew",
+        "spawn"
+      ]
+    },
+    {
+      "id": "deck-melee",
+      "node": "boarding-deck",
+      "name": "Deck melee cone and cooldown",
+      "summary": "An eligible player swing can hit multiple active enemies in front of the character.",
+      "behavior": "Consume the cooldown when the swing starts. Ignore friendly and defeated actors. Damage eligible enemies when the actor lies within both the strict distance limit and the facing cone; damage increases with fencing skill.",
+      "constants": [
+        {
+          "name": "Swing cooldown",
+          "value": 0.6,
+          "unit": "seconds per accepted swing",
+          "source": "scripts/boarding_deck.gd:14"
+        },
+        {
+          "name": "Strict swing range",
+          "value": 2.1,
+          "unit": "scene distance units per target check",
+          "source": "scripts/boarding_deck.gd:13"
+        },
+        {
+          "name": "Facing cone threshold",
+          "value": 0.35,
+          "unit": "dimensionless normalized dot product per target check",
+          "source": "scripts/boarding_deck.gd:360"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 344
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 346
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 355
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 357
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 360
+        },
+        {
+          "path": "scripts/boarding_deck.gd",
+          "line": 361
+        }
+      ],
+      "capabilities": [
+        "boarding",
+        "melee",
+        "combat"
+      ],
+      "tags": [
+        "boarding-deck",
+        "boarding",
+        "melee",
+        "combat"
+      ]
+    },
+    {
+      "id": "voyage-expenses",
+      "node": "voyages",
+      "name": "Voyage wages and provisions",
+      "summary": "Long trips spend wages and supplies and can shrink the crew.",
+      "behavior": "Pay crew wages first if funds cover the bill, otherwise apply desertion. Compute provisions from the remaining crew, round upward, and attempt to remove that whole amount. If the removal fails, apply starvation losses.",
+      "constants": [
+        {
+          "name": "Wage per sailor",
+          "value": 1,
+          "unit": "gold per sailor per in-game day",
+          "source": "core/game_state.gd:14"
+        },
+        {
+          "name": "Crew per provision unit",
+          "value": 10,
+          "unit": "crew divided per daily food calculation",
+          "source": "core/game_state.gd:106"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/game_state.gd",
+          "line": 14
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 97
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 99
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 103
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 106
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 107
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 108
+        }
+      ],
+      "capabilities": [
+        "voyage",
+        "crew",
+        "resource"
+      ],
+      "tags": [
+        "voyages",
+        "voyage",
+        "crew",
+        "resource"
+      ]
+    },
+    {
+      "id": "market-daily-supply",
+      "node": "voyages",
+      "name": "Export replenishment and import depletion",
+      "summary": "Trade routes change island inventories during a voyage.",
+      "behavior": "For each stocked good on the daily market tick, add a bounded random supply for exports, subtract a random demand for imports, and let other stock levels wander within their own bounds.",
+      "constants": [
+        {
+          "name": "Export stock ceiling",
+          "value": 400,
+          "unit": "units per good after daily export replenishment",
+          "source": "core/market.gd:86"
+        },
+        {
+          "name": "Minimum import consumption draw",
+          "value": 2,
+          "unit": "units per imported good per in-game day",
+          "source": "core/market.gd:88"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/game_state.gd",
+          "line": 112
+        },
+        {
+          "path": "core/game_state.gd",
+          "line": 113
+        },
+        {
+          "path": "core/market.gd",
+          "line": 83
+        },
+        {
+          "path": "core/market.gd",
+          "line": 86
+        },
+        {
+          "path": "core/market.gd",
+          "line": 88
+        },
+        {
+          "path": "core/market.gd",
+          "line": 90
+        }
+      ],
+      "capabilities": [
+        "ports",
+        "trade",
+        "economy"
+      ],
+      "tags": [
+        "voyages",
+        "ports",
+        "trade",
+        "economy"
+      ]
+    },
+    {
+      "id": "market-scarcity",
+      "node": "voyages",
+      "name": "Port scarcity pricing",
+      "summary": "Selling into a port changes its inventory and therefore later quotes.",
+      "behavior": "Calculate buy and sell quotes with separate trade-category baselines and stock-dependent factors. Trade skill discounts the buy quote and improves the sell quote. For a purchase, require stock, gold and cargo space before changing balances and inventory.",
+      "constants": [
+        {
+          "name": "Player buy export baseline",
+          "value": 0.55,
+          "unit": "dimensionless multiplier per export buy quote",
+          "source": "core/market.gd:33"
+        },
+        {
+          "name": "Player buy import baseline",
+          "value": 1.9,
+          "unit": "dimensionless multiplier per import buy quote",
+          "source": "core/market.gd:35"
+        }
+      ],
+      "sources": [
+        {
+          "path": "core/market.gd",
+          "line": 33
+        },
+        {
+          "path": "core/market.gd",
+          "line": 35
+        },
+        {
+          "path": "core/market.gd",
+          "line": 38
+        },
+        {
+          "path": "core/market.gd",
+          "line": 39
+        },
+        {
+          "path": "core/market.gd",
+          "line": 52
+        },
+        {
+          "path": "core/market.gd",
+          "line": 53
+        },
+        {
+          "path": "core/market.gd",
+          "line": 59
+        },
+        {
+          "path": "core/market.gd",
+          "line": 62
+        },
+        {
+          "path": "core/market.gd",
+          "line": 64
+        },
+        {
+          "path": "core/market.gd",
+          "line": 68
+        },
+        {
+          "path": "scripts/port.gd",
+          "line": 269
+        }
+      ],
+      "capabilities": [
+        "ports",
+        "trade",
+        "economy"
+      ],
+      "tags": [
+        "voyages",
+        "ports",
+        "trade",
+        "economy"
+      ]
+    }
+  ]
+}

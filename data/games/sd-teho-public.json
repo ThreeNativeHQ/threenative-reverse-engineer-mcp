@@ -1,0 +1,752 @@
+{
+  "version": 1,
+  "id": "sd-teho-public",
+  "title": "Sea Dogs: To Each His Own",
+  "repo": "https://github.com/storm-devs/sd-teho-public",
+  "sha": "d897194748fb134b855fb5f85bd3b7333cf00e69",
+  "nodes": [
+    {
+      "id": "batteries",
+      "name": "Ship batteries",
+      "purpose": "Recharge rules and player feedback for the two ship batteries.",
+      "paths": [
+        "program/sea_ai/AICannon.c",
+        "program/sea_ai/AIShip.c"
+      ],
+      "functions": [
+        {
+          "name": "Cannon_GetRechargeTime",
+          "path": "program/sea_ai/AICannon.c",
+          "lines": [
+            139,
+            191
+          ]
+        },
+        {
+          "name": "Ship_OnBortReloaded",
+          "path": "program/sea_ai/AIShip.c",
+          "lines": [
+            999,
+            1019
+          ]
+        },
+        {
+          "name": "Ship_BortReloadEvent",
+          "path": "program/sea_ai/AIShip.c",
+          "lines": [
+            1021,
+            1043
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "fleet-orders",
+      "name": "Companion fleet orders",
+      "purpose": "Directs companion ships from the sea battle interface.",
+      "paths": [
+        "program/battle_interface/BattleInterface.c"
+      ],
+      "functions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "boarding",
+      "name": "Boarding scenes",
+      "purpose": "Populates the deck and cabin with combatants selected for each stage.",
+      "paths": [
+        "program/Loc_ai/LAi_boarding.c"
+      ],
+      "functions": [
+        {
+          "name": "LAi_SetBoardingActors",
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "lines": [
+            954,
+            1194
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "provisions",
+      "name": "Voyage provisions and morale",
+      "purpose": "Accounts for food in each ship's hold and changes morale and fleet membership over time.",
+      "paths": [
+        "program/scripts/food.c"
+      ],
+      "functions": [
+        {
+          "name": "CalculateShipFood",
+          "path": "program/scripts/food.c",
+          "lines": [
+            51,
+            77
+          ]
+        },
+        {
+          "name": "DailyEatCrewUpdateForShip",
+          "path": "program/scripts/food.c",
+          "lines": [
+            240,
+            479
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "world-trade",
+      "name": "Trade routes and siege encounters",
+      "purpose": "Advances voyaging groups between the world map, local sea and port economies.",
+      "paths": [
+        "program/scripts/GoldFleet.c",
+        "program/worldmap/worldmap_encgen.c",
+        "program/scripts/Siege.c",
+        "program/store/storeutilite.c"
+      ],
+      "functions": [
+        {
+          "name": "RouteGoldFleet",
+          "path": "program/scripts/GoldFleet.c",
+          "lines": [
+            178,
+            214
+          ]
+        },
+        {
+          "name": "Map_TraderSucces",
+          "path": "program/worldmap/worldmap_encgen.c",
+          "lines": [
+            151,
+            219
+          ]
+        },
+        {
+          "name": "Siege_DailyUpdate",
+          "path": "program/scripts/Siege.c",
+          "lines": [
+            321,
+            333
+          ]
+        },
+        {
+          "name": "CreateSiege",
+          "path": "program/scripts/Siege.c",
+          "lines": [
+            335,
+            361
+          ]
+        },
+        {
+          "name": "SiegeProgress",
+          "path": "program/scripts/Siege.c",
+          "lines": [
+            363,
+            383
+          ]
+        },
+        {
+          "name": "GetStoreGoodsPrice",
+          "path": "program/store/storeutilite.c",
+          "lines": [
+            114,
+            239
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "crew-reload",
+      "node": "batteries",
+      "name": "Crew and perks affect recharge",
+      "summary": "In-game recharge depends on ship equipment and crew readiness.",
+      "behavior": "Start with the selected gun type's recharge time. Apply skill and perk factors. For non-forts, account for crew size, experience and morale, with a separate minimum-crew penalty.",
+      "constants": [
+        {
+          "name": "Minimum-crew recharge multiplier",
+          "value": 3,
+          "unit": "dimensionless duration multiplier per recharge calculation",
+          "source": "program/sea_ai/AICannon.c:186"
+        },
+        {
+          "name": "Fast reload perk factor",
+          "value": 0.9,
+          "unit": "dimensionless duration multiplier per recharge calculation",
+          "source": "program/sea_ai/AICannon.c:153"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 143
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 146
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 153
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 159
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 175
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 180
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 182
+        },
+        {
+          "path": "program/sea_ai/AICannon.c",
+          "line": 186
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "cooldowns",
+        "crew"
+      ],
+      "tags": [
+        "batteries",
+        "naval",
+        "cooldowns",
+        "crew"
+      ]
+    },
+    {
+      "id": "battery-cue",
+      "node": "batteries",
+      "name": "Coalesced battery-ready cues",
+      "summary": "A brief window collects the player ship's port and starboard ready events.",
+      "behavior": "Ignore readiness events outside the sea scene, during boarding, or from other ships. Collect which side became ready since the first event. Play its side-specific cue if only one side reported ready, then clear the accumulated flags.",
+      "constants": [
+        {
+          "name": "Cue coalescing window",
+          "value": 300,
+          "unit": "milliseconds from the first qualifying event",
+          "source": "program/sea_ai/AIShip.c:1015"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/sea_ai/AIShip.c",
+          "line": 1004
+        },
+        {
+          "path": "program/sea_ai/AIShip.c",
+          "line": 1015
+        },
+        {
+          "path": "program/sea_ai/AIShip.c",
+          "line": 1017
+        },
+        {
+          "path": "program/sea_ai/AIShip.c",
+          "line": 1030
+        },
+        {
+          "path": "program/sea_ai/AIShip.c",
+          "line": 1042
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "audio",
+        "feedback"
+      ],
+      "tags": [
+        "batteries",
+        "naval",
+        "audio",
+        "feedback"
+      ]
+    },
+    {
+      "id": "companion-orders",
+      "node": "fleet-orders",
+      "name": "Targeted companion orders",
+      "summary": "Give a particular companion ship a new AI task.",
+      "behavior": "Ignore orders for dead characters. Resolve the chosen target for defend, attack or board and issue a secondary task. Defend and attack also clear any previously forced ammunition selection.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 532
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 537
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 658
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 662
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 666
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "fleet",
+        "ai"
+      ],
+      "tags": [
+        "fleet-orders",
+        "naval",
+        "fleet",
+        "ai"
+      ]
+    },
+    {
+      "id": "companion-withdrawal",
+      "node": "fleet-orders",
+      "name": "Withdraw or drift",
+      "summary": "Companions can leave an engagement or remain adrift.",
+      "behavior": "A withdrawal order uses the companion's recorded AI target when present; otherwise the player ship is the reference to move away from. The drift command assigns its own secondary task with no entity target.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 645
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 648
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 652
+        },
+        {
+          "path": "program/battle_interface/BattleInterface.c",
+          "line": 655
+        }
+      ],
+      "capabilities": [
+        "naval",
+        "fleet",
+        "ai"
+      ],
+      "tags": [
+        "fleet-orders",
+        "naval",
+        "fleet",
+        "ai"
+      ]
+    },
+    {
+      "id": "deck-crew",
+      "node": "boarding",
+      "name": "Deck spawn budget",
+      "summary": "Boarding crews are represented by actors at deck slots.",
+      "behavior": "Use the location's boarding slot count when defined, otherwise the default group limit. Select the upper-deck side from the two ships and stop filling allied slots when its boarding crew pool runs out. Skip allied sailor creation in cabins.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 966
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 970
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 977
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 981
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 985
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 1005
+        }
+      ],
+      "capabilities": [
+        "boarding",
+        "spawn",
+        "crew"
+      ],
+      "tags": [
+        "boarding",
+        "spawn",
+        "crew"
+      ]
+    },
+    {
+      "id": "boarding-stage-health",
+      "node": "boarding",
+      "name": "Boarding stage health scaling",
+      "summary": "Enemy health is tuned separately for deck and interior encounters.",
+      "behavior": "Apply the boarding health adjustment, then reduce upper-deck enemies' current and maximum health to the same scaled value. Interior decks and extra fort scenes have a different divisor.",
+      "constants": [
+        {
+          "name": "Upper-deck enemy health scale",
+          "value": 0.85,
+          "unit": "dimensionless multiplier per actor spawn",
+          "source": "program/Loc_ai/LAi_boarding.c:1146"
+        },
+        {
+          "name": "Interior enemy health divisor",
+          "value": 1.5,
+          "unit": "dimensionless divisor per actor spawn",
+          "source": "program/Loc_ai/LAi_boarding.c:1152"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 1141
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 1144
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 1146
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 1150
+        },
+        {
+          "path": "program/Loc_ai/LAi_boarding.c",
+          "line": 1152
+        }
+      ],
+      "capabilities": [
+        "boarding",
+        "combat",
+        "health"
+      ],
+      "tags": [
+        "boarding",
+        "combat",
+        "health"
+      ]
+    },
+    {
+      "id": "provision-burn",
+      "node": "provisions",
+      "name": "Daily provision burn",
+      "summary": "Food use produces a supply warning or starvation penalties on the daily tick.",
+      "behavior": "Compute the ship's requirement from crew and other mouths aboard, with a minimum of one. When the hold covers it, remove the day's food and warn eligible ships when the remaining supply falls below the threshold. Otherwise consume the remaining food, reduce morale and apply crew losses.",
+      "constants": [
+        {
+          "name": "Minimum provision use",
+          "value": 1,
+          "unit": "food units per ship per in-game day",
+          "source": "program/scripts/food.c:366"
+        },
+        {
+          "name": "Low provision warning threshold",
+          "value": 4,
+          "unit": "remaining in-game days of food after daily consumption",
+          "source": "program/scripts/food.c:372"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/scripts/food.c",
+          "line": 364
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 366
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 369
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 372
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 397
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 414
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 428
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 431
+        }
+      ],
+      "capabilities": [
+        "voyage",
+        "food",
+        "crew"
+      ],
+      "tags": [
+        "provisions",
+        "voyage",
+        "food",
+        "crew"
+      ]
+    },
+    {
+      "id": "fleet-morale",
+      "node": "provisions",
+      "name": "Mutiny and squadron desertion",
+      "summary": "Low morale has different consequences for the flagship and removable companions.",
+      "behavior": "On the world map the flagship may enter a mutiny event when morale or authority is too low, subject to a live crew and protection checks. Eligible companions with minimum morale or depleted officer loyalty leave the squadron instead.",
+      "constants": [
+        {
+          "name": "Flagship authority threshold (exclusive)",
+          "value": 5,
+          "unit": "authority points checked per daily update",
+          "source": "program/scripts/food.c:436"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/scripts/food.c",
+          "line": 434
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 436
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 439
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 442
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 448
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 450
+        },
+        {
+          "path": "program/scripts/food.c",
+          "line": 457
+        }
+      ],
+      "capabilities": [
+        "fleet",
+        "morale",
+        "voyage"
+      ],
+      "tags": [
+        "provisions",
+        "fleet",
+        "morale",
+        "voyage"
+      ]
+    },
+    {
+      "id": "convoy-staging",
+      "node": "world-trade",
+      "name": "Merchant convoy route stages",
+      "summary": "World map arrival advances a convoy into a local sea encounter.",
+      "behavior": "The merchant arrival event updates encounter bookkeeping and dispatches the convoy route callback. The first route stage creates a timed leg to port. The next stage removes forced hostility from the convoy and places the whole group in the local sea near the port, where entry can trigger the next event.",
+      "constants": [
+        {
+          "name": "Port approach timeout",
+          "value": 3,
+          "unit": "in-game days per approach encounter",
+          "source": "program/scripts/GoldFleet.c:188"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/worldmap/worldmap_encgen.c",
+          "line": 157
+        },
+        {
+          "path": "program/worldmap/worldmap_encgen.c",
+          "line": 174
+        },
+        {
+          "path": "program/scripts/GoldFleet.c",
+          "line": 185
+        },
+        {
+          "path": "program/scripts/GoldFleet.c",
+          "line": 188
+        },
+        {
+          "path": "program/scripts/GoldFleet.c",
+          "line": 195
+        },
+        {
+          "path": "program/scripts/GoldFleet.c",
+          "line": 202
+        },
+        {
+          "path": "program/scripts/GoldFleet.c",
+          "line": 205
+        }
+      ],
+      "capabilities": [
+        "fleet",
+        "trade",
+        "encounter"
+      ],
+      "tags": [
+        "world-trade",
+        "fleet",
+        "trade",
+        "encounter"
+      ]
+    },
+    {
+      "id": "siege-staging",
+      "node": "world-trade",
+      "name": "Colony siege lifecycle",
+      "summary": "A timed world event recruits a squadron and advances on its arrival.",
+      "behavior": "On an eligible daily update, compare elapsed time with the base interval plus a random term. Successful preparation creates a squadron and records its starting strength. Arrival advances the state into battle and the next progress step clears the event.",
+      "constants": [
+        {
+          "name": "Siege interval base",
+          "value": 120,
+          "unit": "in-game days checked per daily update",
+          "source": "program/scripts/Siege.c:327"
+        },
+        {
+          "name": "Siege interval random bound",
+          "value": 60,
+          "unit": "in-game days supplied to the random draw per eligible daily check",
+          "source": "program/scripts/Siege.c:327"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/scripts/Siege.c",
+          "line": 324
+        },
+        {
+          "path": "program/scripts/Siege.c",
+          "line": 327
+        },
+        {
+          "path": "program/scripts/Siege.c",
+          "line": 342
+        },
+        {
+          "path": "program/scripts/Siege.c",
+          "line": 351
+        },
+        {
+          "path": "program/worldmap/worldmap_encgen.c",
+          "line": 179
+        },
+        {
+          "path": "program/scripts/Siege.c",
+          "line": 371
+        },
+        {
+          "path": "program/scripts/Siege.c",
+          "line": 376
+        }
+      ],
+      "capabilities": [
+        "fleet",
+        "siege",
+        "encounter"
+      ],
+      "tags": [
+        "world-trade",
+        "fleet",
+        "siege",
+        "encounter"
+      ]
+    },
+    {
+      "id": "port-prices",
+      "node": "world-trade",
+      "name": "Port import and export pricing",
+      "summary": "Trade classification and commerce skill shape buy and sell quotes.",
+      "behavior": "The port applies its trade designation and local modifiers to the base good value. The player's buy and sell factors respond in opposite directions to commerce skill, with perks and selected other factors changing the final rounded quote for the requested quantity.",
+      "constants": [
+        {
+          "name": "Export trade baseline",
+          "value": 0.8,
+          "unit": "dimensionless multiplier before local adjustment per quote",
+          "source": "program/store/storeutilite.c:137"
+        },
+        {
+          "name": "Import trade baseline",
+          "value": 1.2,
+          "unit": "dimensionless multiplier before local adjustment per quote",
+          "source": "program/store/storeutilite.c:140"
+        }
+      ],
+      "sources": [
+        {
+          "path": "program/store/storeutilite.c",
+          "line": 137
+        },
+        {
+          "path": "program/store/storeutilite.c",
+          "line": 140
+        },
+        {
+          "path": "program/store/storeutilite.c",
+          "line": 155
+        },
+        {
+          "path": "program/store/storeutilite.c",
+          "line": 162
+        },
+        {
+          "path": "program/store/storeutilite.c",
+          "line": 184
+        },
+        {
+          "path": "program/store/storeutilite.c",
+          "line": 238
+        }
+      ],
+      "capabilities": [
+        "trade",
+        "economy",
+        "ports"
+      ],
+      "tags": [
+        "world-trade",
+        "trade",
+        "economy",
+        "ports"
+      ]
+    }
+  ]
+}
