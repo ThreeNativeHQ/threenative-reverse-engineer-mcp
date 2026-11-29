@@ -1,0 +1,1870 @@
+{
+  "version": 1,
+  "id": "storm-engine",
+  "title": "Storm Engine",
+  "repo": "https://github.com/storm-devs/storm-engine",
+  "sha": "a68f43df197a50c5177f40209abc109f01f4b114",
+  "nodes": [
+    {
+      "id": "wave-field",
+      "name": "Moving sea surface",
+      "purpose": "Produces world-space water heights for the ship and crew simulations.",
+      "paths": [
+        "src/libs/sea/src/sea.cpp"
+      ],
+      "functions": [
+        {
+          "name": "SEA::WaveXZ",
+          "path": "src/libs/sea/src/sea.cpp",
+          "lines": [
+            833,
+            945
+          ]
+        },
+        {
+          "name": "SEA::CalculateHeightMap",
+          "path": "src/libs/sea/src/sea.cpp",
+          "lines": [
+            1274,
+            1292
+          ]
+        },
+        {
+          "name": "SEA::Realize",
+          "path": "src/libs/sea/src/sea.cpp",
+          "lines": [
+            1294,
+            1761
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "rigging",
+      "name": "Sail deployment and drive",
+      "purpose": "Uses sail type, deployed area, damage and wind direction to produce the drive fraction returned to the hull.",
+      "paths": [
+        "src/libs/rigging/src/sail.cpp",
+        "src/libs/rigging/src/sailone.cpp"
+      ],
+      "functions": [
+        {
+          "name": "GetSailSpeed",
+          "path": "src/libs/rigging/src/sail.cpp",
+          "lines": [
+            27,
+            37
+          ]
+        },
+        {
+          "name": "SAIL::Execute",
+          "path": "src/libs/rigging/src/sail.cpp",
+          "lines": [
+            255,
+            529
+          ]
+        },
+        {
+          "name": "SAIL::ProcessMessage",
+          "path": "src/libs/rigging/src/sail.cpp",
+          "lines": [
+            655,
+            1021
+          ]
+        },
+        {
+          "name": "SAILONE::SetRolling",
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "lines": [
+            1079,
+            1130
+          ]
+        },
+        {
+          "name": "SAILONE::DoRollingStep",
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "lines": [
+            1132,
+            1177
+          ]
+        },
+        {
+          "name": "SAILONE::TurnSail",
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "lines": [
+            1179,
+            1271
+          ]
+        },
+        {
+          "name": "SAILONE::CalculateSailWind",
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "lines": [
+            1732,
+            1775
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "hull-motion",
+      "name": "Ship motion and failure states",
+      "purpose": "Integrates helm response and wave motion, detects a grounded keel and animates a defeated hull sinking.",
+      "paths": [
+        "src/libs/ship/src/ship.cpp",
+        "src/libs/ship/src/ship.h",
+        "src/libs/math/include/math_inlines.h"
+      ],
+      "functions": [
+        {
+          "name": "SHIP::ShipRocking",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            184,
+            272
+          ]
+        },
+        {
+          "name": "SHIP::ApplyStrength",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            290,
+            369
+          ]
+        },
+        {
+          "name": "SHIP::Move",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            404,
+            428
+          ]
+        },
+        {
+          "name": "SHIP::GetRotationAngle",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            433,
+            456
+          ]
+        },
+        {
+          "name": "SHIP::GetBrakingDistance",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            458,
+            479
+          ]
+        },
+        {
+          "name": "SHIP::CheckShip2Strand",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            489,
+            513
+          ]
+        },
+        {
+          "name": "SHIP::SetDead",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            515,
+            551
+          ]
+        },
+        {
+          "name": "SHIP::Execute",
+          "path": "src/libs/ship/src/ship.cpp",
+          "lines": [
+            553,
+            923
+          ]
+        }
+      ],
+      "dependsOn": [
+        "wave-field",
+        "rigging"
+      ]
+    },
+    {
+      "id": "ship-navigation",
+      "name": "Fleet steering and navigation",
+      "purpose": "Turns moving orders and predicted obstacles into sail and steering inputs.",
+      "paths": [
+        "src/libs/sea_ai/src/ai_ship.cpp",
+        "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+        "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+        "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+        "src/libs/core/include/d_timer.h",
+        "src/libs/sea_ai/src/sea_ai.cpp"
+      ],
+      "functions": [
+        {
+          "name": "AIShip::Execute",
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "lines": [
+            82,
+            182
+          ]
+        },
+        {
+          "name": "AIShip::GetFollowPoint",
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "lines": [
+            438,
+            459
+          ]
+        },
+        {
+          "name": "AIShip::GetPrediction",
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "lines": [
+            513,
+            522
+          ]
+        },
+        {
+          "name": "AIShipMoveController::Execute",
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "lines": [
+            26,
+            97
+          ]
+        },
+        {
+          "name": "AIShipMoveController::Move",
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "lines": [
+            128,
+            149
+          ]
+        },
+        {
+          "name": "AIShipTaskController::CheckCurrentTaskComplete",
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "lines": [
+            14,
+            39
+          ]
+        },
+        {
+          "name": "AIShipTaskController::DoTask",
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "lines": [
+            142,
+            182
+          ]
+        },
+        {
+          "name": "AIShipTouchController::TestCollision",
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "lines": [
+            54,
+            105
+          ]
+        },
+        {
+          "name": "AIShipTouchController::Execute",
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "lines": [
+            107,
+            219
+          ]
+        },
+        {
+          "name": "Update",
+          "path": "src/libs/core/include/d_timer.h",
+          "lines": [
+            41,
+            50
+          ]
+        }
+      ],
+      "dependsOn": [
+        "hull-motion"
+      ]
+    },
+    {
+      "id": "deck-crew",
+      "name": "Sailor movement and station work",
+      "purpose": "Updates crew routes, task animations and the transition from ship-relative motion to water.",
+      "paths": [
+        "src/libs/sailors/src/sailors.cpp",
+        "src/libs/sailors/src/sailors_way_points.h"
+      ],
+      "functions": [
+        {
+          "name": "ShipMan::SetPos",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            93,
+            144
+          ]
+        },
+        {
+          "name": "ShipMan::FindNextPoint",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            258,
+            337
+          ]
+        },
+        {
+          "name": "ShipMan::ApplyTargetPoint",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            339,
+            360
+          ]
+        },
+        {
+          "name": "ShipMan::MoveToPosition",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            362,
+            400
+          ]
+        },
+        {
+          "name": "ShipMan::GetNearestEmptyCannon",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            402,
+            425
+          ]
+        },
+        {
+          "name": "ShipMan::Swim",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            427,
+            445
+          ]
+        },
+        {
+          "name": "ShipMan::NewAction",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            575,
+            661
+          ]
+        },
+        {
+          "name": "ShipMan::UpdatePos",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            663,
+            698
+          ]
+        },
+        {
+          "name": "ShipWalk::SetMastBroken",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            820,
+            849
+          ]
+        },
+        {
+          "name": "Sailors::Realize",
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "lines": [
+            958,
+            1037
+          ]
+        }
+      ],
+      "dependsOn": [
+        "hull-motion",
+        "wave-field"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "dual-wave-sampling",
+      "node": "wave-field",
+      "name": "Two moving wave fields",
+      "summary": "Ships and swimming crew query an animated surface at their horizontal world position.",
+      "behavior": "Advance two independently scrolling and animating layers using the elapsed seconds. Interpolate adjacent height-map frames, wrap each layer spatially, and bilinearly sample its four nearest heights. Add the two samples after applying their separate strengths. Beyond the camera-centered simulation radius the query yields flat water.",
+      "constants": [
+        {
+          "name": "Animation cycle",
+          "value": 64,
+          "unit": "stored wave frames per animation cycle",
+          "source": "src/libs/sea/src/sea.cpp:22"
+        },
+        {
+          "name": "Height samples across each tile",
+          "value": 128,
+          "unit": "samples per horizontal tile axis",
+          "source": "src/libs/sea/src/sea.cpp:23"
+        },
+        {
+          "name": "Default flat-water cutoff",
+          "value": 1600,
+          "unit": "world units of horizontal range, checked per query",
+          "source": "src/libs/sea/src/sea.cpp:61"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 837
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 845
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 856
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 873
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 879
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 1290
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 1322
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 1329
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 1432
+        },
+        {
+          "path": "src/libs/sea/src/sea.cpp",
+          "line": 1997
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 223
+        }
+      ],
+      "capabilities": [
+        "sample sea height",
+        "animate a wave field"
+      ],
+      "tags": [
+        "water",
+        "waves"
+      ]
+    },
+    {
+      "id": "wave-following-hull",
+      "node": "hull-motion",
+      "name": "Hull heave, pitch and roll",
+      "summary": "The vessel follows average water height and tilts in response to the wave slopes across its footprint.",
+      "behavior": "Rotate a rectangular sampling grid with the hull and query water height at every sample. Use the mean height as the heave target. For pitch and roll, compare the average heights of opposing rows or columns and average the resulting slope angles. Blend the targets toward the existing pose using capped elapsed time and separate heave and tilt response factors.",
+      "constants": [
+        {
+          "name": "Probe columns",
+          "value": 6,
+          "unit": "samples across the hull per rocking update",
+          "source": "src/libs/ship/src/ship.cpp:209"
+        },
+        {
+          "name": "Probe rows",
+          "value": 6,
+          "unit": "samples along the hull per rocking update",
+          "source": "src/libs/ship/src/ship.cpp:212"
+        },
+        {
+          "name": "Rocking time cap",
+          "value": 0.1,
+          "unit": "seconds of elapsed time per rocking update",
+          "source": "src/libs/ship/src/ship.cpp:189"
+        },
+        {
+          "name": "Rocking reference interval",
+          "value": 0.025,
+          "unit": "seconds used to normalize elapsed time per rocking update",
+          "source": "src/libs/ship/src/ship.cpp:190"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 189
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 209
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 218
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 223
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 234
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 238
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 250
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 255
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 267
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 271
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 408
+        }
+      ],
+      "capabilities": [
+        "place flotation probes",
+        "soften hull movement on waves"
+      ],
+      "tags": [
+        "buoyancy",
+        "heave",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "ship-control-inertia",
+      "node": "hull-motion",
+      "name": "Hull acceleration and braking",
+      "summary": "Changing sail or helm input eases the vessel toward new motion while releasing input lets it coast.",
+      "behavior": "Build local target speeds from reserved control strengths and scale the forward and yaw targets by the ship limits. Step lateral speed, forward speed and yaw rate toward active commands with the relevant acceleration coefficients. Switch to the matching brake coefficient around zero input. Apply forward and lateral displacement along separate hull axes before advancing the heading.",
+      "constants": [
+        {
+          "name": "Tick conversion",
+          "value": 0.001,
+          "unit": "seconds per input millisecond per move update",
+          "source": "src/libs/ship/src/ship.h:18"
+        },
+        {
+          "name": "Knot conversion numerator",
+          "value": 1853,
+          "unit": "engine meters per nautical mile for speed conversion per move update",
+          "source": "src/libs/math/include/math_inlines.h:20"
+        },
+        {
+          "name": "Knot conversion denominator",
+          "value": 3600,
+          "unit": "seconds per hour for speed conversion per move update",
+          "source": "src/libs/math/include/math_inlines.h:20"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 278
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 284
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 326
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 329
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 344
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 347
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 362
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 364
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 406
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 416
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 424
+        }
+      ],
+      "capabilities": [
+        "tune ship acceleration",
+        "tune coast-down and turning response"
+      ],
+      "tags": [
+        "handling",
+        "inertia",
+        "steering"
+      ]
+    },
+    {
+      "id": "fast-turn-perk",
+      "node": "hull-motion",
+      "name": "Temporary forced turn",
+      "summary": "A helm perk commits the ship to a signed turn until its new heading is close to the requested direction.",
+      "behavior": "Store the target heading by adding the perk angle to the current heading when the perk starts. While active, direct the ordinary acceleration system toward the signed maximum yaw rate. Clear the perk when the dot product between current and goal headings reaches the tolerance. The maneuver uses the hull yaw response instead of snapping straight to the target.",
+      "constants": [
+        {
+          "name": "Heading acceptance",
+          "value": 0.9,
+          "unit": "dimensionless heading-vector dot product per active maneuver update",
+          "source": "src/libs/ship/src/ship.cpp:581"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 320
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 323
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 359
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 362
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 566
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 572
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 579
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 581
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 584
+        }
+      ],
+      "capabilities": [
+        "apply a temporary helm maneuver"
+      ],
+      "tags": [
+        "steering",
+        "perk"
+      ]
+    },
+    {
+      "id": "keel-grounding",
+      "node": "hull-motion",
+      "name": "Keel contact with terrain",
+      "summary": "Scripts are notified when the keel enters or leaves the depth condition for grounding.",
+      "behavior": "On a living ship with a keel contour, transform each keel sample through the ship model and query the island depth underneath. Skip points without a depth reading. A point marks the ship as grounded if the sampled depth coordinate is below the negative depth threshold and the adjusted terrain height reaches the point. Emit the grounding state only when it changes.",
+      "constants": [
+        {
+          "name": "Keel samples",
+          "value": 5,
+          "unit": "points per grounding check",
+          "source": "src/libs/ship/src/ship.h:25"
+        },
+        {
+          "name": "Depth-coordinate cutoff",
+          "value": -10,
+          "unit": "world height units per terrain-depth comparison",
+          "source": "src/libs/ship/src/ship.cpp:502"
+        },
+        {
+          "name": "Terrain height offset",
+          "value": 10,
+          "unit": "world height units per keel comparison",
+          "source": "src/libs/ship/src/ship.cpp:502"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 496
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 499
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 502
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 508
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 511
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 781
+        }
+      ],
+      "capabilities": [
+        "sample keel clearance",
+        "signal grounding transitions"
+      ],
+      "tags": [
+        "depth",
+        "grounding"
+      ]
+    },
+    {
+      "id": "sinking-hull",
+      "node": "hull-motion",
+      "name": "Defeated ship sinks and disappears",
+      "summary": "A defeated vessel keeps moving with the wave pose while a growing sink offset pulls it under.",
+      "behavior": "Snapshot the hull pose when defeat starts and initialize the configured sink rates when there is no sink-speed record. On each death update, refresh wave rocking from the stored pose and accumulate the sink offsets with elapsed time. Subtract the accumulated vertical offset and add pitch and roll offsets to the model. When the visible hull crosses the lower threshold, hide it, detach rigging visuals and signal deletion.",
+      "constants": [
+        {
+          "name": "Fallback descent rate",
+          "value": 0.35,
+          "unit": "world height units per elapsed second, applied per death update",
+          "source": "src/libs/ship/src/ship.cpp:530"
+        },
+        {
+          "name": "Visible hull removal threshold",
+          "value": -50,
+          "unit": "world height units checked per death update",
+          "source": "src/libs/ship/src/ship.cpp:735"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 521
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 527
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 530
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 539
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 545
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 593
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 711
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 719
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 727
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 735
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 751
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 785
+        }
+      ],
+      "capabilities": [
+        "animate ship defeat",
+        "hide a submerged ship"
+      ],
+      "tags": [
+        "sinking",
+        "ship-state"
+      ]
+    },
+    {
+      "id": "sail-modes",
+      "node": "rigging",
+      "name": "Three sail deployment modes",
+      "summary": "One normalized command selects a sail plan by deciding which individual sails should be furled.",
+      "behavior": "For the ship query, return the current computed drive fraction and compare the requested sail command with two open thresholds. Low commands select the minimum sail set, high commands select the fast set, and both exact thresholds remain in the middle set. Only when the chosen set changes, compare each indexed sail’s roll group with the selected set to request folding or opening.",
+      "constants": [
+        {
+          "name": "Lower sail command boundary",
+          "value": 0.3,
+          "unit": "dimensionless normalized command per sail-state query",
+          "source": "src/libs/rigging/src/sail.cpp:872"
+        },
+        {
+          "name": "Upper sail command boundary",
+          "value": 0.7,
+          "unit": "dimensionless normalized command per sail-state query",
+          "source": "src/libs/rigging/src/sail.cpp:880"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 865
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 872
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 880
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 889
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 897
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 903
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 910
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 915
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 641
+        }
+      ],
+      "capabilities": [
+        "select a sail plan from throttle"
+      ],
+      "tags": [
+        "sails",
+        "throttle"
+      ]
+    },
+    {
+      "id": "sail-roll-transition",
+      "node": "rigging",
+      "name": "Progressive furling and unfurling",
+      "summary": "A sail changes drive and shape over a reversible deployment transition.",
+      "behavior": "When a new roll direction is requested, preserve the starting geometry and keep progress if an existing transition reverses. Move progress toward the corresponding endpoint with elapsed milliseconds and the ship’s roll rate. Scale sail deformation and wind drive by that progress during the transition. Once the transition is cleared, the basic rolled flag determines whether the sail contributes drive.",
+      "constants": [
+        {
+          "name": "Opening progress start",
+          "value": 0,
+          "unit": "dimensionless deployment fraction at transition initialization",
+          "source": "src/libs/rigging/src/sailone.cpp:1127"
+        },
+        {
+          "name": "Folding progress start",
+          "value": 1,
+          "unit": "dimensionless deployment fraction at transition initialization",
+          "source": "src/libs/rigging/src/sailone.cpp:1125"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 386
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 409
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1081
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1120
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1137
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1142
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1155
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1166
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1743
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1772
+        }
+      ],
+      "capabilities": [
+        "animate sail deployment",
+        "blend drive during furling"
+      ],
+      "tags": [
+        "sails",
+        "transition"
+      ]
+    },
+    {
+      "id": "sail-wind-drive",
+      "node": "rigging",
+      "name": "Sail shape and wind direction",
+      "summary": "Different sail shapes produce different amounts of drive from the same local wind vector.",
+      "behavior": "Transform wind into each sail’s own coordinates. Remap its fore-aft component into a weight and use the side component magnitude more strongly when that fore-aft weight is low. Scale the sail’s available drive with the shape-specific baseline and two direction weights. Sum current contributions by ship and divide by the nominal sail drive before passing the resulting fraction to the hull.",
+      "constants": [
+        {
+          "name": "Fallback triangular baseline",
+          "value": 0.2,
+          "unit": "dimensionless drive multiplier term per wind update",
+          "source": "src/libs/rigging/src/sail.cpp:52"
+        },
+        {
+          "name": "Fallback triangular side weight",
+          "value": 0.6,
+          "unit": "dimensionless side contribution per wind update",
+          "source": "src/libs/rigging/src/sail.cpp:53"
+        },
+        {
+          "name": "Fallback triangular fore-aft weight",
+          "value": 0.8,
+          "unit": "dimensionless fore-aft contribution per wind update",
+          "source": "src/libs/rigging/src/sail.cpp:54"
+        },
+        {
+          "name": "Fallback square baseline",
+          "value": 0.4,
+          "unit": "dimensionless drive multiplier term per wind update",
+          "source": "src/libs/rigging/src/sail.cpp:58"
+        },
+        {
+          "name": "Fallback square side weight",
+          "value": 0.1,
+          "unit": "dimensionless side contribution per wind update",
+          "source": "src/libs/rigging/src/sail.cpp:59"
+        },
+        {
+          "name": "Fallback square fore-aft weight",
+          "value": 0.6,
+          "unit": "dimensionless fore-aft contribution per wind update",
+          "source": "src/libs/rigging/src/sail.cpp:60"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1735
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1752
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1755
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1762
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1765
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1768
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 420
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 480
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 487
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1369
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1373
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1374
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 641
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 284
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1162
+        }
+      ],
+      "capabilities": [
+        "shape sail drive by wind direction"
+      ],
+      "tags": [
+        "sails",
+        "wind",
+        "sail-shape"
+      ]
+    },
+    {
+      "id": "sail-damage-drive",
+      "node": "rigging",
+      "name": "Torn sail reduces wind drive",
+      "summary": "Punctures lower a sail’s available drive before direction or deployment modifiers take effect.",
+      "behavior": "Use the fraction of possible holes already present to reduce the undamaged sail’s capacity linearly. Protect the hole denominator with a minimum of one and clamp the resulting capacity at zero. Accumulate this damaged nominal capacity before wind and furling adjustments, so the ship can distinguish lost sail performance from a temporary lack of usable wind.",
+      "constants": [
+        {
+          "name": "Fallback hole penalty",
+          "value": 1,
+          "unit": "dimensionless multiplier per damaged sail evaluation",
+          "source": "src/libs/rigging/src/sail.cpp:1368"
+        },
+        {
+          "name": "Minimum effective hole denominator",
+          "value": 1,
+          "unit": "hole slots per damaged sail evaluation",
+          "source": "src/libs/rigging/src/sail.cpp:30"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 29
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 31
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 33
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 34
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 488
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1368
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1738
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1740
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1752
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1772
+        }
+      ],
+      "capabilities": [
+        "translate sail damage into lost performance"
+      ],
+      "tags": [
+        "sails",
+        "damage"
+      ]
+    },
+    {
+      "id": "automatic-sail-trim",
+      "node": "rigging",
+      "name": "Wind-driven sail trim",
+      "summary": "Turnable sails gradually rotate toward a local angle implied by the wind.",
+      "behavior": "Select the appropriate side’s angle limit and use the signed lateral wind component to choose a sail-local target. Compare it with the current trim and ignore differences inside the angular dead zone. Clamp each correction to the elapsed-time step limit, rotate the attachment locally, then update its world transform and any constrained sail corners.",
+      "constants": [
+        {
+          "name": "Fallback trim dead zone",
+          "value": ".01f",
+          "unit": "radians of error checked per trim update, literal preserved",
+          "source": "src/libs/rigging/src/sail.cpp:1395"
+        },
+        {
+          "name": "Fallback trim rate limit",
+          "value": ".002f",
+          "unit": "radians per elapsed millisecond per trim update, literal preserved",
+          "source": "src/libs/rigging/src/sail.cpp:1397"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 311
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 415
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 417
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1395
+        },
+        {
+          "path": "src/libs/rigging/src/sail.cpp",
+          "line": 1397
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1184
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1191
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1194
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1196
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1206
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1214
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1263
+        },
+        {
+          "path": "src/libs/rigging/src/sailone.cpp",
+          "line": 1268
+        }
+      ],
+      "capabilities": [
+        "trim rotating sails against local wind"
+      ],
+      "tags": [
+        "sails",
+        "wind",
+        "rigging"
+      ]
+    },
+    {
+      "id": "inertial-waypoint-steering",
+      "node": "ship-navigation",
+      "name": "Anticipated braking at a waypoint",
+      "summary": "An AI ship accounts for coasting and residual turn when it approaches its destination.",
+      "behavior": "Compare waypoint distance with the distance predicted by iterating the ship’s brake behavior. Lower drive when the estimated stopping distance is too long and request no drive when the two distances nearly agree. Aim with the heading error, and release the rudder if the residual rotation estimate already covers that error. Stronger steering correction also scales down drive.",
+      "constants": [
+        {
+          "name": "Braking blend window",
+          "value": 20,
+          "unit": "world distance units compared per navigation update",
+          "source": "src/libs/sea_ai/src/ai_ship_move_controller.cpp:59"
+        },
+        {
+          "name": "Coast-match window",
+          "value": 10,
+          "unit": "world distance units compared per navigation update",
+          "source": "src/libs/sea_ai/src/ai_ship_move_controller.cpp:65"
+        },
+        {
+          "name": "Steering slowdown threshold",
+          "value": 0.3,
+          "unit": "dimensionless heading-to-steering multiplier per navigation update",
+          "source": "src/libs/sea_ai/src/ai_ship_move_controller.cpp:90"
+        },
+        {
+          "name": "Drive factor during a hard turn",
+          "value": 0.5,
+          "unit": "dimensionless multiplier per navigation update",
+          "source": "src/libs/sea_ai/src/ai_ship_move_controller.cpp:91"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 55
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 56
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 59
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 61
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 65
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 70
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 78
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 85
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 87
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 90
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 443
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 447
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 466
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 470
+        },
+        {
+          "path": "src/libs/ship/src/ship.cpp",
+          "line": 471
+        }
+      ],
+      "capabilities": [
+        "steer and brake AI vessels at a destination"
+      ],
+      "tags": [
+        "navigation",
+        "steering",
+        "braking"
+      ]
+    },
+    {
+      "id": "obstacle-ray-steering",
+      "node": "ship-navigation",
+      "name": "Predictive close-quarters steering",
+      "summary": "AI vessels steer toward wider gaps and ease off sail when other ships or land block the forward sector.",
+      "behavior": "Periodically sample evenly spaced horizontal rays around the ship. For ship obstacles, extrapolate the other hull along its heading before testing a simple hull outline. For land, shorten ray clearance with the island trace. Average each ray with its two neighbors to favor wide openings. Feed the winning side into the steering controller and carry a reduced speed factor into the updates between scans.",
+      "constants": [
+        {
+          "name": "Obstacle ray count",
+          "value": 15,
+          "unit": "directions per clearance scan",
+          "source": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp:11"
+        },
+        {
+          "name": "Shortest clearance scan interval",
+          "value": 1,
+          "unit": "seconds between scheduled scans before update quantization",
+          "source": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp:9"
+        },
+        {
+          "name": "Longest clearance scan interval",
+          "value": 1.2,
+          "unit": "seconds between scheduled scans before update quantization",
+          "source": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp:9"
+        },
+        {
+          "name": "Clearance average width",
+          "value": 3,
+          "unit": "adjacent ray samples per steering score",
+          "source": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp:172"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 71
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 74
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 84
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 93
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 121
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 131
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 153
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 172
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 183
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 205
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_touch_controller.cpp",
+          "line": 217
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "line": 520
+        },
+        {
+          "path": "src/libs/core/include/d_timer.h",
+          "line": 43
+        },
+        {
+          "path": "src/libs/core/include/d_timer.h",
+          "line": 46
+        },
+        {
+          "path": "src/libs/sea_ai/src/sea_ai.cpp",
+          "line": 40
+        }
+      ],
+      "capabilities": [
+        "avoid obstacles with radial clearance samples"
+      ],
+      "tags": [
+        "navigation",
+        "collision-avoidance",
+        "fleet"
+      ]
+    },
+    {
+      "id": "escort-standoff",
+      "node": "ship-navigation",
+      "name": "Follow a moving ship at a standoff",
+      "summary": "Follow and defend orders give the helm an offset destination near the moving ship.",
+      "behavior": "Aim at a point offset from the target in the direction of the follower. The offset follows the current line between ships even as the target changes heading. Throttle how frequently new destinations are accepted and allow island navigation to substitute an intermediate point. End follow or defend orders when their target disappears or is defeated.",
+      "constants": [
+        {
+          "name": "Fallback separation",
+          "value": 200,
+          "unit": "world distance units per follow-point calculation",
+          "source": "src/libs/sea_ai/src/ai_ship.cpp:89"
+        },
+        {
+          "name": "Destination acceptance interval",
+          "value": 2,
+          "unit": "seconds between accepted moves before update quantization",
+          "source": "src/libs/sea_ai/src/ai_ship_move_controller.cpp:133"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "line": 89
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "line": 438
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "line": 440
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship.cpp",
+          "line": 442
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "line": 24
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "line": 25
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "line": 31
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "line": 32
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "line": 159
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_task_controller.cpp",
+          "line": 173
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 36
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 131
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 141
+        },
+        {
+          "path": "src/libs/sea_ai/src/ai_ship_move_controller.cpp",
+          "line": 148
+        },
+        {
+          "path": "src/libs/sea_ai/src/sea_ai.cpp",
+          "line": 40
+        }
+      ],
+      "capabilities": [
+        "follow and escort a moving vessel"
+      ],
+      "tags": [
+        "navigation",
+        "fleet",
+        "escort"
+      ]
+    },
+    {
+      "id": "deck-waypoint-motion",
+      "node": "deck-crew",
+      "name": "Crew navigation on a moving deck",
+      "summary": "Crew move through a 3D waypoint graph in hull coordinates and inherit the ship’s pose.",
+      "behavior": "Advance walking, running and climbing actors through the path’s waypoints. Ordinary deck points receive randomized horizontal offsets while retaining their height. Walking waits for a sufficiently aligned heading, while running may advance as the actor turns. Snap to the destination when a prospective movement step would no longer reduce the distance. Compose the actor pose with the hull transform until the actor detaches.",
+      "constants": [
+        {
+          "name": "Ordinary waypoint offset range",
+          "value": 0.5,
+          "unit": "world distance units per horizontal axis on waypoint assignment",
+          "source": "src/libs/sailors/src/sailors.cpp:345"
+        },
+        {
+          "name": "Walk heading divisor",
+          "value": 8,
+          "unit": "dimensionless divisor of pi radians per movement update",
+          "source": "src/libs/sailors/src/sailors.cpp:383"
+        },
+        {
+          "name": "Movement interval divisor",
+          "value": 100,
+          "unit": "elapsed milliseconds per unit of movement time scaling per update",
+          "source": "src/libs/sailors/src/sailors.cpp:385"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 124
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 129
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 315
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 333
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 345
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 354
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 368
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 382
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 385
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 393
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 646
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 651
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 672
+        }
+      ],
+      "capabilities": [
+        "move NPCs on a moving platform",
+        "walk and climb between deck waypoints"
+      ],
+      "tags": [
+        "crew",
+        "pathfinding",
+        "movement"
+      ]
+    },
+    {
+      "id": "crew-station-reservation",
+      "node": "deck-crew",
+      "name": "Reserve and service a deck station",
+      "summary": "Sailors leave their wander routes to animate work at available cannon stations without sharing a reservation.",
+      "behavior": "When selecting the next point, find the closest enabled, unclaimed, unloaded station within the search radius. Mark it claimed before requesting a path and switch to running. At the target enter the reload animation state facing along the approach path. When its animation ends while sailing, in a storm or in combat, mark the station loaded, clear the claim and route the sailor onward. This is the crew waypoint state used for deck animation.",
+      "constants": [
+        {
+          "name": "Initial station search radius",
+          "value": 999,
+          "unit": "world distance units per station search",
+          "source": "src/libs/sailors/src/sailors.cpp:404"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 261
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 263
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 270
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 273
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 409
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 412
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 451
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 583
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 588
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 599
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 603
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 677
+        },
+        {
+          "path": "src/libs/sailors/src/sailors_way_points.h",
+          "line": 154
+        }
+      ],
+      "capabilities": [
+        "schedule deck crew at reload stations"
+      ],
+      "tags": [
+        "crew",
+        "station-work",
+        "navigation"
+      ]
+    },
+    {
+      "id": "crew-mast-failure",
+      "node": "deck-crew",
+      "name": "Crew forced off a broken mast",
+      "summary": "Mast destruction removes its crew waypoints and can knock nearby climbers off the routes they were using.",
+      "behavior": "Disable the designated mast waypoints when its break message arrives. A sailor whose current destination or preceding node is now disabled enters the jump state with an outward speed. Other route segments can continue, and waypoint advancement requests a new route if its target became disabled.",
+      "constants": [
+        {
+          "name": "Horizontal launch parameter",
+          "value": 3,
+          "unit": "raw horizontal speed coefficient assigned on mast failure",
+          "source": "src/libs/sailors/src/sailors.cpp:19"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 322
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 325
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 466
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 470
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 824
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 836
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 842
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 845
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 846
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 1122
+        }
+      ],
+      "capabilities": [
+        "invalidate destroyed climb routes",
+        "animate a fall from rigging"
+      ],
+      "tags": [
+        "crew",
+        "mast",
+        "climbing"
+      ]
+    },
+    {
+      "id": "overboard-swimming",
+      "node": "deck-crew",
+      "name": "Overboard crew and swimming",
+      "summary": "A falling or sinking crew actor can switch from riding the hull to swimming in the world-space wave field.",
+      "behavior": "For a jumping sailor or a sailor aboard a dead ship, compare the model height against the waves. Once sufficiently submerged, detach from the ship transform, keep the world position and switch to swimming. Approach the water height minus the same offset while moving along the current heading. When the swim counter reaches its drowning phase, move down instead. The counter adds an inverse-frame-time amount per update, so its thresholds should be treated as source state values.",
+      "constants": [
+        {
+          "name": "Submerged deck-detachment offset",
+          "value": 1.4,
+          "unit": "world distance units below wave surface per detachment check",
+          "source": "src/libs/sailors/src/sailors.cpp:100"
+        },
+        {
+          "name": "Swim height blend interval",
+          "value": 200,
+          "unit": "elapsed milliseconds per unit of interpolation weight per swim update",
+          "source": "src/libs/sailors/src/sailors.cpp:431"
+        },
+        {
+          "name": "Drowning counter threshold",
+          "value": 9,
+          "unit": "counter units checked per swim update",
+          "source": "src/libs/sailors/src/sailors.cpp:429"
+        },
+        {
+          "name": "Removal counter boundary",
+          "value": 10,
+          "unit": "counter units checked per crew cleanup update, strictly greater",
+          "source": "src/libs/sailors/src/sailors.cpp:1010"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 97
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 100
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 109
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 116
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 129
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 136
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 429
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 431
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 437
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 440
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 689
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 995
+        },
+        {
+          "path": "src/libs/sailors/src/sailors.cpp",
+          "line": 1010
+        }
+      ],
+      "capabilities": [
+        "detach crew into world-space swimming",
+        "make swimmers follow waves"
+      ],
+      "tags": [
+        "crew",
+        "water",
+        "swimming"
+      ]
+    }
+  ]
+}
