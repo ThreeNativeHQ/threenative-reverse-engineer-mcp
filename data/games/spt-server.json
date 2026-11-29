@@ -1,0 +1,981 @@
+{
+  "version": 1,
+  "id": "spt-server",
+  "title": "Single Player Tarkov",
+  "repo": "https://github.com/sp-tarkov/server",
+  "sha": "8f1d50fb7ccf35d696a47b587448b9b79f7e8027",
+  "nodes": [
+    {
+      "id": "raid-loot",
+      "name": "Spatial raid loot",
+      "purpose": "Populate searchable containers and loose item points in the loaded raid location.",
+      "paths": [
+        "project/src/generators/LocationLootGenerator.ts",
+        "project/src/services/AirdropService.ts",
+        "project/src/helpers/ItemHelper.ts",
+        "project/src/utils/RandomUtil.ts",
+        "project/assets/configs/location.json",
+        "project/assets/configs/airdrop.json"
+      ],
+      "functions": [
+        {
+          "name": "generateStaticContainers",
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "lines": [
+            74,
+            255
+          ]
+        },
+        {
+          "name": "generateDynamicLoot",
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "lines": [
+            589,
+            755
+          ]
+        },
+        {
+          "name": "generateAirdropLoot",
+          "path": "project/src/services/AirdropService.ts",
+          "lines": [
+            60,
+            93
+          ]
+        },
+        {
+          "name": "fillMagazineWithRandomCartridge",
+          "path": "project/src/helpers/ItemHelper.ts",
+          "lines": [
+            1264,
+            1296
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "raid-cycle",
+      "name": "Raid access and exit rewards",
+      "purpose": "Carry the results of named exits into reputation and time the next alternate-character raid.",
+      "paths": [
+        "project/src/services/LocationLifecycleService.ts",
+        "project/src/generators/PlayerScavGenerator.ts",
+        "project/assets/configs/inraid.json"
+      ],
+      "functions": [
+        {
+          "name": "handleCarExtract",
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "lines": [
+            447,
+            478
+          ]
+        },
+        {
+          "name": "handleCoopExtract",
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "lines": [
+            486,
+            514
+          ]
+        },
+        {
+          "name": "getFenceStandingAfterExtract",
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "lines": [
+            523,
+            536
+          ]
+        },
+        {
+          "name": "setScavCooldownTimer",
+          "path": "project/src/generators/PlayerScavGenerator.ts",
+          "lines": [
+            313,
+            340
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "insurance",
+      "name": "Post-raid recovery",
+      "purpose": "Schedule lost gear for recovery and resolve candidate reimbursements.",
+      "paths": [
+        "project/src/controllers/InsuranceController.ts",
+        "project/src/services/InsuranceService.ts",
+        "project/src/utils/TimeUtil.ts",
+        "project/src/utils/RandomUtil.ts",
+        "project/assets/configs/insurance.json"
+      ],
+      "functions": [
+        {
+          "name": "startPostRaidInsuranceLostProcess",
+          "path": "project/src/services/InsuranceService.ts",
+          "lines": [
+            77,
+            135
+          ]
+        },
+        {
+          "name": "getInsuranceReturnTimestamp",
+          "path": "project/src/services/InsuranceService.ts",
+          "lines": [
+            144,
+            186
+          ]
+        },
+        {
+          "name": "processRegularItems",
+          "path": "project/src/controllers/InsuranceController.ts",
+          "lines": [
+            353,
+            388
+          ]
+        },
+        {
+          "name": "rollForDelete",
+          "path": "project/src/controllers/InsuranceController.ts",
+          "lines": [
+            599,
+            620
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "quest-rewards",
+      "name": "Contract item rewards",
+      "purpose": "Build item reward pools around the value of a repeatable contract.",
+      "paths": [
+        "project/src/generators/RepeatableQuestRewardGenerator.ts"
+      ],
+      "functions": [
+        {
+          "name": "chooseRewardItemsWithinBudget",
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "lines": [
+            481,
+            510
+          ]
+        },
+        {
+          "name": "filterRewardPoolWithinBudget",
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "lines": [
+            388,
+            397
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "supply",
+      "name": "Traders and market",
+      "purpose": "Replenish shop inventory and handle player renewals on market listings.",
+      "paths": [
+        "project/src/controllers/TraderController.ts",
+        "project/src/helpers/TraderAssortHelper.ts",
+        "project/src/helpers/TraderHelper.ts",
+        "project/src/controllers/RagfairController.ts",
+        "project/src/utils/TimeUtil.ts",
+        "project/assets/configs/trader.json"
+      ],
+      "functions": [
+        {
+          "name": "resetExpiredTrader",
+          "path": "project/src/helpers/TraderAssortHelper.ts",
+          "lines": [
+            194,
+            202
+          ]
+        },
+        {
+          "name": "update",
+          "path": "project/src/controllers/TraderController.ts",
+          "lines": [
+            105,
+            130
+          ]
+        },
+        {
+          "name": "extendOffer",
+          "path": "project/src/controllers/RagfairController.ts",
+          "lines": [
+            958,
+            1008
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "hideout",
+      "name": "Between-raid crafting",
+      "purpose": "Award crafted goods and record progression when the player collects production.",
+      "paths": [
+        "project/src/controllers/HideoutController.ts"
+      ],
+      "functions": [
+        {
+          "name": "handleRecipe",
+          "path": "project/src/controllers/HideoutController.ts",
+          "lines": [
+            848,
+            1063
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "loose-loot-density",
+      "node": "raid-loot",
+      "name": "Location-scaled loose loot",
+      "summary": "Vary the number of populated world points from raid to raid.",
+      "behavior": "Generate forced loot first. Sample a normal distribution for the location, scale the result by the configured location multiplier and round it. Filter out blacklisted and already-forced points. Keep the remaining guaranteed points, then use a weighted draw without replacement to fill a positive shortfall. At each selected point, choose one valid item root using that point’s item weights and keep its generated children together.",
+      "constants": [
+        {
+          "name": "Daytime factory loose-point multiplier",
+          "value": 3.5,
+          "unit": "factor applied to the sampled count once per raid loot generation",
+          "source": "project/assets/configs/location.json:5"
+        },
+        {
+          "name": "Guaranteed point probability",
+          "value": 1,
+          "unit": "probability fraction classified once per candidate point per generation",
+          "source": "project/src/generators/LocationLootGenerator.ts:644"
+        },
+        {
+          "name": "Item roots drawn",
+          "value": 1,
+          "unit": "root per populated point per generation",
+          "source": "project/src/generators/LocationLootGenerator.ts:738"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 608
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 617
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 633
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 654
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 660
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 721
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 738
+        }
+      ],
+      "capabilities": [
+        "weighted sampling",
+        "world loot placement"
+      ],
+      "tags": [
+        "raid",
+        "loot",
+        "procedural generation"
+      ]
+    },
+    {
+      "id": "container-availability",
+      "node": "raid-loot",
+      "name": "Grouped container availability",
+      "summary": "Make the placement of searchable container instances vary between visits.",
+      "behavior": "Include containers with certain probability, a forced-spawn flag or an exempt type first. When randomization is enabled for the map, use group quotas and each eligible container’s weight to pick grouped instances. Ungrouped instances instead roll their probability individually. Populate selected instances with loot before returning their world templates.",
+      "constants": [
+        {
+          "name": "Certain container probability",
+          "value": 1,
+          "unit": "probability fraction checked once per container per raid loot generation",
+          "source": "project/src/generators/LocationLootGenerator.ts:281"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 126
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 145
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 181
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 205
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 220
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 234
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 278
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 312
+        }
+      ],
+      "capabilities": [
+        "container placement",
+        "weighted selection"
+      ],
+      "tags": [
+        "raid",
+        "container",
+        "loot"
+      ]
+    },
+    {
+      "id": "airdrop-crate-contents",
+      "node": "raid-loot",
+      "name": "Airdrop supply pools",
+      "summary": "Give raid airdrop crates weighted categories and distinct inventories.",
+      "behavior": "Use a requested crate category when one is supplied. Otherwise choose a category by its configured relative weight. Fill the crate from its forced contents or generated random pool according to that category’s settings. Reparent top-level items to the crate and preserve existing child relationships.",
+      "constants": [
+        {
+          "name": "Mixed supply weight",
+          "value": 5,
+          "unit": "relative weight per unforced airdrop category draw",
+          "source": "project/assets/configs/airdrop.json:3"
+        },
+        {
+          "name": "Food and medical weight",
+          "value": 1,
+          "unit": "relative weight per unforced airdrop category draw",
+          "source": "project/assets/configs/airdrop.json:5"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/services/AirdropService.ts",
+          "line": 61
+        },
+        {
+          "path": "project/src/services/AirdropService.ts",
+          "line": 65
+        },
+        {
+          "path": "project/src/services/AirdropService.ts",
+          "line": 68
+        },
+        {
+          "path": "project/src/services/AirdropService.ts",
+          "line": 73
+        },
+        {
+          "path": "project/src/services/AirdropService.ts",
+          "line": 86
+        },
+        {
+          "path": "project/src/services/AirdropService.ts",
+          "line": 138
+        }
+      ],
+      "capabilities": [
+        "loot categories",
+        "nested inventory"
+      ],
+      "tags": [
+        "raid",
+        "airdrop",
+        "loot"
+      ]
+    },
+    {
+      "id": "spawned-magazine-fill",
+      "node": "raid-loot",
+      "name": "Partial magazine fill for container loot",
+      "summary": "Give a looted equipment preset a variable supply of in-game ammunition.",
+      "behavior": "When the preset has a magazine, choose a compatible cartridge from the caliber-based pool, using the template’s default cartridge where applicable. The magazine helper draws a whole-round count from rounded minimum capacity to full capacity, then builds the cartridge stacks. Presets with no magazine skip that branch.",
+      "constants": [
+        {
+          "name": "Preset magazine minimum fill factor",
+          "value": 0.25,
+          "unit": "fraction of magazine capacity used to compute the lower bound once per generated magazine",
+          "source": "project/src/generators/LocationLootGenerator.ts:1062"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 1048
+        },
+        {
+          "path": "project/src/generators/LocationLootGenerator.ts",
+          "line": 1057
+        },
+        {
+          "path": "project/src/helpers/ItemHelper.ts",
+          "line": 1280
+        },
+        {
+          "path": "project/src/helpers/ItemHelper.ts",
+          "line": 1295
+        },
+        {
+          "path": "project/src/helpers/ItemHelper.ts",
+          "line": 1323
+        },
+        {
+          "path": "project/src/helpers/ItemHelper.ts",
+          "line": 1335
+        },
+        {
+          "path": "project/src/helpers/ItemHelper.ts",
+          "line": 1347
+        }
+      ],
+      "capabilities": [
+        "inventory preset generation",
+        "random stack sizing"
+      ],
+      "tags": [
+        "raid",
+        "loot",
+        "inventory"
+      ]
+    },
+    {
+      "id": "extraction-standing",
+      "node": "raid-cycle",
+      "name": "Diminishing standing per extraction point",
+      "summary": "Reward successful vehicle and cooperative exits with persistent reputation.",
+      "behavior": "Count uses independently for each named exit within its exit type. Increment the count, divide the type’s base gain by the new count and apply a minimum increment. Clamp the resulting standing before rounding to two decimal places, then copy the standing and loyalty tier into the alternate-character profile.",
+      "constants": [
+        {
+          "name": "Vehicle exit base gain",
+          "value": 0.2,
+          "unit": "standing points before diminishing returns per completed vehicle extraction",
+          "source": "project/assets/configs/inraid.json:25"
+        },
+        {
+          "name": "Cooperative exit base gain",
+          "value": 0.25,
+          "unit": "standing points before diminishing returns per completed cooperative extraction",
+          "source": "project/assets/configs/inraid.json:26"
+        },
+        {
+          "name": "Gain floor",
+          "value": 0.01,
+          "unit": "standing points per qualifying extraction before the standing clamp",
+          "source": "project/src/services/LocationLifecycleService.ts:529"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 447
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 454
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 486
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 495
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 512
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 529
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 532
+        },
+        {
+          "path": "project/src/services/LocationLifecycleService.ts",
+          "line": 535
+        }
+      ],
+      "capabilities": [
+        "exit rewards",
+        "persistent reputation"
+      ],
+      "tags": [
+        "raid",
+        "extraction",
+        "standing"
+      ]
+    },
+    {
+      "id": "alternate-raid-cooldown",
+      "node": "raid-cycle",
+      "name": "Reputation-adjusted alternate raid cooldown",
+      "summary": "Use persistent progression to change when another alternate-character raid becomes available.",
+      "behavior": "Start with the configured cooldown and a neutral multiplier. Sum active hideout cooldown bonuses into the multiplier after converting percentage points to fractions. Multiply by the trader-standing modifier, apply the result to the cooldown and store a wall-clock unlock timestamp in the alternate character’s profile.",
+      "constants": [
+        {
+          "name": "Neutral cooldown multiplier",
+          "value": 1,
+          "unit": "duration factor before bonuses per cooldown calculation",
+          "source": "project/src/generators/PlayerScavGenerator.ts:317"
+        },
+        {
+          "name": "Percentage divisor",
+          "value": 100,
+          "unit": "percentage points per unit fraction per applied cooldown bonus",
+          "source": "project/src/generators/PlayerScavGenerator.ts:323"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/generators/PlayerScavGenerator.ts",
+          "line": 313
+        },
+        {
+          "path": "project/src/generators/PlayerScavGenerator.ts",
+          "line": 316
+        },
+        {
+          "path": "project/src/generators/PlayerScavGenerator.ts",
+          "line": 319
+        },
+        {
+          "path": "project/src/generators/PlayerScavGenerator.ts",
+          "line": 327
+        },
+        {
+          "path": "project/src/generators/PlayerScavGenerator.ts",
+          "line": 337
+        }
+      ],
+      "capabilities": [
+        "cooldown timers",
+        "profile progression"
+      ],
+      "tags": [
+        "raid",
+        "cooldown",
+        "reputation"
+      ]
+    },
+    {
+      "id": "insurance-return-roll",
+      "node": "insurance",
+      "name": "Trader recovery odds for lost equipment",
+      "summary": "Resolve insured lost gear with a trader-specific recovery chance.",
+      "behavior": "When item-loss simulation processes ordinary insured items, roll a uniform integer from zero through the configured roll ceiling and scale it to percentage points. Delete the item if the roll reaches the trader’s threshold. If an item with attached children is lost on the ordinary roll, queue its entire item tree for deletion and avoid processing those child attachments again.",
+      "constants": [
+        {
+          "name": "Maximum roll",
+          "value": 9999,
+          "unit": "inclusive integer ceiling per insurance roll",
+          "source": "project/src/controllers/InsuranceController.ts:605"
+        },
+        {
+          "name": "Roll divisor",
+          "value": 100,
+          "unit": "integer steps per percentage point per insurance roll",
+          "source": "project/src/controllers/InsuranceController.ts:606"
+        },
+        {
+          "name": "First configured trader return chance",
+          "value": 85,
+          "unit": "percentage points per eligible item roll for one trader",
+          "source": "project/assets/configs/insurance.json:3"
+        },
+        {
+          "name": "Second configured trader return chance",
+          "value": 95,
+          "unit": "percentage points per eligible item roll for the other trader",
+          "source": "project/assets/configs/insurance.json:4"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 353
+        },
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 360
+        },
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 365
+        },
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 370
+        },
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 381
+        },
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 608
+        },
+        {
+          "path": "project/src/controllers/InsuranceController.ts",
+          "line": 609
+        },
+        {
+          "path": "project/src/utils/RandomUtil.ts",
+          "line": 240
+        }
+      ],
+      "capabilities": [
+        "loss simulation",
+        "item tree bookkeeping"
+      ],
+      "tags": [
+        "raid",
+        "insurance",
+        "recovery"
+      ]
+    },
+    {
+      "id": "insurance-return-schedule",
+      "node": "insurance",
+      "name": "Delayed insurance deliveries",
+      "summary": "Separate the loss of gear in a raid from delivery after a trader’s search.",
+      "behavior": "When assembling a lost-gear package, save its items and a due timestamp in the persistent profile. If a positive delay override is configured, add that delay to the current time directly. Otherwise draw between the trader’s minimum and maximum return delays, apply eligible equipment and edition multipliers and then apply the profile’s return-time bonus before setting the due timestamp.",
+      "constants": [
+        {
+          "name": "Disabled delay override",
+          "value": 0,
+          "unit": "seconds per return scheduling decision, enabling the trader-specific calculation",
+          "source": "project/assets/configs/insurance.json:8"
+        },
+        {
+          "name": "Hour conversion",
+          "value": 3600,
+          "unit": "seconds per trader delay hour when scheduling a return",
+          "source": "project/src/utils/TimeUtil.ts:8"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 123
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 144
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 150
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 159
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 161
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 172
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 178
+        },
+        {
+          "path": "project/src/services/InsuranceService.ts",
+          "line": 184
+        }
+      ],
+      "capabilities": [
+        "delayed rewards",
+        "persistent deadlines"
+      ],
+      "tags": [
+        "raid",
+        "insurance",
+        "timers"
+      ]
+    },
+    {
+      "id": "repeatable-reward-price-band",
+      "node": "quest-rewards",
+      "name": "Price bands for repeatable quest items",
+      "summary": "Tie the quality of random item rewards to a contract’s reward budget.",
+      "behavior": "Build a trader-appropriate candidate pool. Use the lower of half the budget and the configured literal ceiling as the lower price boundary. First accept candidates whose preset or item value is strictly inside the price band. If the band is empty, use the ordinary item price and keep any eligible entry below the budget.",
+      "constants": [
+        {
+          "name": "Lower-bound ceiling",
+          "value": 25000,
+          "unit": "roubles per reward-pool price filter",
+          "source": "project/src/generators/RepeatableQuestRewardGenerator.ts:488"
+        },
+        {
+          "name": "Budget share for lower bound",
+          "value": 0.5,
+          "unit": "fraction of available reward budget per price filter",
+          "source": "project/src/generators/RepeatableQuestRewardGenerator.ts:488"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "line": 481
+        },
+        {
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "line": 487
+        },
+        {
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "line": 490
+        },
+        {
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "line": 504
+        },
+        {
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "line": 388
+        },
+        {
+          "path": "project/src/generators/RepeatableQuestRewardGenerator.ts",
+          "line": 394
+        }
+      ],
+      "capabilities": [
+        "procedural rewards",
+        "budget filtering"
+      ],
+      "tags": [
+        "quests",
+        "economy",
+        "loot"
+      ]
+    },
+    {
+      "id": "trader-restock",
+      "node": "supply",
+      "name": "Independent trader restocks",
+      "summary": "Create separate purchase windows for ordinary shop inventories.",
+      "behavior": "On the trader update, compare each ordinary trader’s next restock timestamp with current time. Once due, restore the stored baseline inventory, generate a new restock timestamp from a trader-specific random delay, and flag the linked market offers for refresh. Reset profile purchase records for the trader that refreshed.",
+      "constants": [
+        {
+          "name": "Example minimum restock delay",
+          "value": 7000,
+          "unit": "seconds per restock interval for the first trader in the schedule",
+          "source": "project/assets/configs/trader.json:7"
+        },
+        {
+          "name": "Example maximum restock delay",
+          "value": 13500,
+          "unit": "seconds per restock interval for the first trader in the schedule",
+          "source": "project/assets/configs/trader.json:8"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/controllers/TraderController.ts",
+          "line": 105
+        },
+        {
+          "path": "project/src/controllers/TraderController.ts",
+          "line": 120
+        },
+        {
+          "path": "project/src/controllers/TraderController.ts",
+          "line": 125
+        },
+        {
+          "path": "project/src/helpers/TraderAssortHelper.ts",
+          "line": 194
+        },
+        {
+          "path": "project/src/helpers/TraderAssortHelper.ts",
+          "line": 198
+        },
+        {
+          "path": "project/src/helpers/TraderAssortHelper.ts",
+          "line": 201
+        },
+        {
+          "path": "project/src/helpers/TraderAssortHelper.ts",
+          "line": 213
+        },
+        {
+          "path": "project/src/helpers/TraderHelper.ts",
+          "line": 328
+        },
+        {
+          "path": "project/src/helpers/TraderHelper.ts",
+          "line": 359
+        }
+      ],
+      "capabilities": [
+        "shop refresh",
+        "purchase limits"
+      ],
+      "tags": [
+        "traders",
+        "economy",
+        "timers"
+      ]
+    },
+    {
+      "id": "listing-extension",
+      "node": "supply",
+      "name": "Fee-gated market listing renewal",
+      "summary": "Charge for extending the expiration of an owned market offer when fees apply.",
+      "behavior": "Find the listing in the player’s own offers and convert the requested renewal duration from hours. If fees are active, calculate the commission from the offer terms and quantity. Treat a whole-package sale as one sale unit. Abort if the payment reports an error, otherwise add rounded seconds to the existing expiry.",
+      "constants": [
+        {
+          "name": "Whole-package fee quantity",
+          "value": 1,
+          "unit": "sale unit per whole-package commission calculation",
+          "source": "project/src/controllers/RagfairController.ts:981"
+        },
+        {
+          "name": "Renewal duration conversion",
+          "value": 3600,
+          "unit": "seconds per requested renewal hour per extension",
+          "source": "project/src/utils/TimeUtil.ts:8"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 958
+        },
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 963
+        },
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 966
+        },
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 979
+        },
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 986
+        },
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 995
+        },
+        {
+          "path": "project/src/controllers/RagfairController.ts",
+          "line": 1005
+        }
+      ],
+      "capabilities": [
+        "listing deadlines",
+        "market commission"
+      ],
+      "tags": [
+        "economy",
+        "inventory",
+        "market"
+      ]
+    },
+    {
+      "id": "collect-craft-progression",
+      "node": "hideout",
+      "name": "Skill rewards from collected crafting",
+      "summary": "Advance hideout skills when crafted items successfully reach the player’s stash.",
+      "behavior": "Deliver the completed item tree with the found-in-raid flag. If adding it to the stash reports a warning, return before awarding skill gains. Award hideout-management progression after the successful transfer. When crafting experience is positive, award it and derive the intellect gain by rounding the scaled crafting experience before applying a half-point multiplier. Refresh craft time for continuous production and close the in-progress state for one-off production.",
+      "constants": [
+        {
+          "name": "Crafting experience divisor",
+          "value": 15,
+          "unit": "crafting experience points per rounded intellect increment per collected craft",
+          "source": "project/src/controllers/HideoutController.ts:1035"
+        },
+        {
+          "name": "Intellect increment multiplier",
+          "value": 0.5,
+          "unit": "intellect skill points per rounded increment per collected craft",
+          "source": "project/src/controllers/HideoutController.ts:1035"
+        }
+      ],
+      "sources": [
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 848
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1008
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1014
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1024
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1032
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1035
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1051
+        },
+        {
+          "path": "project/src/controllers/HideoutController.ts",
+          "line": 1060
+        }
+      ],
+      "capabilities": [
+        "craft collection",
+        "skill progression"
+      ],
+      "tags": [
+        "hideout",
+        "crafting",
+        "inventory"
+      ]
+    }
+  ]
+}
