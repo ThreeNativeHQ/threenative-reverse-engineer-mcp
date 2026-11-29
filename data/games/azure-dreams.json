@@ -1,0 +1,1579 @@
+{
+  "version": 1,
+  "id": "azure-dreams",
+  "title": "Azure Dreams",
+  "repo": "https://github.com/thingstuffs/azure-dreams-decomp",
+  "sha": "e1d5084fecf268508afc25d20c4425da22f7d3b6",
+  "nodes": [
+    {
+      "id": "turn-controller",
+      "name": "Player turn controller and per-turn upkeep",
+      "purpose": "The per-frame player update that waits until every queued movement, action and trap is resolved, then opens a new player turn and runs the upkeep that belongs to one turn: turn counter, speed scale, regeneration, spawn timer, status timers and companion MP drain.",
+      "paths": [
+        "src/dungeon/player/update_player_and_actor_turns.c",
+        "src/dungeon/actor/state/update_actor_status_and_food.c",
+        "src/dungeon/actor/spend_actor_mp.c",
+        "src/dungeon/actor/feed_actor_restore_mp.c",
+        "src/dungeon/item/tick_monster_spawn_timer.c",
+        "include/shared/dungeon_status.h"
+      ],
+      "functions": [
+        {
+          "name": "update_player_and_actor_turns",
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "lines": [
+            149,
+            785
+          ]
+        },
+        {
+          "name": "update_actor_status_and_mp",
+          "path": "src/dungeon/actor/state/update_actor_status_and_food.c",
+          "lines": [
+            17,
+            39
+          ]
+        },
+        {
+          "name": "spend_actor_mp",
+          "path": "src/dungeon/actor/spend_actor_mp.c",
+          "lines": [
+            20,
+            72
+          ]
+        },
+        {
+          "name": "feed_actor_restore_mp",
+          "path": "src/dungeon/actor/feed_actor_restore_mp.c",
+          "lines": [
+            23,
+            100
+          ]
+        },
+        {
+          "name": "tick_monster_spawn_timer",
+          "path": "src/dungeon/item/tick_monster_spawn_timer.c",
+          "lines": [
+            15,
+            26
+          ]
+        }
+      ],
+      "dependsOn": [
+        "floor-population"
+      ]
+    },
+    {
+      "id": "player-movement",
+      "name": "Player input, facing and tile steps",
+      "purpose": "Reads the pad, turns it into a camera-relative facing in eight directions, and moves the player one tile at a time after classifying the height of the neighbouring tile.",
+      "paths": [
+        "src/dungeon/player/input/handle_player_input.c",
+        "src/dungeon/player/motion/resolve_player_input_facing.c",
+        "src/dungeon/player/motion/try_move_player.c",
+        "src/dungeon/level/tile.c"
+      ],
+      "functions": [
+        {
+          "name": "handle_player_input",
+          "path": "src/dungeon/player/input/handle_player_input.c",
+          "lines": [
+            62,
+            451
+          ]
+        },
+        {
+          "name": "resolve_player_input_facing",
+          "path": "src/dungeon/player/motion/resolve_player_input_facing.c",
+          "lines": [
+            7,
+            148
+          ]
+        },
+        {
+          "name": "try_move_player",
+          "path": "src/dungeon/player/motion/try_move_player.c",
+          "lines": [
+            35,
+            243
+          ]
+        },
+        {
+          "name": "classify_adjacent_tile_height",
+          "path": "src/dungeon/level/tile.c",
+          "lines": [
+            686,
+            766
+          ]
+        }
+      ],
+      "dependsOn": [
+        "turn-controller",
+        "camera"
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Dungeon camera",
+      "purpose": "Pad-driven yaw steps, pitch and depth presets for the orbiting dungeon camera, and the interpolator that eases the view toward a target rotation along the short way round.",
+      "paths": [
+        "src/dungeon/player/update_sound_settings_from_pad.c",
+        "src/engine/camera/set_camera_targets.c",
+        "include/dungeon/player/camera_depth_presets_data.h"
+      ],
+      "functions": [
+        {
+          "name": "update_dungeon_camera_from_pad",
+          "path": "src/dungeon/player/update_sound_settings_from_pad.c",
+          "lines": [
+            22,
+            102
+          ]
+        },
+        {
+          "name": "set_camera_targets",
+          "path": "src/engine/camera/set_camera_targets.c",
+          "lines": [
+            8,
+            113
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "floor-generation",
+      "name": "Procedural floor layout",
+      "purpose": "Builds each tower floor on a 64-tile height grid: room slots, room rectangles, connecting corridors, room features, terrain patches and the exit elevator.",
+      "paths": [
+        "src/dungeon/level/generate.c"
+      ],
+      "functions": [
+        {
+          "name": "place_random_floor_elevators",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            229,
+            345
+          ]
+        },
+        {
+          "name": "build_dungeon_floor",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            801,
+            930
+          ]
+        },
+        {
+          "name": "generate_floor_layout",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            1395,
+            1672
+          ]
+        },
+        {
+          "name": "connect_rooms_with_corridor",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            1864,
+            2152
+          ]
+        },
+        {
+          "name": "carve_corridor_toward_destination",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            2317,
+            2413
+          ]
+        },
+        {
+          "name": "place_room_trap_records",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            2589,
+            2652
+          ]
+        },
+        {
+          "name": "choose_random_region_feature",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            2707,
+            2752
+          ]
+        },
+        {
+          "name": "fill_region_with_random_patches",
+          "path": "src/dungeon/level/generate.c",
+          "lines": [
+            2755,
+            2906
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "floor-population",
+      "name": "Floor items, traps and monster spawns",
+      "purpose": "Fills a generated floor with ground items chosen by rarity weight, hidden traps bought from a budget, and monsters drawn from the floor spawn table away from the player.",
+      "paths": [
+        "src/dungeon/level/spawn.c",
+        "src/dungeon/item/spawn_floor_monster_from_table.c"
+      ],
+      "functions": [
+        {
+          "name": "populate_floor_item_records",
+          "path": "src/dungeon/level/spawn.c",
+          "lines": [
+            31,
+            221
+          ]
+        },
+        {
+          "name": "init_random_floor_item_parameters",
+          "path": "src/dungeon/level/spawn.c",
+          "lines": [
+            268,
+            319
+          ]
+        },
+        {
+          "name": "build_cumulative_item_weights",
+          "path": "src/dungeon/level/spawn.c",
+          "lines": [
+            331,
+            368
+          ]
+        },
+        {
+          "name": "restore_spawns_and_place_floor_traps",
+          "path": "src/dungeon/level/spawn.c",
+          "lines": [
+            604,
+            749
+          ]
+        },
+        {
+          "name": "spawn_floor_monster_from_table",
+          "path": "src/dungeon/item/spawn_floor_monster_from_table.c",
+          "lines": [
+            29,
+            150
+          ]
+        }
+      ],
+      "dependsOn": [
+        "floor-generation"
+      ]
+    },
+    {
+      "id": "traps",
+      "name": "Trap triggering",
+      "purpose": "Decides when an actor that stands on a trap tile sets it off, and reveals a hidden trap once it fires.",
+      "paths": [
+        "src/dungeon/actor/check_actor_floor_trap.c",
+        "src/dungeon/player/reveal_triggered_trap.c"
+      ],
+      "functions": [
+        {
+          "name": "check_actor_floor_trap",
+          "path": "src/dungeon/actor/check_actor_floor_trap.c",
+          "lines": [
+            22,
+            70
+          ]
+        },
+        {
+          "name": "reveal_triggered_trap",
+          "path": "src/dungeon/player/reveal_triggered_trap.c",
+          "lines": [
+            7,
+            33
+          ]
+        }
+      ],
+      "dependsOn": [
+        "floor-population"
+      ]
+    },
+    {
+      "id": "combat",
+      "name": "Directional attack and damage",
+      "purpose": "Finds the target in the faced tile, rolls hit, critical and damage with element and height modifiers, and queues the HP change.",
+      "paths": [
+        "src/dungeon/effect/screen/change.c",
+        "src/dungeon/player/get_clamped_adjusted_value.c"
+      ],
+      "functions": [
+        {
+          "name": "resolve_attack_damage_and_effects",
+          "path": "src/dungeon/effect/screen/change.c",
+          "lines": [
+            246,
+            552
+          ]
+        },
+        {
+          "name": "prepare_directional_attack",
+          "path": "src/dungeon/effect/screen/change.c",
+          "lines": [
+            594,
+            737
+          ]
+        },
+        {
+          "name": "get_clamped_adjusted_value",
+          "path": "src/dungeon/player/get_clamped_adjusted_value.c",
+          "lines": [
+            4,
+            20
+          ]
+        }
+      ],
+      "dependsOn": [
+        "player-movement"
+      ]
+    },
+    {
+      "id": "progression",
+      "name": "Experience, levels and familiar hatching",
+      "purpose": "Generates the experience threshold table, raises actors a level at a time, and hatches heated eggs into familiars at the player level.",
+      "paths": [
+        "src/engine/entity/build_cubic_cumulative_table.c",
+        "src/dungeon/player/object/can_entity_gain_level.c",
+        "src/dungeon/effect/advance_item_interaction_and_save_creature.c"
+      ],
+      "functions": [
+        {
+          "name": "build_cubic_cumulative_table",
+          "path": "src/engine/entity/build_cubic_cumulative_table.c",
+          "lines": [
+            6,
+            27
+          ]
+        },
+        {
+          "name": "can_entity_gain_level",
+          "path": "src/dungeon/player/object/can_entity_gain_level.c",
+          "lines": [
+            26,
+            71
+          ]
+        },
+        {
+          "name": "raise_entity_level",
+          "path": "src/dungeon/player/object/can_entity_gain_level.c",
+          "lines": [
+            85,
+            424
+          ]
+        },
+        {
+          "name": "distribute_experience_awards",
+          "path": "src/dungeon/player/object/can_entity_gain_level.c",
+          "lines": [
+            896,
+            1010
+          ]
+        },
+        {
+          "name": "advance_item_interaction_and_save_creature",
+          "path": "src/dungeon/effect/advance_item_interaction_and_save_creature.c",
+          "lines": [
+            174,
+            546
+          ]
+        }
+      ],
+      "dependsOn": [
+        "combat"
+      ]
+    },
+    {
+      "id": "floor-transition",
+      "name": "Floor exit, defeat and return to town",
+      "purpose": "Runs the exit elevator sequence that moves the player one floor up, the defeat sequence, and the town-side handler that keeps or clears the carried goods depending on how the run ended.",
+      "paths": [
+        "src/dungeon/player/update_floor_exit_transition.c",
+        "src/dungeon/player/advance_actor_death_transition.c",
+        "src/engine/object/dispatch_town_transition.c",
+        "src/engine/runtime/refresh_items_and_add_counter.c",
+        "src/engine/town/reset_town_items.c"
+      ],
+      "functions": [
+        {
+          "name": "update_floor_exit_transition",
+          "path": "src/dungeon/player/update_floor_exit_transition.c",
+          "lines": [
+            62,
+            203
+          ]
+        },
+        {
+          "name": "advance_actor_death_transition",
+          "path": "src/dungeon/player/advance_actor_death_transition.c",
+          "lines": [
+            22,
+            72
+          ]
+        },
+        {
+          "name": "dispatch_town_transition",
+          "path": "src/engine/object/dispatch_town_transition.c",
+          "lines": [
+            25,
+            96
+          ]
+        },
+        {
+          "name": "refresh_items_and_add_counter",
+          "path": "src/engine/runtime/refresh_items_and_add_counter.c",
+          "lines": [
+            9,
+            24
+          ]
+        },
+        {
+          "name": "reset_town_items",
+          "path": "src/engine/town/reset_town_items.c",
+          "lines": [
+            7,
+            11
+          ]
+        }
+      ],
+      "dependsOn": [
+        "turn-controller"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "turn-gate",
+      "node": "turn-controller",
+      "name": "Player turn opens only when the floor is idle",
+      "summary": "The game runs in real time frames, but a new player turn starts only after every queued monster move, action and trap effect has finished. Then the turn counter and all per-turn upkeep advance once.",
+      "behavior": "Each frame the player update checks a shared status block. It holds counts of pending movements, pending actions and pending trap effects, plus an active actor and a pending display owner. A new player turn opens only when all of these are empty and no event flag is set. At that point the floor turn counter goes up by one, the monster spawn timer ticks, and the status timers of the player count down one step. The speed status sets a global turn scale for the turn: a positive speed value gives the fast scale, zero gives the normal scale and a negative value gives the slow scale. Monsters and familiars consume their own queued work through the same counters, so they move and act between two player turns. This gives strict alternation without a separate initiative list. A watchdog counts frames in which the queues stay busy without change. After a long stall it clears every queue and forces the floor back to idle, so a stuck animation cannot freeze the turn loop. For a clone, keep one counter per kind of pending work and open the player turn only at zero.",
+      "constants": [
+        {
+          "name": "fast turn scale (positive speed status)",
+          "value": "0x80",
+          "unit": "fixed-point scale, 0x100 is normal (128 of 256)",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:284"
+        },
+        {
+          "name": "normal turn scale",
+          "value": "0x100",
+          "unit": "fixed-point scale, 256 means one",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:286"
+        },
+        {
+          "name": "slow turn scale (negative speed status)",
+          "value": "0x200",
+          "unit": "fixed-point scale, 512 of 256",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:288"
+        },
+        {
+          "name": "turn counter step",
+          "value": 1,
+          "unit": "turns per opened player turn",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:295"
+        },
+        {
+          "name": "stall watchdog limit",
+          "value": "0x385",
+          "unit": "frames, update rate unverified; 901 frames with unchanged busy queues",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:382"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 272
+        },
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 295
+        },
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 382
+        },
+        {
+          "path": "include/shared/dungeon_status.h",
+          "line": 14
+        }
+      ],
+      "capabilities": [
+        "strict player-then-monsters alternation",
+        "speed status as a turn scale",
+        "stall watchdog for the turn loop"
+      ],
+      "tags": [
+        "turn-based",
+        "roguelike",
+        "core-loop"
+      ]
+    },
+    {
+      "id": "turn-regeneration",
+      "node": "turn-controller",
+      "name": "HP regeneration per turn from a fractional accumulator",
+      "summary": "Every player turn adds the maximum HP to a fractional counter. Each full 256 in the counter heals one HP, so an actor heals about max HP divided by 256 per turn.",
+      "behavior": "When a player turn opens, the player keeps a 32-bit accumulator. The accumulator receives the maximum HP value of the player. While the accumulator holds more than 256, the code subtracts 256 and adds one HP. The result is capped at maximum HP. Each of the two active familiar slots has its own accumulator and gets the same treatment, but only while that familiar has MP left. A familiar with empty MP does not regenerate. Large HP pools therefore heal faster in absolute numbers, and every actor refills from empty in roughly 256 turns. In the same step the luck byte of the player is rewritten from a sine wave over a per-turn phase counter. The curse status lowers the centre and the swing of that wave, which also lowers critical chance.",
+      "constants": [
+        {
+          "name": "accumulator threshold",
+          "value": "0x101U",
+          "unit": "accumulator units; heal while the value is above 256",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:299"
+        },
+        {
+          "name": "accumulator step per HP",
+          "value": "0x100",
+          "unit": "accumulator units removed per HP healed",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:301"
+        },
+        {
+          "name": "normal luck centre",
+          "value": "0x40",
+          "unit": "luck byte (64), sine swing is rsin >> 7",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:346"
+        },
+        {
+          "name": "cursed luck centre",
+          "value": "0x30",
+          "unit": "luck byte (48), sine swing is rsin >> 8",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:342"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 296
+        },
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 314
+        },
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 346
+        }
+      ],
+      "capabilities": [
+        "turn-based regeneration scaled by max HP",
+        "familiars stop regenerating when MP is empty",
+        "luck drifts on a sine wave"
+      ],
+      "tags": [
+        "health",
+        "roguelike",
+        "turn-based"
+      ]
+    },
+    {
+      "id": "familiar-mp-drain",
+      "node": "turn-controller",
+      "name": "Familiar MP drains each turn and food refills it",
+      "summary": "Familiars and monsters lose a small fixed amount of MP for every turn they take. Feeding restores MP in three sizes. MP works as both spell fuel and a hunger meter.",
+      "behavior": "MP is stored as an 8.8 fixed-point value: an integer byte plus a fraction byte. Each turn update of a non-player actor spends a base reduction of 4 fraction units, which is one sixty-fourth of one MP. A no-drain status sets the reduction to zero. A talent bit halves it, rounding up. An MP-drain status doubles it. The value floors at zero and is clamped to the maximum MP. When the integer byte reaches zero the actor enters the MP-empty state, which blocks its regeneration and many actions. Feeding has three sizes: small adds 3 MP, medium adds 50 MP and large adds 100 MP. Meat counts as medium but adds only 10 MP. A feeding refusal status blocks the whole feed. For a clone, use one meter that drains per turn and gates both spells and behaviour, and offer food items in three tiers.",
+      "constants": [
+        {
+          "name": "base drain per actor turn",
+          "value": 4,
+          "unit": "MP fraction units per turn (256 units = 1 MP)",
+          "source": "src/dungeon/actor/state/update_actor_status_and_food.c:28"
+        },
+        {
+          "name": "talent half drain",
+          "value": 1,
+          "unit": "drain becomes (reduction + 1) >> 1, rounding up",
+          "source": "src/dungeon/actor/spend_actor_mp.c:34"
+        },
+        {
+          "name": "drain status multiplier",
+          "value": 2,
+          "unit": "multiplier on the drain per turn",
+          "source": "src/dungeon/actor/spend_actor_mp.c:37"
+        },
+        {
+          "name": "small feed",
+          "value": "0x300",
+          "unit": "MP fraction units (3 MP)",
+          "source": "src/dungeon/actor/feed_actor_restore_mp.c:58"
+        },
+        {
+          "name": "meat feed",
+          "value": "0xA00",
+          "unit": "MP fraction units (10 MP)",
+          "source": "src/dungeon/actor/feed_actor_restore_mp.c:63"
+        },
+        {
+          "name": "medium feed",
+          "value": "0x3200",
+          "unit": "MP fraction units (50 MP)",
+          "source": "src/dungeon/actor/feed_actor_restore_mp.c:65"
+        },
+        {
+          "name": "large feed",
+          "value": "0x6400",
+          "unit": "MP fraction units (100 MP)",
+          "source": "src/dungeon/actor/feed_actor_restore_mp.c:70"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/actor/state/update_actor_status_and_food.c",
+          "line": 17
+        },
+        {
+          "path": "src/dungeon/actor/spend_actor_mp.c",
+          "line": 20
+        },
+        {
+          "path": "src/dungeon/actor/feed_actor_restore_mp.c",
+          "line": 23
+        }
+      ],
+      "capabilities": [
+        "hunger meter that is also spell fuel",
+        "drain modifiers from status and talent",
+        "three food tiers"
+      ],
+      "tags": [
+        "hunger",
+        "companions",
+        "roguelike",
+        "resources"
+      ]
+    },
+    {
+      "id": "tile-step-movement",
+      "node": "player-movement",
+      "name": "Eight-direction tile steps with height classes",
+      "summary": "The player moves one tile per step in eight directions on a height-mapped grid. The target tile is classified as level, small step up, tall climb up, drop down or blocked.",
+      "behavior": "A tile is 64 world units wide, and positions convert to tiles with a shift by 6. The facing angle uses 4096 units per full turn, so one of eight directions is 512 units. A step first checks both diagonal side tiles, so the player cannot cut a blocked corner. A wall flag or a height at or above the blocking limit stops the step. Any actor in the target tile blocks the step, except an able ally whose own move out of that tile is already under way. The remaining height difference picks the move class: equal height is a plain walk, a rise up to 64 units is a step up, a rise of 65 units or more is a tall climb, and a lower tile is a drop. Each class plays a different animation and height update. If the player keeps pushing into a blocked tile for 21 frames, the push action starts. Holding the turn-only button changes facing without moving. Holding both turn and wait buttons together spends a turn in place. A confused player gets a random facing offset in whole 45 degree steps before the move.",
+      "constants": [
+        {
+          "name": "tile size",
+          "value": 6,
+          "unit": "shift: tile = world units >> 6, so 64 world units per tile",
+          "source": "src/dungeon/level/tile.c:706"
+        },
+        {
+          "name": "step-up height reference",
+          "value": "0x20",
+          "unit": "world height units passed as the height offset (32)",
+          "source": "src/dungeon/player/motion/try_move_player.c:48"
+        },
+        {
+          "name": "tall climb threshold",
+          "value": "0x41",
+          "unit": "world height units (65); a rise at or above this is a climb",
+          "source": "src/dungeon/level/tile.c:758"
+        },
+        {
+          "name": "blocking height",
+          "value": "0x200",
+          "unit": "world height units (512); at or above this the tile is solid",
+          "source": "src/dungeon/level/tile.c:752"
+        },
+        {
+          "name": "push delay against a blocked tile",
+          "value": "0x15",
+          "unit": "frames, update rate unverified (21)",
+          "source": "src/dungeon/player/motion/try_move_player.c:138"
+        },
+        {
+          "name": "confusion facing jitter mask",
+          "value": "0xE00",
+          "unit": "angle units, random multiple of 512 (45 degrees)",
+          "source": "src/dungeon/player/input/handle_player_input.c:376"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/tile.c",
+          "line": 686
+        },
+        {
+          "path": "src/dungeon/player/motion/try_move_player.c",
+          "line": 35
+        },
+        {
+          "path": "src/dungeon/player/input/handle_player_input.c",
+          "line": 390
+        }
+      ],
+      "capabilities": [
+        "grid steps on 3D terrain",
+        "climb and drop by height difference",
+        "no corner cutting",
+        "turn in place and wait"
+      ],
+      "tags": [
+        "movement",
+        "grid",
+        "roguelike",
+        "3d"
+      ]
+    },
+    {
+      "id": "camera-relative-input",
+      "node": "player-movement",
+      "name": "Camera-relative direction input with smooth turning",
+      "summary": "The pad direction is read relative to the current camera octant, so up on the pad always means away from the camera. The facing turns toward the new direction in 45 degree steps.",
+      "behavior": "Each frame the player update stores the camera yaw octant, which is the yaw angle shifted right by 9 bits and masked to eight values. The input resolver maps each of the eight pad directions to a base octant and subtracts the camera octant. That gives a world facing in 512 unit steps. When the new facing differs from the current one, the resolver does not snap. It moves the facing one 512 unit step toward the target per call and takes the short way across the 4096 unit wrap. Sprite frames are also chosen from the sum of camera yaw and actor facing, so every billboard shows the correct one of eight views as the camera orbits. Use this pattern for any grid game with a rotatable camera: rotate the input by the camera octant before the step.",
+      "constants": [
+        {
+          "name": "camera octant shift",
+          "value": 9,
+          "unit": "bits; octant = (yaw >> 9) & 7",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:253"
+        },
+        {
+          "name": "facing turn step",
+          "value": "0x200",
+          "unit": "angle units per call (512 of 4096, 45 degrees)",
+          "source": "src/dungeon/player/motion/resolve_player_input_facing.c:135"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 253
+        },
+        {
+          "path": "src/dungeon/player/motion/resolve_player_input_facing.c",
+          "line": 7
+        },
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 427
+        }
+      ],
+      "capabilities": [
+        "camera-relative grid input",
+        "eight-view billboard sprites",
+        "stepped turning"
+      ],
+      "tags": [
+        "input",
+        "camera",
+        "movement"
+      ]
+    },
+    {
+      "id": "orbit-camera-steps",
+      "node": "camera",
+      "name": "Orbit camera with 45 degree yaw steps and presets",
+      "summary": "Shoulder buttons rotate the dungeon camera in 45 degree yaw steps. A modifier button cycles four pitch presets and four zoom depth presets. The view eases to each new target.",
+      "behavior": "The camera input runs only when no dungeon activity is pending and no transition owns the view. Without the modifier held, one shoulder button subtracts 512 angle units from the yaw target and the other adds 512, which is one eighth of a turn. With the modifier held, a face button advances a pitch index through four presets, and another advances a depth index through four zoom presets. Any change hands the target to the camera interpolator. The interpolator brings each axis of the current and target angles into a signed range, and when the gap is larger than half a turn it re-bases the target so the rotation takes the short way. It then interpolates position and rotation over a given number of steps. During the attract demo the yaw target instead drifts by 8 units per frame.",
+      "constants": [
+        {
+          "name": "yaw step",
+          "value": "0x200",
+          "unit": "angle units (512 of 4096, 45 degrees) per button press",
+          "source": "src/dungeon/player/update_sound_settings_from_pad.c:56"
+        },
+        {
+          "name": "pitch preset count mask",
+          "value": 3,
+          "unit": "mask; four pitch presets",
+          "source": "src/dungeon/player/update_sound_settings_from_pad.c:67"
+        },
+        {
+          "name": "depth preset count mask",
+          "value": 3,
+          "unit": "mask; four zoom depth presets",
+          "source": "src/dungeon/player/update_sound_settings_from_pad.c:80"
+        },
+        {
+          "name": "half-turn wrap limit",
+          "value": "0x801",
+          "unit": "angle units (2049); a larger gap re-bases the target",
+          "source": "src/engine/camera/set_camera_targets.c:43"
+        },
+        {
+          "name": "demo yaw drift",
+          "value": 8,
+          "unit": "angle units per frame, update rate unverified",
+          "source": "src/dungeon/player/update_player_and_actor_turns.c:244"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/player/update_sound_settings_from_pad.c",
+          "line": 22
+        },
+        {
+          "path": "src/engine/camera/set_camera_targets.c",
+          "line": 8
+        }
+      ],
+      "capabilities": [
+        "stepped orbit camera",
+        "pitch and zoom presets",
+        "shortest-arc camera easing"
+      ],
+      "tags": [
+        "camera",
+        "3d"
+      ]
+    },
+    {
+      "id": "room-slot-layout",
+      "node": "floor-generation",
+      "name": "Room slots on a 64-tile grid",
+      "summary": "A floor splits a 64 by 64 tile area into a grid of room slots, usually four by four. Each slot holds a random room or a corridor waypoint. Too few rooms produce one large hall.",
+      "behavior": "The generator rolls the slot columns and rows separately. A roll whose low 7 bits are zero gives 2 slots, else a roll whose low 5 bits are zero gives 3, else 4. Each slot is marked usable with a three in four chance. A usable slot rolls an origin inside the first half of its cell and a random size with a minimum height of 5 tiles. The room is kept only if an expanded reservation rectangle around it is still free. Each kept room gets a random base height from four levels. A failed or unused slot keeps a single waypoint tile at a random offset, which later corridors can pass through. A rare roll of about 2 in 512 skips the slots entirely. When fewer than two rooms survive, the floor becomes one room that fills the map minus a border of 2 tiles. The whole layout retries until it succeeds and has at least one room. Then each room is filled and patched with raised or lowered rectangles to give 3D relief.",
+      "constants": [
+        {
+          "name": "layout span",
+          "value": 64,
+          "unit": "tiles across the slot grid",
+          "source": "src/dungeon/level/generate.c:1475"
+        },
+        {
+          "name": "two-slot roll mask",
+          "value": "0x7F",
+          "unit": "mask; low 7 bits zero gives 2 slots",
+          "source": "src/dungeon/level/generate.c:1429"
+        },
+        {
+          "name": "three-slot roll mask",
+          "value": "0x1F",
+          "unit": "mask; low 5 bits zero gives 3 slots",
+          "source": "src/dungeon/level/generate.c:1433"
+        },
+        {
+          "name": "default slot count",
+          "value": 4,
+          "unit": "slots per axis",
+          "source": "src/dungeon/level/generate.c:1437"
+        },
+        {
+          "name": "slot usable mask",
+          "value": 3,
+          "unit": "mask; usable unless both low bits are zero (3 in 4)",
+          "source": "src/dungeon/level/generate.c:1463"
+        },
+        {
+          "name": "single hall roll",
+          "value": 512,
+          "unit": "range of the roll; values below 2 force one hall",
+          "source": "src/dungeon/level/generate.c:1456"
+        },
+        {
+          "name": "minimum room height roll",
+          "value": 5,
+          "unit": "tiles",
+          "source": "src/dungeon/level/generate.c:1482"
+        },
+        {
+          "name": "base height levels mask",
+          "value": "0x60",
+          "unit": "height mask; four levels 0, 32, 64, 96",
+          "source": "src/dungeon/level/generate.c:1496"
+        },
+        {
+          "name": "hall origin",
+          "value": 2,
+          "unit": "tiles from the map edge",
+          "source": "src/dungeon/level/generate.c:1535"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 1395
+        },
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 1532
+        },
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 801
+        }
+      ],
+      "capabilities": [
+        "grid-of-slots room layout",
+        "rooms at different heights",
+        "single-hall fallback floor"
+      ],
+      "tags": [
+        "procedural-generation",
+        "roguelike",
+        "dungeon"
+      ]
+    },
+    {
+      "id": "corridor-carving",
+      "node": "floor-generation",
+      "name": "Corridors that respect terrain height",
+      "summary": "Rooms are linked by walking slot to slot and carving cardinal corridors with random bends. A corridor that would meet an existing cell with a large height gap fails and is retried.",
+      "behavior": "The linker picks a random start slot and a random cardinal direction, then searches outward for eligible slots and records each successful link. A link chooses a point on an edge of each room and can route through the waypoint tiles of empty slots. The carver advances in straight cardinal segments with randomized bend offsets and interpolates a height value from source to destination, so corridors ramp between rooms at different heights. When the carver reaches a cell that is already written, it compares heights. A difference of 33 units or more aborts that corridor. The link walk has a retry budget of 1024 steps. When it runs out, active rooms that never got a link are erased from the map. After linking, region records are compacted and area tiles updated. Unwritten interior cells use a sentinel value.",
+      "constants": [
+        {
+          "name": "link retry budget",
+          "value": 1024,
+          "unit": "link walk steps",
+          "source": "src/dungeon/level/generate.c:1427"
+        },
+        {
+          "name": "corridor height conflict",
+          "value": 33,
+          "unit": "world height units; a larger or equal gap aborts the corridor",
+          "source": "src/dungeon/level/generate.c:2302"
+        },
+        {
+          "name": "empty cell sentinel",
+          "value": 16384,
+          "unit": "cell height value for an unwritten interior cell",
+          "source": "src/dungeon/level/generate.c:1557"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 1864
+        },
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 2317
+        },
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 1646
+        }
+      ],
+      "capabilities": [
+        "ramped corridors between height levels",
+        "orphan rooms removed",
+        "bounded retry for link generation"
+      ],
+      "tags": [
+        "procedural-generation",
+        "roguelike",
+        "dungeon"
+      ]
+    },
+    {
+      "id": "room-feature-roll",
+      "node": "floor-generation",
+      "name": "Special rooms from one feature roll",
+      "summary": "Each room rolls one byte for a feature. A few values make a special object room, an item room or a trap room, at most one per floor. Other values reshape the terrain or change the room type.",
+      "behavior": "The roll uses the low 8 bits of a random value. Value 0 changes the room type with no latch. Value 1 places a special object room, value 2 marks an item room and value 4 makes a trap room. These three share one latch, so a floor gets at most one of them. Values 5 to 12 raise or lower tiles on a checkerboard parity inside the room, which gives a stepped floor. All other values leave the room plain. A trap room starts its trap count at the smaller of 28 and room area divided by 8 plus a random 0 to 7, and fills trap slots down to zero. Each trap there has a random ID from the trap table that excludes the rarest class, and a rare room-wide roll forces one fixed trap type for the whole room. Because the roll is per room and the latch is per floor, special rooms stay rare and never stack.",
+      "constants": [
+        {
+          "name": "feature roll mask",
+          "value": "0xFF",
+          "unit": "mask; one byte per room",
+          "source": "src/dungeon/level/generate.c:2712"
+        },
+        {
+          "name": "first terrain reshape value",
+          "value": 5,
+          "unit": "roll value",
+          "source": "src/dungeon/level/generate.c:2741"
+        },
+        {
+          "name": "last terrain reshape value",
+          "value": 12,
+          "unit": "roll value",
+          "source": "src/dungeon/level/generate.c:2748"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 2707
+        },
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 2589
+        },
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 2755
+        }
+      ],
+      "capabilities": [
+        "at most one special room per floor",
+        "trap rooms",
+        "checkerboard terrain relief"
+      ],
+      "tags": [
+        "procedural-generation",
+        "roguelike"
+      ]
+    },
+    {
+      "id": "floor-exit-ascent",
+      "node": "floor-transition",
+      "name": "Exit elevator places one or more exits and moves one floor up",
+      "summary": "Each generated floor gets one exit tile, rarely up to four. Using it plays a short sequence, saves the inventory and familiars, and advances the floor number by one.",
+      "behavior": "After layout, the elevator placer picks random free room tiles that hold no ground item and no floor object. It lowers the chosen tile by 32 height units so the exit reads as a pad in the floor, and marks the cell. After each placement it stops unless a 1 in 64 roll passes, up to four exits. One fixed story floor skips random placement. When the player uses the exit, the transition creates a marker at the tile and attaches a teleport effect to each active familiar. It then waits 61 frames. Next it snapshots the carried items and familiar records, clears the message log, adds one to the floor number and plays the exit sound. Further phases open a screen effect, wait for the next floor resources and dispatch the scene. The tower climbs upward, so the floor number only grows during a run.",
+      "constants": [
+        {
+          "name": "extra exit roll mask",
+          "value": "0x3F",
+          "unit": "mask; another exit only when the low 6 bits are zero (1 in 64)",
+          "source": "src/dungeon/level/generate.c:333"
+        },
+        {
+          "name": "maximum exits",
+          "value": 4,
+          "unit": "exits per floor",
+          "source": "src/dungeon/level/generate.c:337"
+        },
+        {
+          "name": "exit tile drop",
+          "value": "0x20",
+          "unit": "world height units (32)",
+          "source": "src/dungeon/level/generate.c:319"
+        },
+        {
+          "name": "story floor without random exits",
+          "value": "0x28",
+          "unit": "floor number (40)",
+          "source": "src/dungeon/level/generate.c:248"
+        },
+        {
+          "name": "exit delay",
+          "value": "0x3D",
+          "unit": "frames, update rate unverified (61)",
+          "source": "src/dungeon/player/update_floor_exit_transition.c:96"
+        },
+        {
+          "name": "floor advance",
+          "value": 1,
+          "unit": "floors per exit",
+          "source": "src/dungeon/player/update_floor_exit_transition.c:132"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/generate.c",
+          "line": 229
+        },
+        {
+          "path": "src/dungeon/player/update_floor_exit_transition.c",
+          "line": 62
+        }
+      ],
+      "capabilities": [
+        "random exit placement",
+        "rare multiple exits",
+        "party carried to the next floor"
+      ],
+      "tags": [
+        "stairs",
+        "roguelike",
+        "progression"
+      ]
+    },
+    {
+      "id": "floor-item-rarity",
+      "node": "floor-population",
+      "name": "Floor items by count roll and rarity weight",
+      "summary": "A floor gets a random number of ground items based on its room count. Each item is drawn from all categories by a rarity weight of 128, 85, 32 or 1.",
+      "behavior": "The ground item array holds 64 entries. A one-room floor rolls 8 plus a random 0 to 7 items. Other floors roll half the room count plus a random 0 to 3. Items go on free room tiles that hold no other item. Before drawing, the code builds cumulative weights across every category. Each eligible item adds a weight from its rarity class: common 128, uncommon 85, rare 32 and very rare 1. Disabled items add nothing. A draw rolls a 16-bit value modulo the total and walks the cumulative table. Some story floors replace one draw with a fixed item. Item parameters are rolled after selection: magic balls start with 4 to 7 charges, weapons and shields can get a small signed bonus, and one in eight equipment items becomes cursed. Eggs start with a heat count of 60 to 99.",
+      "constants": [
+        {
+          "name": "ground item slots",
+          "value": "0x40",
+          "unit": "entries (64)",
+          "source": "src/dungeon/level/spawn.c:62"
+        },
+        {
+          "name": "one-room base count",
+          "value": 8,
+          "unit": "items",
+          "source": "src/dungeon/level/spawn.c:78"
+        },
+        {
+          "name": "one-room count roll mask",
+          "value": 7,
+          "unit": "mask; adds 0 to 7 items",
+          "source": "src/dungeon/level/spawn.c:77"
+        },
+        {
+          "name": "multi-room count roll mask",
+          "value": 3,
+          "unit": "mask; adds 0 to 3 items to half the room count",
+          "source": "src/dungeon/level/spawn.c:84"
+        },
+        {
+          "name": "common weight",
+          "value": "0x80",
+          "unit": "weight (128)",
+          "source": "src/dungeon/level/spawn.c:353"
+        },
+        {
+          "name": "uncommon weight",
+          "value": "0x55",
+          "unit": "weight (85)",
+          "source": "src/dungeon/level/spawn.c:355"
+        },
+        {
+          "name": "rare weight",
+          "value": "0x20",
+          "unit": "weight (32)",
+          "source": "src/dungeon/level/spawn.c:359"
+        },
+        {
+          "name": "very rare weight",
+          "value": 1,
+          "unit": "weight",
+          "source": "src/dungeon/level/spawn.c:357"
+        },
+        {
+          "name": "ball charge roll",
+          "value": 4,
+          "unit": "charges; value is (random & 7) | 4",
+          "source": "src/dungeon/level/spawn.c:284"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/spawn.c",
+          "line": 31
+        },
+        {
+          "path": "src/dungeon/level/spawn.c",
+          "line": 331
+        },
+        {
+          "path": "src/dungeon/level/spawn.c",
+          "line": 268
+        }
+      ],
+      "capabilities": [
+        "room-scaled loot count",
+        "weighted rarity table",
+        "cursed equipment chance"
+      ],
+      "tags": [
+        "items",
+        "loot",
+        "roguelike"
+      ]
+    },
+    {
+      "id": "trap-budget",
+      "node": "floor-population",
+      "name": "Hidden traps bought from a floor budget",
+      "summary": "Traps are placed from a budget that grows with the floor number. Each trap costs more the rarer it is. New traps start hidden and reveal themselves when triggered.",
+      "behavior": "The trap slot limit is 4 plus a random 0 to 3 on a one-room floor, or half the room count plus 0 to 3 otherwise, and never more than 32. The starting budget is half the floor number plus a random 0 to 63. For each open slot, the budget gains another random 0 to 15, then a random trap ID from 1 to 19 is drawn. The rarest trap class is never drawn here. The cost is 4 plus 4 times the rarity class, and a trap that costs more than the budget is skipped. An accepted trap takes a free spawn tile and is marked hidden. A monster sets off a hidden trap only while it is in the same room as the player or within 7 tiles of the player, and only while it has MP. When a trap fires, its hidden bit clears unless the trap is protected, so the player can see it from then on. Deeper floors therefore get more and nastier traps without a per-floor table.",
+      "constants": [
+        {
+          "name": "one-room trap base",
+          "value": 4,
+          "unit": "trap slots",
+          "source": "src/dungeon/level/spawn.c:669"
+        },
+        {
+          "name": "trap slot cap",
+          "value": "0x20",
+          "unit": "trap slots (32)",
+          "source": "src/dungeon/level/spawn.c:674"
+        },
+        {
+          "name": "budget roll mask",
+          "value": "0x3F",
+          "unit": "mask; adds 0 to 63 to half the floor number",
+          "source": "src/dungeon/level/spawn.c:681"
+        },
+        {
+          "name": "per-slot budget gain mask",
+          "value": "0xF",
+          "unit": "mask; adds 0 to 15 per slot",
+          "source": "src/dungeon/level/spawn.c:696"
+        },
+        {
+          "name": "highest trap ID",
+          "value": "0x13",
+          "unit": "trap ID (19)",
+          "source": "src/dungeon/level/spawn.c:697"
+        },
+        {
+          "name": "trap base cost",
+          "value": 4,
+          "unit": "budget units; plus 4 per rarity class",
+          "source": "src/dungeon/level/spawn.c:703"
+        },
+        {
+          "name": "monster trigger range",
+          "value": 7,
+          "unit": "tiles (Chebyshev) when not in the player room",
+          "source": "src/dungeon/actor/check_actor_floor_trap.c:36"
+        },
+        {
+          "name": "hidden bit clear mask",
+          "value": "0x7F",
+          "unit": "mask that clears the hidden bit",
+          "source": "src/dungeon/player/reveal_triggered_trap.c:28"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/spawn.c",
+          "line": 604
+        },
+        {
+          "path": "src/dungeon/actor/check_actor_floor_trap.c",
+          "line": 22
+        },
+        {
+          "path": "src/dungeon/player/reveal_triggered_trap.c",
+          "line": 7
+        }
+      ],
+      "capabilities": [
+        "depth-scaled trap budget",
+        "hidden traps revealed on trigger",
+        "off-screen monsters ignore traps"
+      ],
+      "tags": [
+        "traps",
+        "roguelike",
+        "procedural-generation"
+      ]
+    },
+    {
+      "id": "monster-spawn-timer",
+      "node": "floor-population",
+      "name": "Monsters keep spawning on a turn timer away from the player",
+      "summary": "A countdown in player turns spawns a new monster every 32 to 63 turns. The monster comes from the floor spawn table and appears far from the player.",
+      "behavior": "Each opened player turn decrements a spawn timer when the floor has rooms. When the timer goes below zero, it resets to a random value from 32 to 63 and one spawn attempt runs. The attempt does nothing when a floor flag suppresses spawns or when 32 monsters are already alive. It makes up to 16 tile tries. Each try needs a tile inside an active room. For the timer spawn, the Manhattan distance from the player must be at least 33 tiles, so monsters arrive out of sight. The floor spawn table has 16 pairs of species and level, and the attempt picks one at random. An empty entry cancels the spawn. A new monster gets its stats and is raised level by level until its experience matches the table level, then it may get a held item. Steady spawning punishes slow play on a floor and pushes the player toward the exit.",
+      "constants": [
+        {
+          "name": "timer reset base",
+          "value": "0x20",
+          "unit": "player turns (32); value is (random & 31) | 32",
+          "source": "src/dungeon/item/tick_monster_spawn_timer.c:22"
+        },
+        {
+          "name": "live monster cap",
+          "value": "0x20",
+          "unit": "monsters (32)",
+          "source": "src/dungeon/item/spawn_floor_monster_from_table.c:53"
+        },
+        {
+          "name": "tile tries",
+          "value": "0x10",
+          "unit": "attempts (16)",
+          "source": "src/dungeon/item/spawn_floor_monster_from_table.c:62"
+        },
+        {
+          "name": "minimum spawn distance",
+          "value": "0x21",
+          "unit": "tiles, Manhattan (33)",
+          "source": "src/dungeon/item/spawn_floor_monster_from_table.c:73"
+        },
+        {
+          "name": "spawn table pick mask",
+          "value": "0xF",
+          "unit": "mask; one of 16 species and level pairs",
+          "source": "src/dungeon/item/spawn_floor_monster_from_table.c:82"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/item/tick_monster_spawn_timer.c",
+          "line": 15
+        },
+        {
+          "path": "src/dungeon/item/spawn_floor_monster_from_table.c",
+          "line": 29
+        },
+        {
+          "path": "src/dungeon/player/update_player_and_actor_turns.c",
+          "line": 281
+        }
+      ],
+      "capabilities": [
+        "turn-timed respawns",
+        "out-of-sight spawn rule",
+        "per-floor spawn table"
+      ],
+      "tags": [
+        "spawning",
+        "enemies",
+        "roguelike"
+      ]
+    },
+    {
+      "id": "melee-damage",
+      "node": "combat",
+      "name": "Directional melee damage with element and height",
+      "summary": "An attack hits the faced tile. Damage is half the gap between attack and defense, changed by element affinity, the height difference and a critical roll, and it never falls below one.",
+      "behavior": "The attack first checks the diagonal sides so a blocked corner stops it, then finds a target in the faced tile at a matching height. A target that is not blind, asleep, paralysed or out of MP is hit only when the attacker hit value reaches 128. The attack value is twice the sum of current attack and an equipment bonus that is clamped to 0 to 99, plus a random 0 to 2. Defense is current defense plus a clamped shield bonus. Element affinity gives a modifier: a favourable pair adds one and an unfavourable pair subtracts two, and a matching protection status quarters the attack instead. An attacker standing 32 or more height units above the target subtracts one from the modifier, and one standing 32 or more below adds one. Attack then grows by its value times the modifier divided by 8. The HP change is half of defense minus attack. A critical hit adds half again. Any result at or above zero becomes minus one, so every hit does at least one damage. The critical roll succeeds when a random 0 to 127 is at most luck shifted right by 6, or by 1 while angry.",
+      "constants": [
+        {
+          "name": "hit threshold",
+          "value": "0x80",
+          "unit": "hit value (128) for capable targets",
+          "source": "src/dungeon/effect/screen/change.c:685"
+        },
+        {
+          "name": "equipment bonus cap",
+          "value": 99,
+          "unit": "stat points",
+          "source": "src/dungeon/player/get_clamped_adjusted_value.c:17"
+        },
+        {
+          "name": "height advantage",
+          "value": "0x20",
+          "unit": "world height units (32)",
+          "source": "src/dungeon/effect/screen/change.c:425"
+        },
+        {
+          "name": "affinity scale shift",
+          "value": 3,
+          "unit": "shift; attack += attack * modifier >> 3",
+          "source": "src/dungeon/effect/screen/change.c:445"
+        },
+        {
+          "name": "damage divisor",
+          "value": 2,
+          "unit": "HP change = (defense - attack) / 2",
+          "source": "src/dungeon/effect/screen/change.c:461"
+        },
+        {
+          "name": "critical roll mask",
+          "value": "0x7F",
+          "unit": "mask; roll 0 to 127",
+          "source": "src/dungeon/effect/screen/change.c:704"
+        },
+        {
+          "name": "normal critical luck shift",
+          "value": 6,
+          "unit": "shift on the luck byte",
+          "source": "src/dungeon/effect/screen/change.c:702"
+        },
+        {
+          "name": "angry critical luck shift",
+          "value": 1,
+          "unit": "shift on the luck byte",
+          "source": "src/dungeon/effect/screen/change.c:700"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/effect/screen/change.c",
+          "line": 594
+        },
+        {
+          "path": "src/dungeon/effect/screen/change.c",
+          "line": 246
+        },
+        {
+          "path": "src/dungeon/effect/screen/change.c",
+          "line": 424
+        }
+      ],
+      "capabilities": [
+        "height advantage in grid combat",
+        "three-element affinity cycle",
+        "minimum one damage",
+        "luck-driven criticals"
+      ],
+      "tags": [
+        "combat",
+        "roguelike",
+        "rpg"
+      ]
+    },
+    {
+      "id": "experience-curve",
+      "node": "progression",
+      "name": "Cubic experience curve with a late quadratic tax",
+      "summary": "The level thresholds come from a formula built at startup. Each step adds (level + 3) cubed divided by 8, and from level 21 on also 32 times the square of (level - 20).",
+      "behavior": "At boot the game fills a table of 100 cumulative thresholds. Threshold zero is zero. For each later index, the code adds the cube of a base that starts at 4, shifted right by 3, to the previous threshold. A second counter starts at minus 20 and rises by one per index. Once it is positive, the code also adds its square shifted left by 5. The first thresholds are 8, 23, 50 and 92. Experience accumulates and is never spent: an actor can level when its total reaches the threshold for its current level, up to level 99. Asleep, paralysed, frog-shaped or MP-empty actors cannot level until the state ends. Defeat rewards split between the player and living familiars, and a recipient below the level of the defeated monster gets double its share. Use the table to make early levels quick and the late game steep.",
+      "constants": [
+        {
+          "name": "cube base start",
+          "value": 4,
+          "unit": "base added to the level index",
+          "source": "src/engine/entity/build_cubic_cumulative_table.c:12"
+        },
+        {
+          "name": "quadratic start offset",
+          "value": -20,
+          "unit": "level offset; the tax starts above level 20",
+          "source": "src/engine/entity/build_cubic_cumulative_table.c:13"
+        },
+        {
+          "name": "table size",
+          "value": 100,
+          "unit": "thresholds",
+          "source": "src/engine/entity/build_cubic_cumulative_table.c:15"
+        },
+        {
+          "name": "cube divisor shift",
+          "value": 3,
+          "unit": "shift (divide by 8)",
+          "source": "src/engine/entity/build_cubic_cumulative_table.c:17"
+        },
+        {
+          "name": "quadratic multiplier shift",
+          "value": 5,
+          "unit": "shift (multiply by 32)",
+          "source": "src/engine/entity/build_cubic_cumulative_table.c:19"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/engine/entity/build_cubic_cumulative_table.c",
+          "line": 6
+        },
+        {
+          "path": "src/dungeon/player/object/can_entity_gain_level.c",
+          "line": 26
+        },
+        {
+          "path": "src/dungeon/player/object/can_entity_gain_level.c",
+          "line": 896
+        }
+      ],
+      "capabilities": [
+        "formula-driven level table",
+        "cumulative experience",
+        "catch-up experience for low-level allies"
+      ],
+      "tags": [
+        "progression",
+        "experience",
+        "rpg"
+      ]
+    },
+    {
+      "id": "egg-heating-hatch",
+      "node": "progression",
+      "name": "Eggs hatch into familiars after enough heat inputs",
+      "summary": "Eggs found on the floor carry a heat count. Each heat input lowers it by 1 to 4. At zero the egg hatches into a familiar that is raised to the player level.",
+      "behavior": "A new floor egg gets a heat count from 60 to 99. The egg species comes from the 32-entry species pool of the floor. Each accepted heat input subtracts a random 1 to 4 from the count. The progress display shows 100 minus the count. When the count reaches zero or below, it is set to zero and the hatch sequence runs. The hatch loads the species, sets the experience of the new creature to the threshold for the current player level, and raises it level by level until the experience fits. It then fills HP and current attack and defense to their limits, turns the inventory entry into a familiar entry, takes a free familiar slot and stores the creature record. The count is a number of inputs, not a real-time timer, so hatching speed depends on player effort. A hatched familiar always starts near the player level, which keeps new companions useful on deep floors.",
+      "constants": [
+        {
+          "name": "egg heat base",
+          "value": "0x3C",
+          "unit": "heat inputs (60); count is random % 40 + 60",
+          "source": "src/dungeon/level/spawn.c:311"
+        },
+        {
+          "name": "egg heat spread",
+          "value": 40,
+          "unit": "heat inputs; random range added to the base",
+          "source": "src/dungeon/level/spawn.c:311"
+        },
+        {
+          "name": "heat per input",
+          "value": 1,
+          "unit": "count units; each input removes (random & 3) + 1",
+          "source": "src/dungeon/effect/advance_item_interaction_and_save_creature.c:312"
+        },
+        {
+          "name": "hatch threshold",
+          "value": 0,
+          "unit": "count at or below which the egg hatches",
+          "source": "src/dungeon/effect/advance_item_interaction_and_save_creature.c:316"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/level/spawn.c",
+          "line": 268
+        },
+        {
+          "path": "src/dungeon/effect/advance_item_interaction_and_save_creature.c",
+          "line": 174
+        }
+      ],
+      "capabilities": [
+        "egg-to-companion loop",
+        "companions scaled to player level",
+        "effort-based hatching"
+      ],
+      "tags": [
+        "companions",
+        "familiars",
+        "progression"
+      ]
+    },
+    {
+      "id": "defeat-and-run-reset",
+      "node": "floor-transition",
+      "name": "Defeat sends the player to town and wipes the carried goods",
+      "summary": "When the player falls, a short delay plays and the game returns to town flagged as a defeat. The town handler clears every carried item. A safe return instead banks the money found in the tower.",
+      "behavior": "The defeat sequence waits for the fall animation to end, shows the defeat message and counts down 128 frames. It then snapshots the inventory and familiar records and requests the town scene with both the return flag and the defeat flag set. A revive branch exists in the same sequence: it refills HP to maximum, resets the facing to the camera and gives control back, which is how a revival item cancels a defeat. In town, the transition handler tests the defeat flag first. On defeat it records the dead exit, resets the item entry flags, clears the town item entries and deletes all carried items. On a safe return it records a successful exit, removes familiar items with a bad status, refreshes the monster items and adds the money gathered in the tower to the town money, capped at one billion. The difference between these two branches is the risk that drives each run: dying loses the haul, a return item keeps it.",
+      "constants": [
+        {
+          "name": "defeat delay",
+          "value": "0x80",
+          "unit": "frames, update rate unverified (128)",
+          "source": "src/dungeon/player/advance_actor_death_transition.c:33"
+        },
+        {
+          "name": "defeat return flags",
+          "value": "0xC000",
+          "unit": "scene flag bits: return plus defeat",
+          "source": "src/dungeon/player/advance_actor_death_transition.c:53"
+        },
+        {
+          "name": "defeat flag test",
+          "value": "0x4000",
+          "unit": "scene flag bit tested first in town",
+          "source": "src/engine/object/dispatch_town_transition.c:39"
+        },
+        {
+          "name": "safe return flag test",
+          "value": "0x8000",
+          "unit": "scene flag bit for a successful return",
+          "source": "src/engine/object/dispatch_town_transition.c:46"
+        },
+        {
+          "name": "town money cap",
+          "value": 1000000000,
+          "unit": "money units",
+          "source": "src/engine/runtime/refresh_items_and_add_counter.c:21"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/dungeon/player/advance_actor_death_transition.c",
+          "line": 22
+        },
+        {
+          "path": "src/engine/object/dispatch_town_transition.c",
+          "line": 25
+        },
+        {
+          "path": "src/engine/town/reset_town_items.c",
+          "line": 7
+        },
+        {
+          "path": "src/engine/runtime/refresh_items_and_add_counter.c",
+          "line": 9
+        }
+      ],
+      "capabilities": [
+        "lose-the-haul death penalty",
+        "safe return banks loot",
+        "revival cancels defeat"
+      ],
+      "tags": [
+        "death",
+        "run-reset",
+        "roguelike"
+      ]
+    }
+  ]
+}
