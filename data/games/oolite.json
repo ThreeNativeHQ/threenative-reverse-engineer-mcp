@@ -1,0 +1,1143 @@
+{
+  "version": 1,
+  "id": "oolite",
+  "title": "Oolite",
+  "repo": "https://github.com/OoliteProject/oolite",
+  "sha": "433dcff73a2367db05da0b35ecf6ec2d86ac48cc",
+  "nodes": [
+    {
+      "id": "population",
+      "name": "System traffic population",
+      "purpose": "Seed traffic into the current star system and add traffic as simulation time advances.",
+      "paths": [
+        "Resources/Scripts/oolite-populator.js",
+        "src/Core/Universe.m",
+        "src/Core/Universe.h"
+      ],
+      "functions": [
+        {
+          "name": "systemWillPopulate",
+          "path": "Resources/Scripts/oolite-populator.js",
+          "lines": [
+            97,
+            1023
+          ]
+        },
+        {
+          "name": "systemWillRepopulate",
+          "path": "Resources/Scripts/oolite-populator.js",
+          "lines": [
+            1027,
+            1305
+          ]
+        },
+        {
+          "name": "_systemIsBottleneck",
+          "path": "Resources/Scripts/oolite-populator.js",
+          "lines": [
+            2542,
+            2583
+          ]
+        },
+        {
+          "name": "_weightedNearbyTradeSystem",
+          "path": "Resources/Scripts/oolite-populator.js",
+          "lines": [
+            2586,
+            2635
+          ]
+        },
+        {
+          "name": "_tradeStation",
+          "path": "Resources/Scripts/oolite-populator.js",
+          "lines": [
+            2656,
+            2680
+          ]
+        },
+        {
+          "name": "repopulateSystem",
+          "path": "src/Core/Universe.m",
+          "lines": [
+            6410,
+            6419
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "civilian-agents",
+      "name": "Civilian ship decisions",
+      "purpose": "Choose destinations and jobs for merchants, escorts and scavengers using local conditions.",
+      "paths": [
+        "Resources/Scripts/oolite-priorityai.js",
+        "Resources/AIs/oolite-traderAI.js",
+        "Resources/AIs/oolite-escortAI.js",
+        "Resources/AIs/oolite-scavengerAI.js",
+        "Resources/Scripts/oolite-populator.js"
+      ],
+      "functions": [
+        {
+          "name": "aiStarted",
+          "path": "Resources/AIs/oolite-traderAI.js",
+          "lines": [
+            31,
+            134
+          ]
+        },
+        {
+          "name": "aiStarted",
+          "path": "Resources/AIs/oolite-escortAI.js",
+          "lines": [
+            31,
+            117
+          ]
+        },
+        {
+          "name": "aiStarted",
+          "path": "Resources/AIs/oolite-scavengerAI.js",
+          "lines": [
+            31,
+            92
+          ]
+        },
+        {
+          "name": "conditionCargoIsProfitableHere",
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "lines": [
+            2500,
+            2559
+          ]
+        },
+        {
+          "name": "conditionCanScoopCargo",
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "lines": [
+            2484,
+            2497
+          ]
+        },
+        {
+          "name": "_addFreighter",
+          "path": "Resources/Scripts/oolite-populator.js",
+          "lines": [
+            1383,
+            1452
+          ]
+        }
+      ],
+      "dependsOn": [
+        "population"
+      ]
+    },
+    {
+      "id": "faction-agents",
+      "name": "Faction ships and station dispatch",
+      "purpose": "Coordinate police patrols and pirate groups and launch station services in response to the local simulation.",
+      "paths": [
+        "Resources/Scripts/oolite-priorityai.js",
+        "Resources/AIs/oolite-policeAI.js",
+        "Resources/AIs/oolite-pirateAI.js",
+        "Resources/AIs/oolite-stationAI.js"
+      ],
+      "functions": [
+        {
+          "name": "aiStarted",
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "lines": [
+            31,
+            208
+          ]
+        },
+        {
+          "name": "aiStarted",
+          "path": "Resources/AIs/oolite-pirateAI.js",
+          "lines": [
+            31,
+            142
+          ]
+        },
+        {
+          "name": "aiStarted",
+          "path": "Resources/AIs/oolite-stationAI.js",
+          "lines": [
+            31,
+            74
+          ]
+        },
+        {
+          "name": "conditionGroupIsSeparated",
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "lines": [
+            1838,
+            1864
+          ]
+        },
+        {
+          "name": "conditionGroupHasEnoughLoot",
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "lines": [
+            2089,
+            2128
+          ]
+        },
+        {
+          "name": "conditionHasReceivedDistressCall",
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "lines": [
+            2593,
+            2608
+          ]
+        },
+        {
+          "name": "behaviourStationLaunchPatrol",
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "lines": [
+            3851,
+            3878
+          ]
+        }
+      ],
+      "dependsOn": [
+        "population"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "traffic-repopulation",
+      "node": "population",
+      "name": "Periodic incoming and outgoing traffic",
+      "summary": "Replenish autonomously departing traffic in the active star system.",
+      "behavior": "Derive hourly rates by role during initial population, then divide those rates by the number of repopulation checks per simulation hour. The engine decrements a countdown using time-accelerated simulation delta and resets the countdown when the event fires. An independent roll per traffic category decides whether to add ships. Incoming traders arrive near the jump entry point, outgoing traders launch from stations, and some roles cease spawning when their live counts reach a cap.",
+      "constants": [
+        {
+          "name": "Repopulation interval",
+          "value": 20,
+          "unit": "simulation seconds per repopulation event",
+          "source": "src/Core/Universe.h:167"
+        },
+        {
+          "name": "Rate divisor",
+          "value": 180,
+          "unit": "repopulation checks per simulation hour",
+          "source": "Resources/Scripts/oolite-populator.js:616"
+        },
+        {
+          "name": "Light pirate freighter gate",
+          "value": 6,
+          "unit": "live ships of the light freighter role at which incoming light pack additions are skipped per check",
+          "source": "Resources/Scripts/oolite-populator.js:1064"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Core/Universe.m",
+          "line": 6416
+        },
+        {
+          "path": "src/Core/Universe.m",
+          "line": 6418
+        },
+        {
+          "path": "src/Core/Universe.m",
+          "line": 6423
+        },
+        {
+          "path": "src/Core/Universe.m",
+          "line": 6427
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 616
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 622
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1038
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1064
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1163
+        }
+      ],
+      "capabilities": [
+        "scheduled spawning",
+        "traffic simulation"
+      ],
+      "tags": [
+        "npc simulation",
+        "traffic",
+        "spaceships"
+      ]
+    },
+    {
+      "id": "weighted-freighter-routes",
+      "node": "population",
+      "name": "Weighted neighboring trade routes",
+      "summary": "Favor plausible trading partners when a freighter is assigned an origin or destination.",
+      "behavior": "Compare each reachable system’s economy with the current economy around the midpoint of the economy scale. Opposite sides of the midpoint get the shorter baseline interval. In the weight formula, weaker governments at either endpoint lengthen the interval, with a double penalty on the slower branch. Draw across cumulative rate weights and use the current system when there is no neighbor.",
+      "constants": [
+        {
+          "name": "Economy index shift",
+          "value": -3.5,
+          "unit": "economy index points added at each endpoint per candidate route evaluation",
+          "source": "Resources/Scripts/oolite-populator.js:2594"
+        },
+        {
+          "name": "Government penalty threshold",
+          "value": 4,
+          "unit": "government index checked per endpoint per route evaluation",
+          "source": "Resources/Scripts/oolite-populator.js:2599"
+        },
+        {
+          "name": "Complementary route baseline",
+          "value": 30,
+          "unit": "minutes per expected freighter when the route has no government penalty",
+          "source": "Resources/Scripts/oolite-populator.js:2609"
+        },
+        {
+          "name": "Other route baseline",
+          "value": 120,
+          "unit": "minutes per expected freighter when the route has no government penalty",
+          "source": "Resources/Scripts/oolite-populator.js:2614"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1392
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1398
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2594
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2601
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2605
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2609
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2614
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2624
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2634
+        }
+      ],
+      "capabilities": [
+        "weighted destinations",
+        "system economy"
+      ],
+      "tags": [
+        "traffic",
+        "trade",
+        "npc routes"
+      ]
+    },
+    {
+      "id": "connectivity-sensitive-incursions",
+      "node": "population",
+      "name": "Incursions at disconnected route junctions",
+      "summary": "Use the shape of the reachable neighbor graph to distinguish isolated systems and strategic junctions.",
+      "behavior": "Start with one neighboring system and grow its connected component using each neighbor’s reachable systems. If some immediate neighbors cannot be reached from that seed through the immediate-neighbor set, classify the current system as a bottleneck. The enemy scout rate rises as the neighbor count falls. Larger strike incursions get a nonzero arrival rate only at bottlenecks and spawn in the region bounded by the main navigation points.",
+      "constants": [
+        {
+          "name": "Scout rate denominator offset",
+          "value": 5,
+          "unit": "systems added to the neighbor count when computing expected scouts per simulation hour",
+          "source": "Resources/Scripts/oolite-populator.js:606"
+        },
+        {
+          "name": "Bottleneck strike arrival rate",
+          "value": 0.02,
+          "unit": "strike groups per simulation hour before conversion to spawn probability",
+          "source": "Resources/Scripts/oolite-populator.js:608"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 237
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 242
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 256
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 606
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 608
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1151
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2548
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2566
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2573
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2575
+        }
+      ],
+      "capabilities": [
+        "graph reachability",
+        "faction encounter density"
+      ],
+      "tags": [
+        "npc simulation",
+        "factions",
+        "world topology"
+      ]
+    },
+    {
+      "id": "queue-aware-trade-launch",
+      "node": "population",
+      "name": "Queue-aware NPC station choice",
+      "summary": "Send trader departures through stations that have compatible traffic and room in their launch queues.",
+      "behavior": "Sum estimated launch headroom across dock sub-entities. Where the caller requests it, bias the first choice toward the primary station if it passes the headroom check. Otherwise sample stations, accepting only eligible allegiances with NPC traffic enabled and enough headroom. After the bounded search, fall back to the primary station even if the test failed.",
+      "constants": [
+        {
+          "name": "Per-dock queue headroom baseline",
+          "value": 16,
+          "unit": "launch queue slots per dock per readiness check",
+          "source": "Resources/Scripts/oolite-populator.js:2647"
+        },
+        {
+          "name": "Required total launch headroom",
+          "value": 8,
+          "unit": "launch queue slots per station readiness check",
+          "source": "Resources/Scripts/oolite-populator.js:2651"
+        },
+        {
+          "name": "Primary-station biased draw",
+          "value": 0.67,
+          "unit": "probability fraction per eligible primary-station preference draw",
+          "source": "Resources/Scripts/oolite-populator.js:2659"
+        },
+        {
+          "name": "Random sample limit",
+          "value": 5,
+          "unit": "candidate samples per station selection, also bounded by station count",
+          "source": "Resources/Scripts/oolite-populator.js:2678"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1163
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2645
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2647
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2651
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2659
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2668
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2670
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 2678
+        }
+      ],
+      "capabilities": [
+        "departure scheduling",
+        "queue-aware dispatch"
+      ],
+      "tags": [
+        "station",
+        "traffic",
+        "trade"
+      ]
+    },
+    {
+      "id": "freighter-origin-cargo",
+      "node": "civilian-agents",
+      "name": "Freighter cargo based on flight direction",
+      "summary": "Seed local and arriving traders with different cargo plans and role variations.",
+      "behavior": "A station departure starts in the current system with full standard route fuel, receives a weighted nearby destination and starts with a plentiful-goods cargo category. A freighter added in open space instead receives a nearby home system, treats the current system as its destination and starts with scarce goods. Medical ships get a separate cargo category and a clean legal status. A small chance makes other freighters offenders, and eligible offenders may switch to opportunist behavior.",
+      "constants": [
+        {
+          "name": "Station departure fuel",
+          "value": 7,
+          "unit": "light-years of jump fuel assigned per station-spawned freighter",
+          "source": "Resources/Scripts/oolite-populator.js:1394"
+        },
+        {
+          "name": "Ordinary freighter offender chance",
+          "value": 0.05,
+          "unit": "probability fraction per nonmedical freighter spawn",
+          "source": "Resources/Scripts/oolite-populator.js:1418"
+        },
+        {
+          "name": "Offender opportunist draw",
+          "value": 0.5,
+          "unit": "probability fraction per offender spawn, with AI eligibility checked separately",
+          "source": "Resources/Scripts/oolite-populator.js:1423"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1389
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1392
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1398
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1401
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1410
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1418
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1423
+        },
+        {
+          "path": "Resources/Scripts/oolite-populator.js",
+          "line": 1448
+        }
+      ],
+      "capabilities": [
+        "cargo initialization",
+        "role variation"
+      ],
+      "tags": [
+        "trade",
+        "npc simulation",
+        "cargo"
+      ]
+    },
+    {
+      "id": "profit-directed-trader-docking",
+      "node": "civilian-agents",
+      "name": "Trader docking from route and cargo value",
+      "summary": "Make traders decide whether to stay for a sale or continue their route.",
+      "behavior": "For distinct route endpoints, always prefer a sale at the destination and reject an immediate sale in the origin. A route-only trader also skips the intermediate market comparison. Otherwise, require a primary station and cargo, then accumulate a weighted score by commodity quantity and economic price. Add contributions when the system is closer to the commodity’s peak import economy than to its peak export economy, subtract them otherwise, and treat a nonnegative total as profitable. The trader then chooses the return-to-base branch or the outbound travel branch.",
+      "constants": [
+        {
+          "name": "Profitable score floor",
+          "value": 0,
+          "unit": "economic score units per evaluated cargo hold",
+          "source": "Resources/Scripts/oolite-priorityai.js:2555"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/AIs/oolite-traderAI.js",
+          "line": 52
+        },
+        {
+          "path": "Resources/AIs/oolite-traderAI.js",
+          "line": 107
+        },
+        {
+          "path": "Resources/AIs/oolite-traderAI.js",
+          "line": 109
+        },
+        {
+          "path": "Resources/AIs/oolite-traderAI.js",
+          "line": 111
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2503
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2519
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2532
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2546
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2550
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2555
+        }
+      ],
+      "capabilities": [
+        "destination decisions",
+        "market-sensitive behavior"
+      ],
+      "tags": [
+        "trade",
+        "docking",
+        "npc ai"
+      ]
+    },
+    {
+      "id": "escort-reassignment",
+      "node": "civilian-agents",
+      "name": "Idle escorts look for a new leader",
+      "summary": "Give an unassigned escort a way to rejoin active traffic.",
+      "behavior": "After handling combat, orders and existing escort duty, an escort first tries a nearby friendly dock. If none takes priority, scan for a ship of matching scanner class and compatible bounty status, with no escort group or a candidate group within the size test. Offer to join the scanned ship. An accepted offer triggers immediate reevaluation, while a declined offer leaves the scheduled reevaluation in place.",
+      "constants": [
+        {
+          "name": "Escort offer reconsideration",
+          "value": 15,
+          "unit": "simulation seconds per scheduled reevaluation after choosing the offer branch",
+          "source": "Resources/AIs/oolite-escortAI.js:94"
+        },
+        {
+          "name": "Existing escort duty reconsideration",
+          "value": 60,
+          "unit": "simulation seconds per scheduled reevaluation after choosing the escort branch",
+          "source": "Resources/AIs/oolite-escortAI.js:80"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/AIs/oolite-escortAI.js",
+          "line": 78
+        },
+        {
+          "path": "Resources/AIs/oolite-escortAI.js",
+          "line": 84
+        },
+        {
+          "path": "Resources/AIs/oolite-escortAI.js",
+          "line": 92
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2389
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2392
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2398
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3445
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3448
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 234
+        }
+      ],
+      "capabilities": [
+        "NPC recruitment",
+        "group membership"
+      ],
+      "tags": [
+        "escort",
+        "sensors",
+        "npc ai"
+      ]
+    },
+    {
+      "id": "scavenger-jobs",
+      "node": "civilian-agents",
+      "name": "Salvage and mining jobs from scanner contacts",
+      "summary": "Let autonomous scavengers clean up cargo or generate material from rock targets.",
+      "behavior": "After threat handling, check for collectable cargo ahead of mining. A salvage contact must carry a commodity and travel slower than the scavenger’s maximum speed. Collecting requires free cargo space and a scoop. Mining is also gated by collection capacity and requires a forward mining tool and a detected rock. When neither work condition passes, seek the home station or a friendly fallback.",
+      "constants": [
+        {
+          "name": "Salvage branch reconsideration",
+          "value": 20,
+          "unit": "simulation seconds per scheduled reevaluation after choosing salvage collection",
+          "source": "Resources/AIs/oolite-scavengerAI.js:56"
+        },
+        {
+          "name": "Home docking reconsideration",
+          "value": 30,
+          "unit": "simulation seconds per scheduled reevaluation after choosing home docking",
+          "source": "Resources/AIs/oolite-scavengerAI.js:70"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/AIs/oolite-scavengerAI.js",
+          "line": 52
+        },
+        {
+          "path": "Resources/AIs/oolite-scavengerAI.js",
+          "line": 55
+        },
+        {
+          "path": "Resources/AIs/oolite-scavengerAI.js",
+          "line": 60
+        },
+        {
+          "path": "Resources/AIs/oolite-scavengerAI.js",
+          "line": 67
+        },
+        {
+          "path": "Resources/AIs/oolite-scavengerAI.js",
+          "line": 80
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2264
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2374
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2490
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 234
+        }
+      ],
+      "capabilities": [
+        "job selection",
+        "cargo collection"
+      ],
+      "tags": [
+        "salvage",
+        "mining",
+        "npc ai"
+      ]
+    },
+    {
+      "id": "police-legal-reaction",
+      "node": "faction-agents",
+      "name": "Government-sensitive police enforcement",
+      "summary": "Have NPC patrols choose between engaging offenders and marking fines.",
+      "behavior": "After urgent combat and distress priorities, scan for a fugitive and then an offender above the local fine threshold. When either branch succeeds, engage that target. A later branch can fine eligible neutral craft or the player with a positive bounty at or below the threshold. Compute the threshold from the government index so that identical offenses can produce different responses in different systems.",
+      "constants": [
+        {
+          "name": "Fugitive threshold",
+          "value": 50,
+          "unit": "bounty points, exceeded per fugitive candidate check",
+          "source": "Resources/Scripts/oolite-priorityai.js:2201"
+        },
+        {
+          "name": "Base local fine threshold",
+          "value": 50,
+          "unit": "bounty points before local government adjustment",
+          "source": "Resources/Scripts/oolite-priorityai.js:845"
+        },
+        {
+          "name": "Government adjustment slope",
+          "value": 6,
+          "unit": "bounty points removed per government-index unit during threshold calculation",
+          "source": "Resources/Scripts/oolite-priorityai.js:845"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "line": 87
+        },
+        {
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "line": 93
+        },
+        {
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "line": 101
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 845
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2193
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2201
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2217
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2218
+        }
+      ],
+      "capabilities": [
+        "legal state",
+        "faction perception"
+      ],
+      "tags": [
+        "police",
+        "reputation",
+        "npc ai"
+      ]
+    },
+    {
+      "id": "distress-response-memory",
+      "node": "faction-agents",
+      "name": "Short-lived police distress contacts",
+      "summary": "Give patrols a window to act on calls from other NPCs.",
+      "behavior": "Keep the sender, alleged aggressor and receipt time. Clear the contact if either ship is no longer in space, the caller has left scanner range or the contact is too old. When handling a valid call, use relative bounty to decide whether to swap the two roles. If the selected aggressor is within scanner range, engage it. Otherwise fly toward the selected sender’s position to reacquire the other ship.",
+      "constants": [
+        {
+          "name": "Distress contact age limit",
+          "value": 30,
+          "unit": "simulation seconds since receipt, checked per distress reevaluation",
+          "source": "Resources/Scripts/oolite-priorityai.js:2599"
+        },
+        {
+          "name": "Distress response reconsideration",
+          "value": 20,
+          "unit": "simulation seconds per scheduled reevaluation after selecting the response branch",
+          "source": "Resources/AIs/oolite-policeAI.js:83"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "line": 81
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2599
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2602
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3565
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3571
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3580
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 234
+        }
+      ],
+      "capabilities": [
+        "event memory",
+        "agent coordination"
+      ],
+      "tags": [
+        "police",
+        "distress signals",
+        "npc ai"
+      ]
+    },
+    {
+      "id": "group-separation",
+      "node": "faction-agents",
+      "name": "Regrouping by scanner range",
+      "summary": "Keep patrols and pirate squadrons from becoming too dispersed to act together.",
+      "behavior": "Look up the group’s designated leader and use its first member as a fallback. Compare the ship-to-leader distance against a threshold based on scanner range. Groups led by a station allow twice the normal separation. Once the distance exceeds the threshold, the relevant patrol or pirate branch sets the leader as the destination and approaches it.",
+      "constants": [
+        {
+          "name": "Station-led range multiplier",
+          "value": 2,
+          "unit": "scanner ranges per separation test when a station leads",
+          "source": "Resources/Scripts/oolite-priorityai.js:1858"
+        },
+        {
+          "name": "Police regroup reconsideration",
+          "value": 15,
+          "unit": "simulation seconds per scheduled reevaluation after choosing the regroup branch",
+          "source": "Resources/AIs/oolite-policeAI.js:119"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1846
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1852
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1858
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1862
+        },
+        {
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "line": 115
+        },
+        {
+          "path": "Resources/AIs/oolite-policeAI.js",
+          "line": 117
+        },
+        {
+          "path": "Resources/AIs/oolite-pirateAI.js",
+          "line": 105
+        },
+        {
+          "path": "Resources/AIs/oolite-pirateAI.js",
+          "line": 107
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 234
+        }
+      ],
+      "capabilities": [
+        "group cohesion",
+        "distance-based steering"
+      ],
+      "tags": [
+        "formation",
+        "scanner",
+        "npc ai"
+      ]
+    },
+    {
+      "id": "pirate-group-cargo-retreat",
+      "node": "faction-agents",
+      "name": "Pirate group withdrawal from cargo and readiness",
+      "summary": "Let raiding groups end a sortie based on collective cargo space, losses and condition.",
+      "behavior": "Total the cargo carried by the group and the unused capacity of scoop-equipped members. Raise the allowed unused fraction for significant attrition and raise it again when the group has a low supplies assessment. Decide the group has enough loot when its unused space drops below the resulting fraction of used plus available space, or when no eligible capacity remains. Leaders select a return route and followers continue behind them.",
+      "constants": [
+        {
+          "name": "Normal allowable unused fraction",
+          "value": 0.33,
+          "unit": "fraction of used plus eligible available cargo space per retreat test",
+          "source": "Resources/Scripts/oolite-priorityai.js:2113"
+        },
+        {
+          "name": "Attrition allowance increase",
+          "value": 0.25,
+          "unit": "fraction added to the unused-space threshold per retreat test with attrition",
+          "source": "Resources/Scripts/oolite-priorityai.js:2116"
+        },
+        {
+          "name": "Supply allowance increase",
+          "value": 0.25,
+          "unit": "fraction added to the unused-space threshold per retreat test with low supplies",
+          "source": "Resources/Scripts/oolite-priorityai.js:2120"
+        },
+        {
+          "name": "Attrition threshold",
+          "value": 0.75,
+          "unit": "fraction of the previously recorded maximum group size, checked per attrition test",
+          "source": "Resources/Scripts/oolite-priorityai.js:1479"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1474
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1479
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 1496
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2106
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2113
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 2123
+        },
+        {
+          "path": "Resources/AIs/oolite-pirateAI.js",
+          "line": 113
+        },
+        {
+          "path": "Resources/AIs/oolite-pirateAI.js",
+          "line": 118
+        },
+        {
+          "path": "Resources/AIs/oolite-pirateAI.js",
+          "line": 123
+        }
+      ],
+      "capabilities": [
+        "collective resource assessment",
+        "mission termination"
+      ],
+      "tags": [
+        "pirates",
+        "group ai",
+        "cargo"
+      ]
+    },
+    {
+      "id": "station-service-dispatch",
+      "node": "faction-agents",
+      "name": "Station launches from local conditions",
+      "summary": "Have stations dispatch autonomous craft in response to changing traffic, threats and salvage.",
+      "behavior": "Evaluate threat response ahead of distress, salvage and patrol replenishment. When threatened by an aggressive current target, the defense branch raises the alert toward its upper level, sends a defender and asks the group for help. If a salvage contact is detected and the higher priorities do not apply, send a scavenger. A patrol launch also checks for a group member with the patrol role before dispatching a replacement. These launch handlers stop during a nova.",
+      "constants": [
+        {
+          "name": "Defense dispatch reconsideration",
+          "value": 5,
+          "unit": "simulation seconds per scheduled reevaluation after choosing defense",
+          "source": "Resources/AIs/oolite-stationAI.js:48"
+        },
+        {
+          "name": "Salvage dispatch reconsideration",
+          "value": 60,
+          "unit": "simulation seconds per scheduled reevaluation after choosing salvage",
+          "source": "Resources/AIs/oolite-stationAI.js:61"
+        },
+        {
+          "name": "Defense alert ceiling",
+          "value": 3,
+          "unit": "alert level index checked per defensive dispatch",
+          "source": "Resources/Scripts/oolite-priorityai.js:3803"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Resources/AIs/oolite-stationAI.js",
+          "line": 45
+        },
+        {
+          "path": "Resources/AIs/oolite-stationAI.js",
+          "line": 52
+        },
+        {
+          "path": "Resources/AIs/oolite-stationAI.js",
+          "line": 59
+        },
+        {
+          "path": "Resources/AIs/oolite-stationAI.js",
+          "line": 64
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3797
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3803
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3810
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3869
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3877
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 3892
+        },
+        {
+          "path": "Resources/Scripts/oolite-priorityai.js",
+          "line": 234
+        }
+      ],
+      "capabilities": [
+        "reactive station services",
+        "faction coordination"
+      ],
+      "tags": [
+        "station",
+        "patrol",
+        "salvage"
+      ]
+    }
+  ]
+}

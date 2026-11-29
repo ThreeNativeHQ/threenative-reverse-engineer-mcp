@@ -1,0 +1,875 @@
+{
+  "version": 1,
+  "id": "bzflag",
+  "title": "BZFlag",
+  "repo": "https://github.com/BZFlag-Dev/bzflag",
+  "sha": "82e178ec7705657be7b7ae30c8c3927d6409c427",
+  "nodes": [
+    {
+      "id": "tank-motion",
+      "name": "Tank motion",
+      "purpose": "Local steering, acceleration, jump modes and spatial portal traversal.",
+      "paths": [
+        "src/bzflag/LocalPlayer.cxx",
+        "src/common/global.cxx"
+      ],
+      "functions": [
+        {
+          "name": "setDesiredSpeed",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            1091,
+            1144
+          ]
+        },
+        {
+          "name": "setDesiredAngVel",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            1147,
+            1175
+          ]
+        },
+        {
+          "name": "doUpdateMotion",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            242,
+            909
+          ]
+        },
+        {
+          "name": "doMomentum",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            1537,
+            1562
+          ]
+        },
+        {
+          "name": "doFriction",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            1564,
+            1585
+          ]
+        },
+        {
+          "name": "doJump",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            1402,
+            1476
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "projectiles",
+      "name": "Projectile paths",
+      "purpose": "Launch parameters and flag-specific paths, timing and hit geometry.",
+      "paths": [
+        "src/bzflag/LocalPlayer.cxx",
+        "src/bzflag/ShotPath.cxx",
+        "src/bzflag/SegmentedShotStrategy.cxx",
+        "src/bzflag/ShockWaveStrategy.cxx",
+        "src/common/global.cxx"
+      ],
+      "functions": [
+        {
+          "name": "fireShot",
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "lines": [
+            1207,
+            1314
+          ]
+        },
+        {
+          "name": "FiringInfo::FiringInfo",
+          "path": "src/bzflag/ShotPath.cxx",
+          "lines": [
+            29,
+            49
+          ]
+        },
+        {
+          "name": "makeSegments",
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "lines": [
+            409,
+            608
+          ]
+        },
+        {
+          "name": "RapidFireStrategy::RapidFireStrategy",
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "lines": [
+            635,
+            650
+          ]
+        },
+        {
+          "name": "ShockWaveStrategy::ShockWaveStrategy",
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "lines": [
+            25,
+            62
+          ]
+        },
+        {
+          "name": "update",
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "lines": [
+            71,
+            104
+          ]
+        },
+        {
+          "name": "checkHit",
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "lines": [
+            107,
+            126
+          ]
+        }
+      ],
+      "dependsOn": [
+        "tank-motion"
+      ]
+    },
+    {
+      "id": "arena-flags",
+      "name": "Arena flag rules",
+      "purpose": "Spatial pickup of carried power-ups and scoring for team flags at bases.",
+      "paths": [
+        "src/bzflag/playing.cxx",
+        "src/bzfs/bzfs.cxx",
+        "src/common/global.cxx"
+      ],
+      "functions": [
+        {
+          "name": "checkEnvironment",
+          "path": "src/bzflag/playing.cxx",
+          "lines": [
+            4046,
+            4234
+          ]
+        },
+        {
+          "name": "grabFlag",
+          "path": "src/bzfs/bzfs.cxx",
+          "lines": [
+            3674,
+            3742
+          ]
+        },
+        {
+          "name": "captureFlag",
+          "path": "src/bzfs/bzfs.cxx",
+          "lines": [
+            3890,
+            4040
+          ]
+        }
+      ],
+      "dependsOn": [
+        "tank-motion"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "drive-and-steering",
+      "node": "tank-motion",
+      "name": "Tank throttle and steering",
+      "summary": "Use distinct input limits for forward drive, reverse and turn rate.",
+      "behavior": "Clamp linear input before applying flag and handicap adjustments. The base reverse limit is half the forward limit. Clamp steering symmetrically. On ground, convert speed to a horizontal velocity using the heading halfway through the current turn step, then apply any friction constraint.",
+      "constants": [
+        {
+          "name": "Base forward speed",
+          "value": 25,
+          "unit": "world units per second, used per motion step",
+          "source": "src/common/global.cxx:156"
+        },
+        {
+          "name": "Base reverse input limit",
+          "value": -0.5,
+          "unit": "fraction of forward input per throttle command",
+          "source": "src/bzflag/LocalPlayer.cxx:1096"
+        },
+        {
+          "name": "Base turn rate",
+          "value": 0.785398,
+          "unit": "radians per second, used per steering command",
+          "source": "src/common/global.cxx:152"
+        },
+        {
+          "name": "Heading sample",
+          "value": 0.5,
+          "unit": "fraction of elapsed time per ground movement step",
+          "source": "src/bzflag/LocalPlayer.cxx:320"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1095
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1137
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1152
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1171
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 320
+        }
+      ],
+      "capabilities": [
+        "vehicle-movement",
+        "steering"
+      ],
+      "tags": [
+        "tank",
+        "ground-motion"
+      ]
+    },
+    {
+      "id": "momentum-clamps",
+      "node": "tank-motion",
+      "name": "Tank momentum limits",
+      "summary": "Set separate bounds on changes in drive speed, yaw rate and horizontal velocity.",
+      "behavior": "Compare the requested speed and yaw rate against their previous values over elapsed seconds. When enabled, limit either signed change to its acceleration bound. A second constraint can limit the magnitude of the horizontal acceleration vector. The Momentum flag selects its own settings for all three limits.",
+      "constants": [
+        {
+          "name": "Linear acceleration scale",
+          "value": 20,
+          "unit": "conversion factor from configured linear acceleration to world units per second squared, applied per motion step",
+          "source": "src/bzflag/LocalPlayer.cxx:1550"
+        },
+        {
+          "name": "Base Momentum angular acceleration",
+          "value": 1,
+          "unit": "radians per second squared, applied per motion step",
+          "source": "src/common/global.cxx:92"
+        },
+        {
+          "name": "Base Momentum linear setting",
+          "value": 1,
+          "unit": "configuration units scaled into acceleration per motion step",
+          "source": "src/common/global.cxx:93"
+        },
+        {
+          "name": "Horizontal acceleration scale",
+          "value": 20,
+          "unit": "conversion factor for configured friction, applied per motion step",
+          "source": "src/bzflag/LocalPlayer.cxx:1576"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 317
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 326
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1541
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1550
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1557
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1567
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1574
+        }
+      ],
+      "capabilities": [
+        "vehicle-movement",
+        "physics"
+      ],
+      "tags": [
+        "tank",
+        "acceleration"
+      ]
+    },
+    {
+      "id": "agility-throttle",
+      "node": "tank-motion",
+      "name": "Agility throttle surge",
+      "summary": "A strong change in throttle starts a short speed boost while the Agility flag is held.",
+      "behavior": "During an active boost window, scale the requested throttle. Otherwise recover the previous requested speed as a base-speed fraction and clip it to the input envelope before comparison. Start a new boost when the absolute difference crosses the threshold. Use a smaller threshold for a reverse command.",
+      "constants": [
+        {
+          "name": "Boost multiplier",
+          "value": 2.25,
+          "unit": "dimensionless throttle multiplier per command while boosted",
+          "source": "src/common/global.cxx:18"
+        },
+        {
+          "name": "Boost window",
+          "value": 1,
+          "unit": "seconds since boost trigger, checked per throttle command",
+          "source": "src/common/global.cxx:19"
+        },
+        {
+          "name": "Throttle change threshold",
+          "value": 0.3,
+          "unit": "fraction of base speed per trigger evaluation",
+          "source": "src/common/global.cxx:20"
+        },
+        {
+          "name": "Reverse threshold divisor",
+          "value": 2,
+          "unit": "dimensionless divisor applied per reverse trigger evaluation",
+          "source": "src/bzflag/LocalPlayer.cxx:1127"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1114
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1116
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1120
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1125
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1130
+        }
+      ],
+      "capabilities": [
+        "vehicle-movement",
+        "power-ups"
+      ],
+      "tags": [
+        "tank",
+        "agility"
+      ]
+    },
+    {
+      "id": "jump-and-flap",
+      "node": "tank-motion",
+      "name": "Tank jump and wing flaps",
+      "summary": "Switch between terrain-bound jumping and a limited airborne flap mechanic.",
+      "behavior": "A regular jump is restricted to the ground or a building and needs a world or flag permission. Jumping changes vertical velocity while preserving horizontal velocity. Wings spend a flap charge and allow steering in the air. A flap adds upward velocity to an ongoing fall but preserves a rise that already exceeds the configured flap speed. The ground-control branch refreshes charges.",
+      "constants": [
+        {
+          "name": "Base jump speed",
+          "value": 19,
+          "unit": "world units per second assigned at jump start",
+          "source": "src/common/global.cxx:79"
+        },
+        {
+          "name": "Base gravity",
+          "value": -9.8,
+          "unit": "world units per second squared integrated each motion step",
+          "source": "src/common/global.cxx:70"
+        },
+        {
+          "name": "Base flap charges",
+          "value": 1,
+          "unit": "charges restored per grounded movement refresh",
+          "source": "src/common/global.cxx:181"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 328
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 343
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 361
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1407
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1410
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1425
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1433
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1437
+        }
+      ],
+      "capabilities": [
+        "vehicle-movement",
+        "jumping",
+        "power-ups"
+      ],
+      "tags": [
+        "tank",
+        "wings"
+      ]
+    },
+    {
+      "id": "portal-motion",
+      "node": "tank-motion",
+      "name": "Tank portal traversal",
+      "summary": "Carry the tank's heading and momentum through a linked portal exit.",
+      "behavior": "Detect a crossing along the tank's movement segment and transform position, velocity and heading between the entry and destination faces. If the exit pose collides, return to the pre-crossing pose and cancel horizontal motion. With the Phantom Zone flag, crossing instead toggles the flag's active state.",
+      "constants": [
+        {
+          "name": "Teleport presentation duration",
+          "value": 1,
+          "unit": "seconds after a successful crossing, checked per motion step",
+          "source": "src/common/global.cxx:162"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 265
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 725
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 729
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 745
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 751
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 755
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 763
+        }
+      ],
+      "capabilities": [
+        "vehicle-movement",
+        "portals",
+        "power-ups"
+      ],
+      "tags": [
+        "tank",
+        "teleport"
+      ]
+    },
+    {
+      "id": "muzzle-launch",
+      "node": "projectiles",
+      "name": "Tank projectile launch",
+      "summary": "Combine a shell's forward muzzle speed with the movement of the firing tank.",
+      "behavior": "A firing action needs a free shot slot and a tank eligible to fire. Start a standard shell at the muzzle, add tank velocity to launch velocity and strip the vertical component under the default server setting. The default shot lifetime and reload time use the configured range divided by shot speed.",
+      "constants": [
+        {
+          "name": "Base shot speed",
+          "value": 100,
+          "unit": "world units per second applied at launch",
+          "source": "src/common/global.cxx:138"
+        },
+        {
+          "name": "Base shot range parameter",
+          "value": 350,
+          "unit": "world units in the default lifetime and reload calculation at launch",
+          "source": "src/common/global.cxx:137"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1209
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1213
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1221
+        },
+        {
+          "path": "src/bzflag/ShotPath.cxx",
+          "line": 33
+        },
+        {
+          "path": "src/bzflag/ShotPath.cxx",
+          "line": 37
+        },
+        {
+          "path": "src/bzflag/ShotPath.cxx",
+          "line": 48
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1257
+        },
+        {
+          "path": "src/common/global.cxx",
+          "line": 127
+        }
+      ],
+      "capabilities": [
+        "projectiles",
+        "tank-combat"
+      ],
+      "tags": [
+        "shots",
+        "launch"
+      ]
+    },
+    {
+      "id": "segmented-ricochet",
+      "node": "projectiles",
+      "name": "Segmented projectile ricochets",
+      "summary": "Construct a timed projectile path across surfaces and linked portals.",
+      "behavior": "From the current shot pose, locate the next relevant obstacle, portal or ground intersection and record a timed straight segment. A portal maps the next origin and velocity to the linked exit. A reflecting shot continues from the hit point with a direction reflected about the surface normal. A stopping collision ends the remaining lifetime.",
+      "constants": [
+        {
+          "name": "Segment limit",
+          "value": 100,
+          "unit": "segments per shot path construction",
+          "source": "src/bzflag/SegmentedShotStrategy.cxx:436"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 416
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 438
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 460
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 480
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 501
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 514
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 524
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 539
+        }
+      ],
+      "capabilities": [
+        "projectiles",
+        "collision",
+        "portals"
+      ],
+      "tags": [
+        "shots",
+        "ricochet"
+      ]
+    },
+    {
+      "id": "rapid-fire-flag",
+      "node": "projectiles",
+      "name": "Rapid Fire flag",
+      "summary": "Change projectile travel and slot recovery as separate parts of a flag effect.",
+      "behavior": "On selecting the Rapid Fire shot strategy, shorten projectile lifetime, scale all components of launch velocity and shorten the shot's reload time. Build the resulting segmented path with the same starting stop-on-obstacle policy as a normal shell.",
+      "constants": [
+        {
+          "name": "Base reload divisor",
+          "value": 2,
+          "unit": "dimensionless divisor applied to slot reload at shot creation",
+          "source": "src/common/global.cxx:129"
+        },
+        {
+          "name": "Base velocity multiplier",
+          "value": 1.5,
+          "unit": "dimensionless multiplier applied to shot velocity at creation",
+          "source": "src/common/global.cxx:130"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 623
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 640
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 641
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 645
+        },
+        {
+          "path": "src/bzflag/SegmentedShotStrategy.cxx",
+          "line": 649
+        },
+        {
+          "path": "src/common/global.cxx",
+          "line": 128
+        }
+      ],
+      "capabilities": [
+        "projectiles",
+        "power-ups"
+      ],
+      "tags": [
+        "rapid-fire",
+        "reload"
+      ]
+    },
+    {
+      "id": "expanding-shockwave",
+      "node": "projectiles",
+      "name": "Expanding shockwave flag",
+      "summary": "Replace traveling tank shots with a short-lived sphere expanding at the tank's firing position.",
+      "behavior": "Set the shockwave origin at the tank and start it with zero velocity. Expand the radius linearly according to elapsed time and the adjusted lifetime. A target's position qualifies when it lies inside the current sphere. The effect expires at the configured outer radius.",
+      "constants": [
+        {
+          "name": "Outer radius",
+          "value": 60,
+          "unit": "world units, checked per shockwave update",
+          "source": "src/common/global.cxx:134"
+        },
+        {
+          "name": "Lifetime multiplier",
+          "value": 0.2,
+          "unit": "fraction of standard lifetime applied at shockwave creation",
+          "source": "src/common/global.cxx:132"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1230
+        },
+        {
+          "path": "src/bzflag/LocalPlayer.cxx",
+          "line": 1234
+        },
+        {
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "line": 27
+        },
+        {
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "line": 32
+        },
+        {
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "line": 73
+        },
+        {
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "line": 103
+        },
+        {
+          "path": "src/bzflag/ShockWaveStrategy.cxx",
+          "line": 117
+        }
+      ],
+      "capabilities": [
+        "area-effects",
+        "power-ups"
+      ],
+      "tags": [
+        "shockwave",
+        "sphere"
+      ]
+    },
+    {
+      "id": "flag-pickup",
+      "node": "arena-flags",
+      "name": "Drive-over flag pickup",
+      "summary": "Pick up a nearby flag by bringing an unladen tank over it at the same height.",
+      "behavior": "During the arena environment check, an alive, unpaused tank without a flag can request a grounded flag when the tank is on terrain or a building, its vertical difference is below tolerance and its horizontal distance is less than the sum of radii. The server verifies player and flag eligibility before transferring the flag and broadcasting the pickup.",
+      "constants": [
+        {
+          "name": "Flag pickup radius",
+          "value": 2.5,
+          "unit": "world units added to tank radius per pickup test",
+          "source": "src/common/global.cxx:55"
+        },
+        {
+          "name": "Vertical tolerance",
+          "value": 0.1,
+          "unit": "world units between tank and flag per client pickup test",
+          "source": "src/bzflag/playing.cxx:4143"
+        },
+        {
+          "name": "Client scan interval floor",
+          "value": 0.2,
+          "unit": "seconds since the last pickup request, checked per environment update",
+          "source": "src/bzflag/playing.cxx:4132"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4114
+        },
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4127
+        },
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4132
+        },
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4140
+        },
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4143
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 3680
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 3721
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 3731
+        }
+      ],
+      "capabilities": [
+        "objectives",
+        "power-ups"
+      ],
+      "tags": [
+        "flags",
+        "pickup"
+      ]
+    },
+    {
+      "id": "team-flag-capture",
+      "node": "arena-flags",
+      "name": "Team flag capture and reset",
+      "summary": "Score a delivery through the relationship between the carrier, flag and base teams.",
+      "behavior": "The client requests a capture when carrying an opposing flag onto its team's base or taking its own flag to an opposing base. An allowed capture returns the flag, clears the carrier and forces the captured team to restart at base. With team scoring active, add a loss to the flag's team and a win to the carrier's team when the flag belonged to an opponent.",
+      "constants": [
+        {
+          "name": "Captured team spawn delay",
+          "value": 5,
+          "unit": "seconds applied to living captured-team players per capture",
+          "source": "src/common/global.cxx:49"
+        },
+        {
+          "name": "Win or loss increment",
+          "value": 1,
+          "unit": "team score count per scored capture",
+          "source": "src/bzfs/bzfs.cxx:4026"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4120
+        },
+        {
+          "path": "src/bzflag/playing.cxx",
+          "line": 4123
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 3969
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 3975
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 3995
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 4004
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 4006
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 4020
+        },
+        {
+          "path": "src/bzfs/bzfs.cxx",
+          "line": 4026
+        }
+      ],
+      "capabilities": [
+        "objectives",
+        "team-play"
+      ],
+      "tags": [
+        "capture-the-flag",
+        "base"
+      ]
+    }
+  ]
+}

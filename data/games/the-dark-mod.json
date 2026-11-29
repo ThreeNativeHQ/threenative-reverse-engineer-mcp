@@ -1,0 +1,819 @@
+{
+  "version": 1,
+  "id": "the-dark-mod",
+  "title": "The Dark Mod",
+  "repo": "https://github.com/stgatilov/darkmod_src",
+  "sha": "a6dd3bdb79fd4a2fb5e364f2b64020d77b3ba4f0",
+  "nodes": [
+    {
+      "id": "exposure",
+      "name": "Player exposure",
+      "purpose": "Light sampling and movement-dependent adjustments for the visibility meter.",
+      "paths": [
+        "game/Player.cpp",
+        "game/LightGem.cpp",
+        "game/LightGem.h",
+        "game/gamesys/SysCvar.cpp"
+      ],
+      "functions": [
+        {
+          "name": "Calculate",
+          "path": "game/LightGem.cpp",
+          "lines": [
+            130,
+            184
+          ]
+        },
+        {
+          "name": "ProcessLightgem",
+          "path": "game/Player.cpp",
+          "lines": [
+            10226,
+            10281
+          ]
+        },
+        {
+          "name": "GetLightgemModifier",
+          "path": "game/Player.cpp",
+          "lines": [
+            12473,
+            12526
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "awareness",
+      "name": "Guard awareness",
+      "purpose": "Player visibility estimates and alert escalation into distinct AI states.",
+      "paths": [
+        "game/ai/AI.cpp",
+        "game/Player.cpp",
+        "game/gamesys/SysCvar.cpp"
+      ],
+      "functions": [
+        {
+          "name": "PerformVisualScan",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            10521,
+            10674
+          ]
+        },
+        {
+          "name": "GetVisibility",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            10804,
+            10855
+          ]
+        },
+        {
+          "name": "GetVisFraction",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            10930,
+            10957
+          ]
+        },
+        {
+          "name": "SetAlertLevel",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            10077,
+            10205
+          ]
+        },
+        {
+          "name": "GetCalibratedLightgemValue",
+          "path": "game/Player.cpp",
+          "lines": [
+            10434,
+            10461
+          ]
+        }
+      ],
+      "dependsOn": [
+        "exposure"
+      ]
+    },
+    {
+      "id": "hearing",
+      "name": "Guard hearing",
+      "purpose": "Spatial sound propagation and selection of an investigation target.",
+      "paths": [
+        "game/ai/AI.cpp",
+        "game/SndProp.cpp"
+      ],
+      "functions": [
+        {
+          "name": "ExpandWave",
+          "path": "game/SndProp.cpp",
+          "lines": [
+            847,
+            1106
+          ]
+        },
+        {
+          "name": "ProcessAI",
+          "path": "game/SndProp.cpp",
+          "lines": [
+            1329,
+            1376
+          ]
+        },
+        {
+          "name": "CheckHearing",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            9688,
+            9699
+          ]
+        },
+        {
+          "name": "HearSound",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            9701,
+            9936
+          ]
+        }
+      ],
+      "dependsOn": [
+        "awareness"
+      ]
+    },
+    {
+      "id": "search",
+      "name": "Hiding-place search",
+      "purpose": "Darkness, solid occlusion and search radius contribute to potential hiding-place scores.",
+      "paths": [
+        "game/DarkmodAASHidingSpotFinder.cpp",
+        "game/gamesys/SysCvar.cpp"
+      ],
+      "functions": [
+        {
+          "name": "TestHidingPoint",
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "lines": [
+            849,
+            968
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "interactions",
+      "name": "World interactions",
+      "purpose": "First-person object targeting and hold gestures for alternate interactions.",
+      "paths": [
+        "game/Player.cpp",
+        "game/Entity.cpp",
+        "game/gamesys/SysCvar.cpp"
+      ],
+      "functions": [
+        {
+          "name": "PerformFrobCheckInternal",
+          "path": "game/Player.cpp",
+          "lines": [
+            11447,
+            11656
+          ]
+        },
+        {
+          "name": "PerformFrob",
+          "path": "game/Player.cpp",
+          "lines": [
+            12062,
+            12304
+          ]
+        },
+        {
+          "name": "CanHoldFrobAction",
+          "path": "game/Player.cpp",
+          "lines": [
+            9318,
+            9324
+          ]
+        },
+        {
+          "name": "HoldFrobViewDistance",
+          "path": "game/Player.cpp",
+          "lines": [
+            9341,
+            9350
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "knockout",
+      "name": "Guard incapacitation",
+      "purpose": "Transfers a disabled AI into physics-driven world interaction.",
+      "paths": [
+        "game/ai/AI.cpp"
+      ],
+      "functions": [
+        {
+          "name": "Knockout",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            12124,
+            12204
+          ]
+        },
+        {
+          "name": "PostKnockOut",
+          "path": "game/ai/AI.cpp",
+          "lines": [
+            12206,
+            12268
+          ]
+        }
+      ],
+      "dependsOn": [
+        "awareness",
+        "interactions"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "render-light-probe",
+      "node": "exposure",
+      "name": "Rendered light meter",
+      "summary": "Measure light at a world-space probe carried by the player.",
+      "behavior": "Each sample analyzes the preceding rendered probe image and stores its brightest region. Sampling alternates views, and the reported value uses the brighter cached view. The probe follows a fraction of the horizontal eye-to-body offset, so leaning shifts the measurement without putting it as far out as the camera.",
+      "constants": [
+        {
+          "name": "Probe views",
+          "value": 2,
+          "unit": "views sampled round-robin, one per probe update",
+          "source": "game/LightGem.h:23"
+        },
+        {
+          "name": "Image regions",
+          "value": 4,
+          "unit": "regions per sampled probe image",
+          "source": "game/LightGem.h:24"
+        },
+        {
+          "name": "Horizontal lean contribution",
+          "value": 0.3,
+          "unit": "fraction of eye-to-body offset per probe update",
+          "source": "game/LightGem.cpp:157"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/LightGem.cpp",
+          "line": 132
+        },
+        {
+          "path": "game/LightGem.cpp",
+          "line": 155
+        },
+        {
+          "path": "game/LightGem.cpp",
+          "line": 167
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 10258
+        }
+      ],
+      "capabilities": [
+        "stealth",
+        "lighting"
+      ],
+      "tags": [
+        "lightgem",
+        "visibility"
+      ]
+    },
+    {
+      "id": "movement-exposure",
+      "node": "exposure",
+      "name": "Movement and stance exposure",
+      "summary": "Modify sampled light with player motion, equipment and stance.",
+      "behavior": "Subtract push velocity from the player's velocity and remove its gravity-axis component. Scale the light score using the resulting speed and a bounded ramp, then add any selected weapon and item contributions and apply the crouch offset. The caller clamps the resulting meter to its legal range.",
+      "constants": [
+        {
+          "name": "Speed at full motion modifier",
+          "value": 300,
+          "unit": "engine units per second, evaluated per light-meter update",
+          "source": "game/gamesys/SysCvar.cpp:673"
+        },
+        {
+          "name": "Maximum additive multiplier",
+          "value": 1,
+          "unit": "fraction added to the base multiplier per light-meter update",
+          "source": "game/gamesys/SysCvar.cpp:674"
+        },
+        {
+          "name": "Crouch adjustment",
+          "value": -2,
+          "unit": "light-meter points per light-meter update",
+          "source": "game/gamesys/SysCvar.cpp:671"
+        },
+        {
+          "name": "Meter floor",
+          "value": 1,
+          "unit": "light-meter points per light-meter update",
+          "source": "game/LightGem.h:35"
+        },
+        {
+          "name": "Meter ceiling",
+          "value": 32,
+          "unit": "light-meter points per light-meter update",
+          "source": "game/LightGem.h:36"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/Player.cpp",
+          "line": 12482
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12491
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12507
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12520
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 10279
+        }
+      ],
+      "capabilities": [
+        "stealth",
+        "player-movement"
+      ],
+      "tags": [
+        "lightgem",
+        "stance"
+      ]
+    },
+    {
+      "id": "sight-distance",
+      "node": "awareness",
+      "name": "Brightness-dependent sight range",
+      "summary": "Use a stepped sight test with a distance-weighted visibility signal.",
+      "behavior": "A guard needs either the player's eyes or feet within the field of view, plus a clear sight check. For an enemy player, calibrated light times visual acuity sets the near visibility factor and scales both distance breakpoints. The factor falls linearly between the breakpoints and vanishes beyond the far one. Difficulty scales the alert added by a successful scan.",
+      "constants": [
+        {
+          "name": "Near distance scale",
+          "value": 15,
+          "unit": "meters per unit of visibility factor, evaluated per visual scan",
+          "source": "game/gamesys/SysCvar.cpp:57"
+        },
+        {
+          "name": "Far distance scale",
+          "value": 40,
+          "unit": "meters per unit of visibility factor, evaluated per visual scan",
+          "source": "game/gamesys/SysCvar.cpp:56"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10541
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10551
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10615
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10818
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10824
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10938
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 10443
+        }
+      ],
+      "capabilities": [
+        "stealth",
+        "npc-perception"
+      ],
+      "tags": [
+        "vision",
+        "alert"
+      ]
+    },
+    {
+      "id": "alert-state-thresholds",
+      "node": "awareness",
+      "name": "Guard alert thresholds",
+      "summary": "Turn a continuous alert score into progressively stronger guard responses.",
+      "behavior": "Map the score to relaxed, observant, suspicious, searching, agitated search or combat through ordered thresholds. A guard barred from search stays just below that threshold. A guard who reaches combat alert without an assigned enemy remains in agitated search. Rising alert initializes the grace settings for the resulting state.",
+      "constants": [
+        {
+          "name": "Non-searching guard margin",
+          "value": 0.1,
+          "unit": "alert points below search threshold per alert update",
+          "source": "game/ai/AI.cpp:10091"
+        },
+        {
+          "name": "No-enemy margin",
+          "value": 0.01,
+          "unit": "alert points below combat threshold per alert update",
+          "source": "game/ai/AI.cpp:10134"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10089
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10120
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10146
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10192
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 10203
+        }
+      ],
+      "capabilities": [
+        "ai",
+        "state-machine"
+      ],
+      "tags": [
+        "stealth",
+        "alert"
+      ]
+    },
+    {
+      "id": "portal-sound",
+      "node": "hearing",
+      "name": "Room-portal sound propagation",
+      "summary": "Carry audible events through connected spaces with distance and portal losses.",
+      "behavior": "Start in the sound's containing area and propagate through portal connections. Each hop adds area attenuation and portal-specific loss, and the path's total distance feeds logarithmic falloff. Discard quieter revisits to a portal in visited areas and prune paths whose residual loudness drops below the listener threshold.",
+      "constants": [
+        {
+          "name": "Fixed attenuation offset",
+          "value": 8,
+          "unit": "decibels in each portal loss evaluation",
+          "source": "game/SndProp.cpp:1051"
+        },
+        {
+          "name": "Expansion loop limit",
+          "value": 200,
+          "unit": "nodes checked at start of each expansion wave per sound event",
+          "source": "game/SndProp.cpp:62"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/SndProp.cpp",
+          "line": 874
+        },
+        {
+          "path": "game/SndProp.cpp",
+          "line": 946
+        },
+        {
+          "path": "game/SndProp.cpp",
+          "line": 969
+        },
+        {
+          "path": "game/SndProp.cpp",
+          "line": 1040
+        },
+        {
+          "path": "game/SndProp.cpp",
+          "line": 1055
+        },
+        {
+          "path": "game/SndProp.cpp",
+          "line": 1062
+        }
+      ],
+      "capabilities": [
+        "stealth",
+        "spatial-audio"
+      ],
+      "tags": [
+        "hearing",
+        "portals"
+      ]
+    },
+    {
+      "id": "sound-investigation-target",
+      "node": "hearing",
+      "name": "Reachable sound investigation",
+      "summary": "Separate hearing a disturbance from choosing where to investigate.",
+      "behavior": "Convert propagated sound pressure to listener loudness and require it to exceed the guard's threshold. Increase alert pressure from the amount above threshold, capped by the sound definition. When choosing a target, prefer the effective source position if navigation can reach it. Otherwise use the perceived source from propagation, which can lie at a portal.",
+      "constants": [
+        {
+          "name": "Base hearing stimulus",
+          "value": 1,
+          "unit": "alert points before scaling and capping per heard sound event",
+          "source": "game/ai/AI.cpp:9735"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/SndProp.cpp",
+          "line": 1353
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 9693
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 9735
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 9750
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 9805
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 9811
+        }
+      ],
+      "capabilities": [
+        "stealth",
+        "npc-perception",
+        "navigation"
+      ],
+      "tags": [
+        "hearing",
+        "investigation"
+      ]
+    },
+    {
+      "id": "hiding-place-score",
+      "node": "search",
+      "name": "Hiding-place scoring",
+      "summary": "Rank candidate locations for a guard's local search.",
+      "behavior": "Test the light along a vertical segment and check solid obstruction from the specified observer position to the candidate point. Give darker places a larger score below the lighting cutoff and apply an occlusion floor when obstruction qualifies. Randomize and clamp the score before multiplying it by the squared search-distance factor.",
+      "constants": [
+        {
+          "name": "Darkness weight",
+          "value": 2,
+          "unit": "dimensionless multiplier per candidate evaluation",
+          "source": "game/DarkmodAASHidingSpotFinder.cpp:886"
+        },
+        {
+          "name": "Obstruction score floor",
+          "value": 1,
+          "unit": "normalized score before jitter per candidate evaluation",
+          "source": "game/DarkmodAASHidingSpotFinder.cpp:29"
+        },
+        {
+          "name": "Relative jitter divisor",
+          "value": 3,
+          "unit": "dimensionless divisor per candidate evaluation",
+          "source": "game/DarkmodAASHidingSpotFinder.cpp:936"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "line": 874
+        },
+        {
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "line": 879
+        },
+        {
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "line": 910
+        },
+        {
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "line": 925
+        },
+        {
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "line": 936
+        },
+        {
+          "path": "game/DarkmodAASHidingSpotFinder.cpp",
+          "line": 953
+        }
+      ],
+      "capabilities": [
+        "stealth",
+        "search"
+      ],
+      "tags": [
+        "hiding",
+        "occlusion"
+      ]
+    },
+    {
+      "id": "frob-target-ranking",
+      "node": "interactions",
+      "name": "Forgiving object selection",
+      "summary": "Prioritize a direct aim hit, then rank nearby candidates around the ray endpoint.",
+      "behavior": "Trace from the player's eyes along the view direction. If the direct hit fails interaction checks, query an expanded box around the endpoint and evaluate eligible entities for range and item restrictions. Rank survivors by the dot product of normalized aim-to-target direction and view direction, weighted by entity bias.",
+      "constants": [
+        {
+          "name": "Default entity interaction distance",
+          "value": 63,
+          "unit": "engine units checked per interaction scan",
+          "source": "game/gamesys/SysCvar.cpp:376"
+        },
+        {
+          "name": "Endpoint box half-extent",
+          "value": 10,
+          "unit": "engine units from the endpoint per interaction scan",
+          "source": "game/gamesys/SysCvar.cpp:377"
+        },
+        {
+          "name": "Default entity ranking bias",
+          "value": 1,
+          "unit": "dimensionless multiplier per fallback candidate evaluation",
+          "source": "game/Entity.cpp:9344"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/Player.cpp",
+          "line": 11468
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 11542
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 11557
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 11598
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 11634
+        },
+        {
+          "path": "game/Entity.cpp",
+          "line": 9347
+        }
+      ],
+      "capabilities": [
+        "interaction",
+        "target-selection"
+      ],
+      "tags": [
+        "frob",
+        "first-person"
+      ]
+    },
+    {
+      "id": "held-interaction",
+      "node": "interactions",
+      "name": "Held interaction gestures",
+      "summary": "Offer drag and equip gestures through the same interaction control.",
+      "behavior": "Pressing on an eligible object records the highlighted target, the press time and the viewing direction. While repeating on the same target, a draggable object can enter the grabber when the timer expires or when the camera moves enough. Equipping the eligible world item uses the hold timer.",
+      "constants": [
+        {
+          "name": "Default hold delay",
+          "value": 300,
+          "unit": "milliseconds since interaction press, checked per repeat",
+          "source": "game/gamesys/SysCvar.cpp:413"
+        },
+        {
+          "name": "View reference distance",
+          "value": 100,
+          "unit": "engine units along each view direction per gesture check",
+          "source": "game/Player.cpp:9345"
+        },
+        {
+          "name": "Default view movement threshold",
+          "value": 7,
+          "unit": "engine units of chord displacement per gesture check",
+          "source": "game/gamesys/SysCvar.cpp:419"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/Player.cpp",
+          "line": 9320
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 9345
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12240
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12248
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12254
+        },
+        {
+          "path": "game/Player.cpp",
+          "line": 12267
+        }
+      ],
+      "capabilities": [
+        "interaction",
+        "physics"
+      ],
+      "tags": [
+        "frob",
+        "dragging"
+      ]
+    },
+    {
+      "id": "incapacitation-physics",
+      "node": "knockout",
+      "name": "Incapacitated guard physics",
+      "summary": "Transfer a knocked-out guard from controlled movement to world physics and player interaction.",
+      "behavior": "The knockout transition clears the guard's enemy and behavior state, leaves any active search and makes the downed actor available to nearby guards as a visual stimulus. On post-knockout, disable ordinary animation and collision, attempt to start ragdoll simulation, and schedule interaction after a short delay if the entity permits it.",
+      "constants": [
+        {
+          "name": "Body interaction delay",
+          "value": 750,
+          "unit": "milliseconds after post-knockout transition, once per enabled transition",
+          "source": "game/ai/AI.cpp:12261"
+        }
+      ],
+      "sources": [
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12164
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12170
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12178
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12182
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12214
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12226
+        },
+        {
+          "path": "game/ai/AI.cpp",
+          "line": 12257
+        }
+      ],
+      "capabilities": [
+        "ai",
+        "interaction",
+        "physics"
+      ],
+      "tags": [
+        "knockout",
+        "ragdoll"
+      ]
+    }
+  ]
+}
