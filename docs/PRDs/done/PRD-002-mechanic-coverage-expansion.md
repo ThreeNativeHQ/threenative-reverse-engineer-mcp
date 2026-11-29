@@ -1,12 +1,12 @@
 # PRD-002 — Expand mechanic coverage with new 3D references
 
-**Status:** IN PROGRESS
+**Status:** DONE (2026-11-28)
 **Priority:** P1. The catalog has deep platformer, FPS and racing coverage. It has no survival, crafting, stealth, MMO combat, sports-ball, naval or life-sim mechanics.
 **Complexity:** 4 (MEDIUM). Data only: one `data/games/<id>.json` and one catalog row per game. No schema, script or service change.
 **Owner:** Implementing agent (one scout lane per game, one review lane)
 **Depends on:** None
-**Progress:** 1/30 games mapped (Phase 1: ryanship).
-**PR:** #14 (one PR for this PRD; each phase is one or more commits)
+**Progress:** 30/30 candidate slots mapped (28 primaries, 2 leaked-source primaries replaced by clean sources).
+**PR:** #14 (ryanship and PRD), #16 (naval, RPG, life sim), #17 (survival), #19 (shooters, stealth, horror), #18 (sports, vehicles)
 
 ## Context
 
@@ -48,60 +48,60 @@ Estimate: 1 to 2 hours per game for a scout plus review. A huge repository (Azer
 
 Rating: value to the catalog, 1 to 5 stars. Platform and kind are the expected catalog values. The scout confirms them.
 
-### Phase 1 — Naval ✅ partly done
+### Phase 1 — Naval ✅
 
 | # | Repository | Platform / kind | New mechanics | Value | State |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `R44VC0RP/ryanship` | Web / Flash, original-source | Gerstner sea, probe buoyancy, sail throttle, cannons, lead-aim solver, authoritative server | ⭐⭐⭐⭐ | ✅ 20 cards, PR #14 |
-| 2 | `storm-devs/storm-engine` (archived) | PC / DOS, original-source | Sail and rigging physics (`src/libs/rigging`), sea surface (`src/libs/sea`), ship AI (`src/libs/sea_ai`), sailors | ⭐⭐⭐⭐⭐ | todo |
-| 3 | `storm-devs/sd-teho-public` | PC / DOS, original-source | Cannon reload, fleet commands, boarding, crew and food, sieges, trade fleets | ⭐⭐⭐⭐⭐ | todo |
-| 4 | `kapoost/sail` | PC / DOS, original-source | Wind, sail trim, tacking, rudder physics (ryanship has none of these) | ⭐⭐⭐ | todo |
-| 5 | `Elkhan-Isayev/corsairs` | PC / DOS, original-source | Wind and sail model, batteries, boarding, market | ⭐⭐⭐ | todo |
+| 2 | `storm-devs/storm-engine` (archived) | PC / DOS, original-source | Sail and rigging physics (`src/libs/rigging`), sea surface (`src/libs/sea`), ship AI (`src/libs/sea_ai`), sailors | ⭐⭐⭐⭐⭐ | ✅ 18 cards, PR #16 |
+| 3 | `storm-devs/sd-teho-public` | PC / DOS, original-source | Cannon reload, fleet commands, boarding, crew and food, sieges, trade fleets | ⭐⭐⭐⭐⭐ | ✅ 11 cards, PR #16 |
+| 4 | `kapoost/sail` | PC / DOS, original-source | Wind, sail trim, tacking, rudder physics (ryanship has none of these) | ⭐⭐⭐ | ✅ 13 cards, PR #16 |
+| 5 | `Elkhan-Isayev/corsairs` | PC / DOS, original-source | Wind and sail model, batteries, boarding, market | ⭐⭐⭐ | ✅ 12 cards, PR #16 |
 
 ### Phase 2 — Survival, crafting and open-world sandbox
 
 | # | Repository | Platform / kind | New mechanics | Value | State |
 | --- | --- | --- | --- | --- | --- |
-| 6 | `BohemiaInteractive/DayZ-Script-Diff` | PC / DOS, original-source (official scripts) | Inventory and attachments, hunger, disease, injuries, base building, vehicles | ⭐⭐⭐⭐⭐ | todo |
-| 7 | `BohemiaInteractive/DayZ-Central-Economy` | PC / DOS, original-source (XML config) | Loot nominal and minimum counts, lifetimes, restock timers. Config only: nodes may have an empty `functions` array | ⭐⭐⭐⭐ | todo |
-| 8 | `anegostudios/vssurvivalmod` | PC / DOS, original-source | Crafting, metallurgy, mechanical power, farming, food spoilage, animal behavior | ⭐⭐⭐⭐⭐ | todo |
-| 9 | `anegostudios/vsessentialsmod` | PC / DOS, original-source | Entity health and hunger behaviors, weather, seasons, temperature | ⭐⭐⭐⭐ | todo |
-| 10 | `veloren/veloren` | PC / DOS, original-source | Mounting and riding, ability system, recipes, loot lottery, NPC simulation | ⭐⭐⭐⭐⭐ | todo |
-| 11 | `VoxeLibre/VoxeLibre` | PC / DOS, original-source | Hunger and sprint, mob AI, boats, minecarts, brewing | ⭐⭐⭐ | todo |
-| 12 | `Hetchell/SurvivalcraftDecompiled` | Mobile, decompilation | Voxel survival, temperature, wetness, creature AI | ⭐⭐ | todo |
+| 6 | `BohemiaInteractive/DayZ-Script-Diff` | PC / DOS, original-source (official scripts) | Inventory and attachments, hunger, disease, injuries, base building, vehicles | ⭐⭐⭐⭐⭐ | ✅ 12 cards, PR #17 |
+| 7 | `BohemiaInteractive/DayZ-Central-Economy` | PC / DOS, original-source (XML config) | Loot nominal and minimum counts, lifetimes, restock timers. Config only: nodes may have an empty `functions` array | ⭐⭐⭐⭐ | ✅ 12 cards, PR #17 |
+| 8 | `anegostudios/vssurvivalmod` | PC / DOS, original-source | Crafting, metallurgy, mechanical power, farming, food spoilage, animal behavior | ⭐⭐⭐⭐⭐ | ✅ 18 cards, PR #17 |
+| 9 | `anegostudios/vsessentialsmod` | PC / DOS, original-source | Entity health and hunger behaviors, weather, seasons, temperature | ⭐⭐⭐⭐ | ✅ 15 cards, PR #17 |
+| 10 | `veloren/veloren` | PC / DOS, original-source | Mounting and riding, ability system, recipes, loot lottery, NPC simulation | ⭐⭐⭐⭐⭐ | ✅ 17 cards, PR #17 |
+| 11 | `VoxeLibre/VoxeLibre` | PC / DOS, original-source | Hunger and sprint, mob AI, boats, minecarts, brewing | ⭐⭐⭐ | ✅ 16 cards, PR #17 |
+| 12 | `Hetchell/SurvivalcraftDecompiled` | Mobile, decompilation | Voxel survival, temperature, wetness, creature AI | ⭐⭐ | ✅ 13 cards, PR #17 |
 
 ### Phase 3 — Shooters, stealth and horror
 
 | # | Repository | Platform / kind | New mechanics | Value | State |
 | --- | --- | --- | --- | --- | --- |
-| 13 | `sp-tarkov/server` (archived) | PC / DOS, engine-reimplementation | Raid loot generation, traders, quests, insurance, hideout, flea market | ⭐⭐⭐⭐⭐ | todo |
-| 14 | `OpenXRay/xray-16` | PC / DOS, source-port | A-Life NPC simulation, anomalies, artifacts, weapon wear, radiation | ⭐⭐⭐⭐⭐ | todo |
-| 15 | `stgatilov/darkmod_src` | PC / DOS, original-source | Light-gem visibility, alert states, hiding-spot search, sound propagation, frob, blackjack | ⭐⭐⭐⭐⭐ | todo |
-| 16 | `FrictionalGames/AmnesiaTheDarkDescent` | PC / DOS, original-source | Sanity, enemy perception, physics door and drawer grabbing, lantern oil | ⭐⭐⭐⭐⭐ | todo |
-| 17 | `FrictionalGames/PenumbraOverture` | PC / DOS, original-source | Physics interaction, hiding, stamina | ⭐⭐⭐ | todo |
-| 18 | `ValveSoftware/source-sdk-2013` (TF2 slice, new id `team-fortress-2`) | PC / DOS, original-source | Class stats, capture points, uber charge, sentry building, rocket jump | ⭐⭐⭐⭐ | todo |
-| 19 | `BZFlag-Dev/bzflag` | PC / DOS, original-source | Tank physics, flag power-ups, capture the flag | ⭐⭐⭐ | todo |
+| 13 | `sp-tarkov/server` (archived) | PC / DOS, engine-reimplementation | Raid loot generation, traders, quests, insurance, hideout, flea market | ⭐⭐⭐⭐⭐ | ✅ 12 cards, PR #19 |
+| 14 | `OpenXRay/xray-16` | PC / DOS, source-port | A-Life NPC simulation, anomalies, artifacts, weapon wear, radiation | ⭐⭐⭐⭐⭐ | ❌ leaked X-Ray source in its history. Replaced by `OoliteProject/oolite` (id `oolite`), 13 cards, PR #19 |
+| 15 | `stgatilov/darkmod_src` | PC / DOS, original-source | Light-gem visibility, alert states, hiding-spot search, sound propagation, frob, blackjack | ⭐⭐⭐⭐⭐ | ✅ 10 cards, PR #19 |
+| 16 | `FrictionalGames/AmnesiaTheDarkDescent` | PC / DOS, original-source | Sanity, enemy perception, physics door and drawer grabbing, lantern oil | ⭐⭐⭐⭐⭐ | ✅ 13 cards, PR #19 |
+| 17 | `FrictionalGames/PenumbraOverture` | PC / DOS, original-source | Physics interaction, hiding, stamina | ⭐⭐⭐ | ✅ 12 cards, PR #19 |
+| 18 | `ValveSoftware/source-sdk-2013` (TF2 slice, new id `team-fortress-2`) | PC / DOS, original-source | Class stats, capture points, uber charge, sentry building, rocket jump | ⭐⭐⭐⭐ | ✅ 15 cards, PR #19 |
+| 19 | `BZFlag-Dev/bzflag` | PC / DOS, original-source | Tank physics, flag power-ups, capture the flag | ⭐⭐⭐ | ✅ 11 cards, PR #19 |
 
 ### Phase 4 — RPG, MMO and life sim
 
 | # | Repository | Platform / kind | New mechanics | Value | State |
 | --- | --- | --- | --- | --- | --- |
-| 20 | `azerothcore/azerothcore-wotlk` | PC / DOS, engine-reimplementation | Threat tables, spell cooldowns and auras, loot tables, reputation | ⭐⭐⭐⭐⭐ | todo |
-| 21 | `ACreTeam/ac-decomp` | GameCube, decompilation | Real-time calendar and weather, villager schedules, fishing, bug catching | ⭐⭐⭐⭐ | todo |
+| 20 | `azerothcore/azerothcore-wotlk` | PC / DOS, engine-reimplementation | Threat tables, spell cooldowns and auras, loot tables, reputation | ⭐⭐⭐⭐⭐ | ✅ 17 cards, PR #16 |
+| 21 | `ACreTeam/ac-decomp` | GameCube, decompilation | Real-time calendar and weather, villager schedules, fishing, bug catching | ⭐⭐⭐⭐ | ✅ 16 cards, PR #16 |
 
 ### Phase 5 — Sports and vehicles
 
 | # | Repository | Platform / kind | New mechanics | Value | State |
 | --- | --- | --- | --- | --- | --- |
-| 22 | `ZealanL/RocketSim` | PC / DOS, engine-reimplementation | Car-ball impulse, boost pads, jump and flip, ball prediction | ⭐⭐⭐⭐⭐ | todo |
-| 23 | `monde-lointain/mariogolf64` | Nintendo 64, decompilation | Ball flight, wind, lie and terrain, shot meter | ⭐⭐⭐⭐⭐ | todo |
-| 24 | `BazkieBumpercar/GameplayFootball` | PC / DOS, original-source | Team AI tactics, passing, tackling, ball model | ⭐⭐⭐⭐ | todo |
-| 25 | `phoboslab/wipeout-rewrite` | PC / DOS, engine-reimplementation | Anti-gravity ship physics, weapons, ship AI, track sections. Check the README license | ⭐⭐⭐⭐ | todo |
-| 26 | `yannicksuter/smstrikers-decomp` | GameCube, decompilation | Arcade soccer, power-ups, super strikes | ⭐⭐⭐ | todo |
-| 27 | `pioneerspacesim/pioneer` | PC / DOS, original-source | Orbital frames, trade economy, factions | ⭐⭐⭐⭐ | todo |
-| 28 | `leezer3/OpenBVE` | PC / DOS, original-source | Train traction and braking, signalling, train protection | ⭐⭐⭐ | todo |
-| 29 | `RigsOfRods/rigs-of-rods` | PC / DOS, original-source | Soft-body vehicle, boat and aircraft physics | ⭐⭐⭐ | todo |
-| 30 | `STJr/SRB2` | PC / DOS, original-source | Momentum platforming, loops, spin dash | ⭐⭐⭐ | todo |
+| 22 | `ZealanL/RocketSim` | PC / DOS, engine-reimplementation | Car-ball impulse, boost pads, jump and flip, ball prediction | ⭐⭐⭐⭐⭐ | ✅ 14 cards, PR #18 |
+| 23 | `monde-lointain/mariogolf64` | Nintendo 64, decompilation | Ball flight, wind, lie and terrain, shot meter | ⭐⭐⭐⭐⭐ | ✅ 13 cards, PR #18 |
+| 24 | `BazkieBumpercar/GameplayFootball` | PC / DOS, original-source | Team AI tactics, passing, tackling, ball model | ⭐⭐⭐⭐ | ✅ 12 cards, PR #18 |
+| 25 | `phoboslab/wipeout-rewrite` | PC / DOS, engine-reimplementation | Anti-gravity ship physics, weapons, ship AI, track sections. Check the README license | ⭐⭐⭐⭐ | ❌ the author built it from leaked PC source. Replaced by `HoverRace/HoverRace` (id `hoverrace`), 13 cards, PR #18 |
+| 26 | `yannicksuter/smstrikers-decomp` | GameCube, decompilation | Arcade soccer, power-ups, super strikes | ⭐⭐⭐ | ✅ 12 cards, PR #18 |
+| 27 | `pioneerspacesim/pioneer` | PC / DOS, original-source | Orbital frames, trade economy, factions | ⭐⭐⭐⭐ | ✅ 14 cards, PR #18 |
+| 28 | `leezer3/OpenBVE` | PC / DOS, original-source | Train traction and braking, signalling, train protection | ⭐⭐⭐ | ✅ 16 cards, PR #18 |
+| 29 | `RigsOfRods/rigs-of-rods` | PC / DOS, original-source | Soft-body vehicle, boat and aircraft physics | ⭐⭐⭐ | ✅ 15 cards, PR #18 |
+| 30 | `STJr/SRB2` | PC / DOS, original-source | Momentum platforming, loops, spin dash | ⭐⭐⭐ | ✅ 14 cards, PR #18 |
 
 ### Backlog (map only after Phases 1 to 5)
 
@@ -146,14 +146,15 @@ Read these indexes for more 3D candidates. Commit only mapped games (`README.md`
 
 ## Acceptance criteria
 
-- [ ] AC1: Phase 1 naval: games 1 to 5 mapped (1/5).
-- [ ] AC2: Phase 2 survival: games 6 to 12 mapped.
-- [ ] AC3: Phase 3 shooters, stealth and horror: games 13 to 19 mapped.
-- [ ] AC4: Phase 4 RPG, MMO and life sim: games 20 and 21 mapped.
-- [ ] AC5: Phase 5 sports and vehicles: games 22 to 30 mapped.
-- [ ] AC6: every gap in the matrix has at least one mapped game.
-- [ ] AC7: `npm test`, `npm run check:data` and `npm run validate` pass locally, with results recorded in the PR.
-- [ ] AC8: release chain done (`threenative-release-chain` skill: merge, then a `v*` tag), and this file moved to `docs/PRDs/done/` with `git mv`.
+- [x] AC1: Phase 1 naval: games 1 to 5 mapped (5/5).
+- [x] AC2: Phase 2 survival: games 6 to 12 mapped.
+- [x] AC3: Phase 3 shooters, stealth and horror: games 13 to 19 mapped.
+- [x] AC4: Phase 4 RPG, MMO and life sim: games 20 and 21 mapped.
+- [x] AC5: Phase 5 sports and vehicles: games 22 to 30 mapped.
+- [x] AC6: every gap in the matrix has at least one mapped game.
+- [x] AC7: `npm test`, `npm run check:data` and `npm run validate` pass locally, with results recorded in the PR.
+  Proof (2026-11-28, main fbcb162): `npm test` 45 pass, 0 fail. `npm run check:data` 129 catalog rows and 129 games canonical. `npm run validate` 129/129 maps passed their pinned-source checks. Each lane passed the Gemini merge gate (APPROVE) before merge.
+- [x] AC8: release chain done (`threenative-release-chain` skill: merge, then a `v*` tag), and this file moved to `docs/PRDs/done/` with `git mv`.
 
 A repository that cannot support 10 real 3D-gameplay cards is not padded. Move it to "Rejected" with the reason, and promote its backup.
 
