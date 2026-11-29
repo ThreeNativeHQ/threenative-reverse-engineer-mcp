@@ -396,8 +396,8 @@
       "id": "pickaxe-tiers",
       "node": "tools",
       "name": "Pickaxe tiers and hard-node levels",
-      "summary": "Each pickaxe tier digs the cracky group faster and reaches a higher maximum level. Obsidian and some metal blocks have level 2, so they need at least a steel-tier pickaxe.",
-      "behavior": "The wooden pickaxe digs only cracky rating 3, such as stone and cobble, in 1.6 seconds and lasts 10 uses. The stone pickaxe adds rating 2, such as iron ore, at 2 seconds and digs rating 3 in 1 second, with 20 uses. Both have maximum level 1. The steel pickaxe adds rating 1 at 4 seconds, 1.6 seconds at rating 2 and 0.8 seconds at rating 3, with maximum level 2. It is therefore the first tier that can dig level 2 nodes such as obsidian, which is cracky 1 with level 2. The diamond pickaxe digs 2, 1 and 0.5 seconds for ratings 1 to 3, with 30 uses and maximum level 3. The engine divides the time by the level difference when the difference is above 1. A diamond pickaxe on plain stone, at level 0, therefore digs three times faster than its table value. Stone is cracky 3, iron ore is cracky 2, and diamond ore is cracky 1 at level 0.",
+      "summary": "Each pickaxe tier digs the cracky group faster and reaches a higher maximum level. Obsidian and some metal blocks have level 2, so they need at least a bronze pickaxe.",
+      "behavior": "The wooden pickaxe digs only cracky rating 3, such as stone and cobble, in 1.6 seconds and lasts 10 uses. The stone pickaxe adds rating 2, such as iron ore, at 2 seconds and digs rating 3 in 1 second, with 20 uses. Both have maximum level 1. The bronze pickaxe, made from copper and tin that a stone pickaxe can mine, adds rating 1 at 4.5 seconds, 1.8 seconds at rating 2 and 0.9 seconds at rating 3, with 20 uses and maximum level 2. It is therefore the first tier that can dig level 2 nodes such as obsidian, which is cracky 1 with level 2. The steel pickaxe is the faster level 2 tier, at 4, 1.6 and 0.8 seconds. The diamond pickaxe digs 2, 1 and 0.5 seconds for ratings 1 to 3, with 30 uses and maximum level 3. The engine divides the time by the level difference when the difference is above 1. A diamond pickaxe on plain stone, at level 0, therefore digs three times faster than its table value. Stone is cracky 3, iron ore is cracky 2, and diamond ore is cracky 1 at level 0.",
       "constants": [
         {
           "name": "wooden pickaxe stone time",
@@ -422,6 +422,18 @@
           "value": 1,
           "unit": "seconds",
           "source": "mods/default/tools.lua:48"
+        },
+        {
+          "name": "bronze pickaxe rating 1 time",
+          "value": 4.5,
+          "unit": "seconds",
+          "source": "mods/default/tools.lua:63"
+        },
+        {
+          "name": "bronze pickaxe maximum level",
+          "value": 2,
+          "unit": "node level",
+          "source": "mods/default/tools.lua:63"
         },
         {
           "name": "steel pickaxe rating 1 time",
@@ -470,6 +482,10 @@
         {
           "path": "mods/default/tools.lua",
           "line": 26
+        },
+        {
+          "path": "mods/default/tools.lua",
+          "line": 56
         },
         {
           "path": "mods/default/tools.lua",
@@ -797,13 +813,13 @@
       "id": "liquid-hazards",
       "node": "world-nodes",
       "name": "Water, river water and lava as hazards",
-      "summary": "Water and lava both drown a submerged player at 1 hit point per drowning tick. Lava also burns for 8 hit points per second, flows thick and short, and never renews.",
-      "behavior": "Water source and flowing water have a drowning value of 1 and a viscosity of 1, and they renew, so two sources make a third. River water has the same drowning value. It does not renew and flows only 2 nodes, so rivers do not flood their banks. Lava has a drowning value of 1, a viscosity of 7, which makes it flow and fill slowly, and no renewal. Its damage per second is 4 times 2, so a player standing in lava loses 8 hit points per second of a default 20. Lava also glows one step below the maximum light and is an igniter for fire. Lava that touches water, ice or snow cools after a periodic check every 2 seconds with a chance of one in 2. A lava source becomes obsidian and flowing lava becomes plain stone.",
+      "summary": "Water and lava both drown a submerged player at 1 hit point per drowning tick. Lava also burns for 8 hit points per second, flows slowly because of its high viscosity, and never renews.",
+      "behavior": "Water source and flowing water have a drowning value of 1 and a viscosity of 1, and they renew, so two sources make a third. River water has the same drowning value. It does not renew and flows only 2 nodes, so rivers do not flood their banks. Lava has a drowning value of 1, a viscosity of 7, which makes it flow and fill slowly, and no renewal. It sets no flow range, so it keeps the engine default range of 8 nodes. Its damage per second is 4 times 2, so a player standing in lava loses 8 hit points per second of a default 20. Lava also glows one step below the maximum light and is an igniter for fire. Lava that touches water, ice or snow blocks cools after a periodic check every 2 seconds with a chance of one in 2. A lava source becomes obsidian and flowing lava becomes plain stone.",
       "constants": [
         {
           "name": "water drowning damage",
           "value": 1,
-          "unit": "hit points per drowning tick",
+          "unit": "hit points per drowning tick; the engine sets the tick interval, rate unverified in this repository",
           "source": "mods/default/nodes.lua:2238"
         },
         {
@@ -839,7 +855,7 @@
         {
           "name": "lava cooling chance",
           "value": 2,
-          "unit": "one in this many nodes per check",
+          "unit": "one in this many nodes per 2-second check",
           "source": "mods/default/functions.lua:171"
         }
       ],
@@ -980,7 +996,7 @@
         {
           "name": "soil check chance",
           "value": 4,
-          "unit": "one in this many nodes per check",
+          "unit": "one in this many nodes per 15-second check",
           "source": "mods/farming/nodes.lua:183"
         },
         {
@@ -1032,7 +1048,7 @@
         {
           "name": "ignite chance",
           "value": 12,
-          "unit": "one in this many nodes per check",
+          "unit": "one in this many nodes per 7-second check",
           "source": "mods/fire/init.lua:276"
         },
         {
@@ -1044,7 +1060,7 @@
         {
           "name": "burn chance",
           "value": 18,
-          "unit": "one in this many flames per check",
+          "unit": "one in this many flames per 5-second check",
           "source": "mods/fire/init.lua:292"
         },
         {
@@ -1096,7 +1112,7 @@
       "node": "tnt",
       "name": "TNT crater, chain blasts and knockback",
       "summary": "A lit TNT block explodes after 4 seconds with radius 3. Adjacent charges merge into one bigger blast, the crater edge is noisy, and players take damage and knockback that fall off with distance.",
-      "behavior": "Igniting a TNT block swaps it for a burning block with a 4 second timer. On detonation, the blast first counts other TNT blocks within 2 nodes and removes them. The radius becomes the base radius times the cube root of that count, rounded down, so the blast volume grows with the amount of TNT. For each cell in the cube of that radius, a cell is destroyed when the squared radius over the squared distance is at least a random value from 0.8 to 1.25. That gives a round crater with a rough edge. Destroyed nodes give drops and some become flames. Then nodes within 1.4 times the radius are checked for falling. Objects inside the damage radius, by default twice the blast radius, take damage of 4 divided by the distance times the radius. Players get a push of 2 divided by the distance times the radius along the line from the centre. Entities get a velocity scaled by 10 times the radius over the distance, capped at 250 nodes per second.",
+      "behavior": "Igniting a TNT block swaps it for a burning block with a 4 second timer. On detonation, the centre becomes a boom node, and the blast counts the detonating TNT plus every adjacent TNT block within 2 nodes and removes them. A lone charge counts 1. The radius becomes the base radius times the cube root of that count, rounded down, so the blast volume grows with the amount of TNT. For each cell in the cube of that radius, a cell is destroyed when the squared radius over the squared distance is at least a random value from 0.8 to 1.25. That gives a round crater with a rough edge. Destroyed nodes give drops and some become flames. Then nodes within 1.4 times the radius are checked for falling. The damage radius is twice the base radius by default, scaled by the same growth as the blast radius. The distance used below is the distance to the object, raised to at least 1. Objects inside the damage radius take damage of 4 times the damage radius divided by that distance. Players get a push of 2 times the damage radius divided by that distance, along the line from the centre. Entities get a knockback speed of 10 times the damage radius divided by that distance, plus a small random part, capped at 250 nodes per second.",
       "constants": [
         {
           "name": "default blast radius",
@@ -1125,13 +1141,13 @@
         {
           "name": "damage numerator",
           "value": 4,
-          "unit": "hit points times nodes, divided by distance",
+          "unit": "hit points, scaled by damage radius over max(1, distance); applied once per explosion",
           "source": "mods/tnt/init.lua:171"
         },
         {
           "name": "player push numerator",
           "value": 2,
-          "unit": "nodes per second times nodes, divided by distance",
+          "unit": "nodes per second, scaled by damage radius over max(1, distance); added once per explosion",
           "source": "mods/tnt/init.lua:174"
         },
         {
@@ -1143,7 +1159,7 @@
         {
           "name": "damage radius factor",
           "value": 2,
-          "unit": "times the blast radius",
+          "unit": "times the base blast radius, before chain scaling",
           "source": "mods/tnt/init.lua:436"
         },
         {
@@ -1169,6 +1185,10 @@
         {
           "path": "mods/tnt/init.lua",
           "line": 433
+        },
+        {
+          "path": "mods/tnt/init.lua",
+          "line": 448
         }
       ],
       "capabilities": [
@@ -1188,8 +1208,8 @@
       "id": "death-bones",
       "node": "bones",
       "name": "Death drops the inventory into a bones block",
-      "summary": "On death the whole inventory moves into a bones block at the death spot. Only the owner can open it for 20 minutes, then anyone can loot it.",
-      "behavior": "When a player dies, the game reads the bones mode. Keep mode or creative mode keeps the inventory. An empty inventory places nothing. In the default bones mode, the game tries the death cell and then a free air cell within 1 node, and falls back to dropping items when no cell fits. It places a bones block that faces the look direction, gives it a 32-slot inventory and moves every stack from all player lists into it. Stacks that do not fit drop to the ground. The bones belong to the dead player. A node timer of 10 seconds adds elapsed time until the share time of 1200 seconds is reached, and then the owner is cleared so anyone can take the items. When the death spot is protected against the dead player, the counter starts near the end, so the bones open to everyone after only a quarter of the share time. Taking every item removes the bones block and gives the player a bones item. This gives a corpse run that is not lost when the area unloads.",
+      "summary": "On death the whole inventory moves into a bones block at the death spot. For 20 minutes only the owner can take from it or dig it, then anyone can loot it.",
+      "behavior": "When a player dies, the game reads the bones mode. Keep mode or creative mode keeps the inventory. An empty inventory places nothing. In the default bones mode, the game tries the death cell and then a free air cell within 1 node, and falls back to dropping items when no cell fits. It places a bones block that faces the look direction, gives it a 32-slot inventory and moves every stack from all player lists into it. Stacks that do not fit drop to the ground. The bones belong to the dead player. Anyone can view the contents, but taking, moving and digging check the owner. A node timer of 10 seconds adds elapsed time until the share time of 1200 seconds is reached, and then the owner is cleared so anyone can take the items. When the death spot is protected against the dead player, the counter starts near the end, so the bones open to everyone after only a quarter of the share time. Taking every item removes the bones block and gives the player a bones item. This gives a corpse run that is not lost when the area unloads.",
       "constants": [
         {
           "name": "share time",

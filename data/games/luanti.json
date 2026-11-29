@@ -341,7 +341,9 @@
         "src/environment.cpp",
         "src/daynightratio.h",
         "src/defaultsettings.cpp",
-        "src/server.cpp"
+        "src/server.cpp",
+        "src/client/sky.cpp",
+        "src/client/game.cpp"
       ],
       "functions": [
         {
@@ -350,6 +352,14 @@
           "lines": [
             281,
             313
+          ]
+        },
+        {
+          "name": "getWickedTimeOfDay",
+          "path": "src/client/sky.cpp",
+          "lines": [
+            902,
+            914
           ]
         },
         {
@@ -938,7 +948,7 @@
       "node": "server-player",
       "name": "Breath meter and drowning",
       "summary": "With the head inside a drowning node, the player loses one breath point every 2 seconds. At zero breath, each tick deals the node drowning damage. Breath refills one point every half second in air.",
-      "behavior": "The server checks the node at eye position, which is 1.625 nodes above the feet. Two independent interval timers run on the server step. Every 2 seconds, when that node has a drowning value above 0 and the player is alive, breath drops by one. When breath is already 0, the player instead loses hit points equal to the drowning value of the node, with drowning as the damage reason. Every 0.5 seconds, when the eye node does not drown, is loaded, and the player is alive, breath rises by one up to the maximum. The default maximum breath is 10, so a player can stay under water for about 20 seconds before damage starts. Breath is clamped and sent to the client for the bubble bar. Respawn refills breath.",
+      "behavior": "The server checks the node at eye position, which is 1.625 nodes above the feet. Two independent interval timers run on the server step. Every 2 seconds, when that node has a drowning value above 0 and the player is alive, breath drops by one. The damage check is a separate test after the breath decrement, not an alternative to it. When breath is 0 after that step, including the tick on which it just reached 0, the player loses hit points equal to the drowning value of the node, with drowning as the damage reason. Every 0.5 seconds, when the eye node does not drown, is loaded, and the player is alive, breath rises by one up to the maximum. The default maximum breath is 10, so with a full bar the first drowning damage arrives on the tenth tick, 20 seconds after submerging, and repeats every 2 seconds. Breath is clamped and sent to the client for the bubble bar. Respawn refills breath.",
       "constants": [
         {
           "name": "default maximum breath",
@@ -1098,7 +1108,7 @@
       "node": "client-physics",
       "name": "Walk, sneak, jump and gravity",
       "summary": "The player walks at 4 nodes per second, sneaks at 1.35 and jumps with 6.5 nodes per second of upward speed. Effective gravity is twice the 9.81 setting, so a jump clears about one node.",
-      "behavior": "The client splits each frame into sub-steps of at most 10 milliseconds, and shorter when the player moves more than 0.1 nodes per step. Gravity is set to twice the gravity setting, a factor that the code marks as a legacy hack. It is off while climbing or in liquid. Input picks a target horizontal speed: walk, sneak or the fast speed when the fast privilege and key are on. The player accelerates toward the target speed with a capped change per step. On the ground the cap uses the default acceleration, in the air the air acceleration, and the fast mode uses its own value. The acceleration setting is multiplied by the node size a second time in the step, so the default ground value works out to 30 nodes per second squared and the walk speed is reached almost at once. A jump sets the upward speed to the jump speed when the player can jump and is not already falling faster than 0.5 nodes per second. On a slippery floor the horizontal acceleration is divided by the slippery rating plus one, and by more when standing still.",
+      "behavior": "The client splits each frame into sub-steps of at most 10 milliseconds, and shorter when the player moves more than 0.1 nodes per step. Gravity is set to twice the gravity setting, a factor that the code marks as a legacy hack. It is off while climbing or in liquid. Input picks a target horizontal speed: walk, sneak or the fast speed when the fast privilege and key are on. The player accelerates toward the target speed with a capped change per step. On the ground the cap uses the default acceleration, in the air the air acceleration, and the fast mode uses its own value. The acceleration setting is multiplied by the node size a second time in the step, so the default ground value works out to 30 nodes per second squared and the walk speed is reached almost at once. A jump sets the upward speed to the jump speed when the player can jump and is not already falling faster than 0.5 nodes per second. On a slippery floor the horizontal acceleration is divided by the slippery rating plus one. With no movement input the rating counts double, so the player coasts and brakes even more slowly.",
       "constants": [
         {
           "name": "walk speed",
@@ -1208,7 +1218,7 @@
       "node": "client-physics",
       "name": "Swimming, sinking and ladder climbing",
       "summary": "In liquid the player sinks slowly, swims up with the jump key and is slowed by drag. On a climbable node gravity turns off and the jump and sneak keys climb at 3 nodes per second.",
-      "behavior": "When the player stands in a node with liquid movement physics, normal gravity is replaced by a sink rate of twice the liquid sink setting. Sinking is off while the player actively swims up or down. Holding jump in liquid gives an upward target speed equal to the walk speed, and holding sneak gives the same speed downward. A drag term then pulls the speed toward zero. Its strength depends on the liquid fluidity setting, the smooth fluidity cap and the movement resistance of the node, and a fixed share of 0.3 of the drag comes from the node resistance. The player counts as climbing when the node at the feet, or the node just below, is climbable. While climbing, gravity is off, the jump key gives the climb speed up and sneak gives it down, and the fast key with the fast privilege climbs at fast speed.",
+      "behavior": "When the player stands in a node with liquid movement physics, normal gravity is replaced by a sink rate of twice the liquid sink setting. Sinking is off while the player actively swims up or down. Holding jump in liquid gives an upward target speed equal to the walk speed, and holding sneak gives the same speed downward. In a node with a movement resistance above 0, a drag term then pulls the speed toward zero. The wanted change is the current speed divided by the liquid fluidity, so a higher fluidity gives less drag. Its length is capped by the smooth fluidity value. It is then multiplied by 0.7 plus 0.3 times the movement resistance of the node, which defaults to the liquid viscosity, so thick liquids brake harder. The result is applied scaled by the sub-step time times 100. The player counts as climbing when the node at the feet, or the node just below, is climbable. While climbing, gravity is off, the jump key gives the climb speed up and sneak gives it down, and the fast key with the fast privilege climbs at fast speed.",
       "constants": [
         {
           "name": "climb speed",
@@ -1225,19 +1235,19 @@
         {
           "name": "liquid fluidity",
           "value": 1,
-          "unit": "drag scale, nodes per second",
+          "unit": "drag divisor, setting value scaled by the node size; higher values give less drag; applied per physics sub-step",
           "source": "src/defaultsettings.cpp:522"
         },
         {
           "name": "liquid smooth fluidity",
           "value": 0.5,
-          "unit": "maximum drag change per step scale",
+          "unit": "cap on the drag length, setting value scaled by the node size; applied per 0.01 seconds of sub-step time",
           "source": "src/defaultsettings.cpp:523"
         },
         {
-          "name": "node resistance share of drag",
+          "name": "node resistance drag weight",
           "value": 0.3,
-          "unit": "fraction",
+          "unit": "drag multiplier per point of node movement resistance, added to a base of 0.7; applied per physics sub-step",
           "source": "src/client/clientenvironment.cpp:164"
         },
         {
@@ -1283,7 +1293,7 @@
       "node": "time-of-day",
       "name": "Day-night cycle and sunlight ratio",
       "summary": "A day has 24000 time units and runs 72 times faster than real time, so one game day lasts 20 real minutes. A new world starts just after sunrise, and a stepped curve dims sunlight to 17.5 percent at night.",
-      "behavior": "The server converts the time speed into time units per real second as speed times 24000 divided by 86400. A residue accumulator keeps fractions, so the clock never drifts. When the clock passes 24000 it wraps to 0 and the day counter increases. A new world starts at 6125, which is the end of dawn. The sunlight ratio folds the clock around noon at 12000, so morning and evening mirror each other. Below 4625 the ratio is at its night value of 175 out of 1000. Above 6125 it is full daylight at 1000. Between those values, the ratio follows a table of steps from 175 to 1000 and is interpolated in the smooth mode used for lighting. The client treats the time as day between one quarter and three quarters of the cycle for sky and sound choices. Games use the time of day for sleeping, spawning and plant growth.",
+      "behavior": "The server converts the time speed into time units per real second as speed times 24000 divided by 86400. A residue accumulator keeps fractions, so the clock never drifts. When the clock passes 24000 it wraps to 0 and the day counter increases. A new world starts at 6125, which is the end of dawn. The sunlight ratio folds the clock around noon at 12000, so morning and evening mirror each other. Below 4625 the ratio is at its night value of 175 out of 1000. Above 6125 it is full daylight at 1000. Between those values, the ratio follows a table of steps from 175 to 1000 and is interpolated in the smooth mode used for lighting. For the sun and moon positions and for directional shadows, the client warps the clock so that night takes 0.415 of the cycle, centred on midnight. The raw span from 0.2075 to 0.7925 maps onto the warped span from 0.25 to 0.75. Directional shadows come from the sun while the warped time is inside that span and from the moon outside it. Games use the time of day for sleeping and plant growth.",
       "constants": [
         {
           "name": "time units per day",
@@ -1328,9 +1338,15 @@
           "source": "src/daynightratio.h:25"
         },
         {
-          "name": "client day start fraction",
+          "name": "warped night length",
+          "value": 0.415,
+          "unit": "fraction of the day cycle",
+          "source": "src/client/sky.cpp:904"
+        },
+        {
+          "name": "warped day start for sun shadows",
           "value": 0.25,
-          "unit": "fraction of the day",
+          "unit": "fraction of the warped day cycle",
           "source": "src/client/game.cpp:3623"
         }
       ],
@@ -1346,6 +1362,10 @@
         {
           "path": "src/server.cpp",
           "line": 697
+        },
+        {
+          "path": "src/client/sky.cpp",
+          "line": 902
         }
       ],
       "capabilities": [
@@ -1365,8 +1385,8 @@
       "id": "liquid-flow",
       "node": "liquids",
       "name": "Liquid spreading and source renewal",
-      "summary": "A liquid source feeds flowing nodes whose level drops by one per node, out to the liquid range. Two neighbouring sources over a solid floor make a new source when the liquid is renewable.",
-      "behavior": "The server runs the liquid pass every 1 second by default and handles a capped queue of changed positions. A flowing node stores a level from 0 to 7 plus a flag for downward flow. For each queued node the pass counts source neighbours and finds the highest flowing level next to it. Liquid falling from above gives the full flowing level. Two or more side sources, with a renewable liquid, turn the node into a new source. A single side source gives the maximum flowing level, and otherwise the level is one less than the best neighbour. A level that falls outside the liquid range, 8 by default, turns the node back into air. A viscous liquid changes its level more slowly, by the level difference divided by the viscosity. Changed nodes queue their neighbours, so a cut-off flow drains back over several passes. Use renewable shallow water and a short-range, non-renewable thick liquid.",
+      "summary": "A liquid source feeds flowing nodes whose level drops by one per node, out to the liquid range. Two or more adjacent sources at the side or above make a new source when the liquid is renewable.",
+      "behavior": "The server runs the liquid pass every 1 second by default and handles a capped queue of changed positions. A flowing node stores a level from 0 to 7 plus a flag for downward flow. For each queued node the pass counts source neighbours, ignoring a source below, and finds the highest flowing level next to it. Two or more counted sources, at the sides or above, turn a renewable liquid node into a new source, with no check of the floor. A single counted source gives the maximum flowing level of 7. Otherwise a flowing node above gives its own level plus a drop boost of 4, capped at 7, and a side neighbour gives one less than its level. A level that falls outside the liquid range, 8 by default, turns the node back into air. A viscous liquid changes its level more slowly, by the level difference divided by the viscosity. Changed nodes queue their neighbours, so a cut-off flow drains back over several passes. Use renewable shallow water and a short-range, non-renewable thick liquid.",
       "constants": [
         {
           "name": "maximum flowing level",
@@ -1377,8 +1397,14 @@
         {
           "name": "sources needed to renew",
           "value": 2,
-          "unit": "adjacent source nodes",
+          "unit": "adjacent source nodes at the sides or above, checked per liquid pass",
           "source": "src/servermap.cpp:1114"
+        },
+        {
+          "name": "drop boost from flowing liquid above",
+          "value": 4,
+          "unit": "liquid levels added per liquid pass",
+          "source": "src/servermap.cpp:881"
         },
         {
           "name": "liquid update interval",
@@ -1391,6 +1417,14 @@
         {
           "path": "src/servermap.cpp",
           "line": 945
+        },
+        {
+          "path": "src/servermap.cpp",
+          "line": 1072
+        },
+        {
+          "path": "src/servermap.cpp",
+          "line": 921
         },
         {
           "path": "src/servermap.cpp",
@@ -1456,7 +1490,7 @@
       "node": "item-entity",
       "name": "Thrown and dropped item stacks",
       "summary": "Thrown items leave from chest height with a forward push. They fall under gravity, despawn after 15 minutes, escape from inside solid nodes, slide on ice, merge with nearby stacks and are picked up by a punch.",
-      "behavior": "A player throw spawns the item 1.2 nodes above the player position. The velocity is the look direction times 2.9 nodes per second, plus 2 nodes per second upward. The item entity uses world gravity. Each step adds its age, and past the lifetime of 900 seconds it is removed. An item inside an unloaded area is removed. An item stuck in a solid full node checks the four sides and then the top for a free cell, and moves out at 3 nodes per second with physics off until it is clear. On a slippery floor the item keeps sliding and slows by four divided by the slippery rating plus four per second. Otherwise it stops when it touches something. When an item comes to rest, it looks for other item entities within 1 node and merges stacks of the same item up to the stack limit. Punching the item runs the pickup handler, which adds it to the main inventory list and leaves any remainder in the world.",
+      "behavior": "A player throw spawns the item 1.2 nodes above the player position. The velocity is the look direction times 2.9 nodes per second, plus 2 nodes per second upward. The item entity uses world gravity. Each step adds its age, and past the lifetime of 900 seconds it is removed. An item inside an unloaded area is removed. An item stuck in a solid full node checks the four sides and then the top for a free cell, and moves out at 3 nodes per second with physics off until it is clear. On a slippery floor the item keeps sliding and slows by four divided by the slippery rating plus four per second. Otherwise it stops when it touches something. When an item comes to rest, it looks for other item entities within 1 node. It merges another stack of the same item, metadata and wear only when the combined count fits in one stack, and there is no partial merge. Punching the item runs the pickup handler, which adds it to the main inventory list and leaves any remainder in the world.",
       "constants": [
         {
           "name": "throw height",
