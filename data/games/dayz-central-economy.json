@@ -1,0 +1,795 @@
+{
+  "version": 1,
+  "id": "dayz-central-economy",
+  "title": "DayZ (Central Economy configuration)",
+  "repo": "https://github.com/BohemiaInteractive/DayZ-Central-Economy",
+  "sha": "7bfc95cb9f6fb676311cef76be80050314b2cc16",
+  "nodes": [
+    {
+      "id": "allocation",
+      "name": "Stock and placement",
+      "purpose": "Defines world loot supply, slot eligibility and replenishment constraints.",
+      "paths": [
+        "dayzOffline.chernarusplus/db/types.xml",
+        "dayzOffline.chernarusplus/db/globals.xml",
+        "dayzOffline.chernarusplus/mapgroupproto.xml"
+      ],
+      "functions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "initial-condition",
+      "name": "Spawned item contents and state",
+      "purpose": "Configures quantity, wear, container contents and fitted items at spawn.",
+      "paths": [
+        "dayzOffline.chernarusplus/db/types.xml",
+        "dayzOffline.chernarusplus/db/globals.xml",
+        "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+        "dayzOffline.chernarusplus/cfgrandompresets.xml"
+      ],
+      "functions": [],
+      "dependsOn": [
+        "allocation"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "name": "Expiration and persistence",
+      "purpose": "Configures despawn rules and whether world populations survive a server restart.",
+      "paths": [
+        "dayzOffline.chernarusplus/db/types.xml",
+        "dayzOffline.chernarusplus/db/globals.xml",
+        "dayzOffline.chernarusplus/db/economy.xml",
+        "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+        "dayzOffline.chernarusplus/db/events.xml"
+      ],
+      "functions": [],
+      "dependsOn": [
+        "allocation"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "stock-target-and-restock",
+      "node": "allocation",
+      "name": "Stock targets combine thresholds with restock intervals",
+      "summary": "A type declares its target stock, low-stock threshold and restock pacing separately.",
+      "behavior": "The vehicle battery example sets a lower population threshold beneath its target and supplies a nonzero restock interval. Global limits bound retries for one item, items of the same type and how many distinct types can be serviced in one pass. The configuration does not prescribe the internal scheduling order.",
+      "constants": [
+        {
+          "name": "Battery stock target",
+          "value": 60,
+          "unit": "instances per economy population count",
+          "source": "dayzOffline.chernarusplus/db/types.xml:4876"
+        },
+        {
+          "name": "Battery minimum",
+          "value": 40,
+          "unit": "instances per economy population count",
+          "source": "dayzOffline.chernarusplus/db/types.xml:4879"
+        },
+        {
+          "name": "Battery restock interval",
+          "value": 360,
+          "unit": "seconds",
+          "source": "dayzOffline.chernarusplus/db/types.xml:4878"
+        },
+        {
+          "name": "Placement retries",
+          "value": 2,
+          "unit": "attempts per item respawn",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:21"
+        },
+        {
+          "name": "Per-type burst limit",
+          "value": 20,
+          "unit": "instances per economy respawn batch",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:22"
+        },
+        {
+          "name": "Distinct-type burst limit",
+          "value": 12,
+          "unit": "types per economy respawn batch",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:23"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4875
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4876
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4878
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4879
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 21
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "economy"
+      ],
+      "tags": [
+        "stock",
+        "restock",
+        "replenishment"
+      ]
+    },
+    {
+      "id": "stock-count-scope",
+      "node": "allocation",
+      "name": "Storage changes the effective loot census",
+      "summary": "Different types count items in different locations against world stock.",
+      "behavior": "The battery quota includes mapped instances but excludes player inventories and cargo. The vehicle tent also counts cargo and players, while still excluding hoarder storage. This allows a player to remove one category from counted supply by taking it from the map while keeping another category in the count when carried.",
+      "constants": [
+        {
+          "name": "Carried battery included",
+          "value": 0,
+          "unit": "binary inclusion switch per type census",
+          "source": "dayzOffline.chernarusplus/db/types.xml:4883"
+        },
+        {
+          "name": "Carried tent included",
+          "value": 1,
+          "unit": "binary inclusion switch per type census",
+          "source": "dayzOffline.chernarusplus/db/types.xml:4908"
+        },
+        {
+          "name": "Tent excluded in hoarder storage",
+          "value": 0,
+          "unit": "binary inclusion switch per type census",
+          "source": "dayzOffline.chernarusplus/db/types.xml:4908"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4883
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4908
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 16
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 17
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "inventory",
+        "economy"
+      ],
+      "tags": [
+        "quota",
+        "cargo",
+        "hoarding"
+      ]
+    },
+    {
+      "id": "spawn-group-slot-filters",
+      "node": "allocation",
+      "name": "Building loot slots use tags and categories",
+      "summary": "Loot can be limited by both a building group and slot constraints inside it.",
+      "behavior": "A small utility building example allows industrial and farm usage and further limits its floor container to tools and containers, with ground or floor tags. The opening-tool example instead advertises shelf placement and town or village usage. Separate group and container caps bound the density of items among the eligible points.",
+      "constants": [
+        {
+          "name": "Default group cap",
+          "value": 6,
+          "unit": "items per building group allocation",
+          "source": "dayzOffline.chernarusplus/mapgroupproto.xml:4"
+        },
+        {
+          "name": "Default container cap",
+          "value": 4,
+          "unit": "items per container allocation",
+          "source": "dayzOffline.chernarusplus/mapgroupproto.xml:5"
+        },
+        {
+          "name": "Example building group cap",
+          "value": 2,
+          "unit": "items per building group allocation",
+          "source": "dayzOffline.chernarusplus/mapgroupproto.xml:18"
+        },
+        {
+          "name": "Example floor container cap",
+          "value": 2,
+          "unit": "items per container allocation",
+          "source": "dayzOffline.chernarusplus/mapgroupproto.xml:21"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/mapgroupproto.xml",
+          "line": 3
+        },
+        {
+          "path": "dayzOffline.chernarusplus/mapgroupproto.xml",
+          "line": 18
+        },
+        {
+          "path": "dayzOffline.chernarusplus/mapgroupproto.xml",
+          "line": 21
+        },
+        {
+          "path": "dayzOffline.chernarusplus/mapgroupproto.xml",
+          "line": 24
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4629
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4631
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "economy"
+      ],
+      "tags": [
+        "building",
+        "loot",
+        "placement"
+      ]
+    },
+    {
+      "id": "player-distance-spawn-gate",
+      "node": "allocation",
+      "name": "Player proximity restricts world loot placement",
+      "summary": "Loot groups have a configured distance requirement relative to nearby players.",
+      "behavior": "Before looting the same building again, a player can leave the area and allow the economy to consider the group for new loot. The mission sets a global minimum player distance separately from the number of placement attempts available when respawning one item.",
+      "constants": [
+        {
+          "name": "Player clearance",
+          "value": 100,
+          "unit": "metres from loot group per spawn eligibility check",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:20"
+        },
+        {
+          "name": "Placement retries",
+          "value": 2,
+          "unit": "attempts per item respawn",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:21"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 20
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 21
+        },
+        {
+          "path": "dayzOffline.chernarusplus/mapgroupproto.xml",
+          "line": 18
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "economy"
+      ],
+      "tags": [
+        "distance",
+        "proximity",
+        "placement"
+      ]
+    },
+    {
+      "id": "initial-item-fill",
+      "node": "initial-condition",
+      "name": "Loot spawns with variable usable contents",
+      "summary": "An instance can arrive with partial liquid or charge even when its type meets stock targets.",
+      "behavior": "Assign quantity bounds per type as percentages of its capacity. The water bottle has both bounds below full, while the portable battery can start full. These are spawn settings independent of nominal supply.",
+      "constants": [
+        {
+          "name": "Bottle minimum fill",
+          "value": 20,
+          "unit": "percent of capacity per item spawn",
+          "source": "dayzOffline.chernarusplus/db/types.xml:25378"
+        },
+        {
+          "name": "Bottle maximum fill",
+          "value": 70,
+          "unit": "percent of capacity per item spawn",
+          "source": "dayzOffline.chernarusplus/db/types.xml:25379"
+        },
+        {
+          "name": "Small battery minimum charge",
+          "value": 50,
+          "unit": "percent of capacity per item spawn",
+          "source": "dayzOffline.chernarusplus/db/types.xml:3406"
+        },
+        {
+          "name": "Small battery maximum charge",
+          "value": 100,
+          "unit": "percent of capacity per item spawn",
+          "source": "dayzOffline.chernarusplus/db/types.xml:3407"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 25373
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 25378
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 3401
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 3406
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "inventory"
+      ],
+      "tags": [
+        "charge",
+        "water",
+        "quantity"
+      ]
+    },
+    {
+      "id": "initial-item-wear",
+      "node": "initial-condition",
+      "name": "Spawn defaults and type overrides control wear",
+      "summary": "Condition at discovery is an economy parameter and can be overridden by type.",
+      "behavior": "The mission provides global minimum and maximum spawn damage. The dressing override gives both bounds a zero value. The vehicle battery instead has an upper bound below the global maximum, making condition a separate axis from how charged it starts.",
+      "constants": [
+        {
+          "name": "Global minimum damage",
+          "value": 0,
+          "unit": "normalized damage fraction per spawn",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:18"
+        },
+        {
+          "name": "Global maximum damage",
+          "value": 0.82,
+          "unit": "normalized damage fraction per spawn",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:17"
+        },
+        {
+          "name": "Dressing maximum damage",
+          "value": 0,
+          "unit": "normalized damage fraction per spawn",
+          "source": "dayzOffline.chernarusplus/cfgspawnabletypes.xml:79"
+        },
+        {
+          "name": "Vehicle battery maximum damage",
+          "value": 0.35,
+          "unit": "normalized damage fraction per spawn",
+          "source": "dayzOffline.chernarusplus/cfgspawnabletypes.xml:138"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 17
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 78
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 79
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 137
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 138
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 4880
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "inventory"
+      ],
+      "tags": [
+        "damage",
+        "durability",
+        "condition"
+      ]
+    },
+    {
+      "id": "spawn-attachment-roll",
+      "node": "initial-condition",
+      "name": "A found device may already have its battery",
+      "summary": "Equipment can spawn with a preinstalled part via an attachment-group chance.",
+      "behavior": "Place the battery in an attachment group beneath the radio type. That group has a chance to activate, and the sole candidate inside it has its own configured chance. As a result, a radio can be found ready to supply power from a battery or need that item later.",
+      "constants": [
+        {
+          "name": "Radio attachment-group chance",
+          "value": 0.3,
+          "unit": "probability per radio spawn",
+          "source": "dayzOffline.chernarusplus/cfgspawnabletypes.xml:3206"
+        },
+        {
+          "name": "Battery entry chance",
+          "value": 1,
+          "unit": "probability configured for the entry per group evaluation",
+          "source": "dayzOffline.chernarusplus/cfgspawnabletypes.xml:3207"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 3205
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 3206
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 3207
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "inventory"
+      ],
+      "tags": [
+        "attachment",
+        "battery",
+        "equipment"
+      ]
+    },
+    {
+      "id": "reusable-container-cargo-presets",
+      "node": "initial-condition",
+      "name": "Bags draw from reusable cargo presets",
+      "summary": "A spawned bag can use multiple cargo presets, each with its own odds and candidate entries.",
+      "behavior": "The bag refers to distinct food, tools and hunting mixes. The village food preset configures a chance for the cargo group as well as values for individual food and drink entries. The data exposes both probability layers without establishing how the engine orders the candidate rolls.",
+      "constants": [
+        {
+          "name": "Food cargo group chance",
+          "value": 0.16,
+          "unit": "probability per preset evaluation",
+          "source": "dayzOffline.chernarusplus/cfgrandompresets.xml:8"
+        },
+        {
+          "name": "Water bottle entry chance",
+          "value": 0.02,
+          "unit": "probability configured for the entry per cargo evaluation",
+          "source": "dayzOffline.chernarusplus/cfgrandompresets.xml:14"
+        },
+        {
+          "name": "Canned food entry example",
+          "value": 0.05,
+          "unit": "probability configured for the entry per cargo evaluation",
+          "source": "dayzOffline.chernarusplus/cfgrandompresets.xml:15"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 211
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 212
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 213
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 214
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgrandompresets.xml",
+          "line": 8
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgrandompresets.xml",
+          "line": 14
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgrandompresets.xml",
+          "line": 15
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "inventory"
+      ],
+      "tags": [
+        "cargo",
+        "container",
+        "presets"
+      ]
+    },
+    {
+      "id": "persistence-by-population",
+      "node": "lifecycle",
+      "name": "Loot stock and wildlife use different restart policies",
+      "summary": "Storage, spawning and respawning are selected separately for each population.",
+      "behavior": "Dynamic loot and vehicles initialize, load, respawn and save. Animals initialize and respawn with both disk-state switches clear. Buildings initialize and persist with the respawn switch clear. Persisting a world group and allowing it to repopulate are separate decisions.",
+      "constants": [
+        {
+          "name": "Loot save enabled",
+          "value": 1,
+          "unit": "binary switch per save operation",
+          "source": "dayzOffline.chernarusplus/db/economy.xml:3"
+        },
+        {
+          "name": "Animal save disabled",
+          "value": 0,
+          "unit": "binary switch per save operation",
+          "source": "dayzOffline.chernarusplus/db/economy.xml:4"
+        },
+        {
+          "name": "Vehicle load enabled",
+          "value": 1,
+          "unit": "binary switch per load operation",
+          "source": "dayzOffline.chernarusplus/db/economy.xml:6"
+        },
+        {
+          "name": "Building respawn disabled",
+          "value": 0,
+          "unit": "binary switch per respawn eligibility check",
+          "source": "dayzOffline.chernarusplus/db/economy.xml:9"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/economy.xml",
+          "line": 3
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/economy.xml",
+          "line": 4
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/economy.xml",
+          "line": 6
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/economy.xml",
+          "line": 9
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "persistence"
+      ],
+      "tags": [
+        "restart",
+        "wildlife",
+        "vehicles",
+        "buildings"
+      ]
+    },
+    {
+      "id": "type-lifetime-and-cleanup",
+      "node": "lifecycle",
+      "name": "Long-lived storage and short-lived loot expire at different rates",
+      "summary": "Expiration combines item-specific lifetimes with global cleanup constraints.",
+      "behavior": "The dressing has a shorter configured duration than a storage chest, which is marked as hoarder storage in the spawnable-type rules. Standard cleanup has a distance condition and a per-pass limit. Ruined loot has a separate lifetime setting.",
+      "constants": [
+        {
+          "name": "Dressing lifetime",
+          "value": 14400,
+          "unit": "seconds per item lifetime",
+          "source": "dayzOffline.chernarusplus/db/types.xml:3025"
+        },
+        {
+          "name": "Chest lifetime",
+          "value": 3888000,
+          "unit": "seconds per item lifetime",
+          "source": "dayzOffline.chernarusplus/db/types.xml:20510"
+        },
+        {
+          "name": "Ruined loot lifetime",
+          "value": 330,
+          "unit": "seconds per ruined item lifetime",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:10"
+        },
+        {
+          "name": "Cleanup clearance",
+          "value": 100,
+          "unit": "metres from a player per deletion eligibility check",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:4"
+        },
+        {
+          "name": "Cleanup batch limit",
+          "value": 50,
+          "unit": "items per standard cleanup pass",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:9"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 3023
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/types.xml",
+          "line": 20508
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 43
+        },
+        {
+          "path": "dayzOffline.chernarusplus/cfgspawnabletypes.xml",
+          "line": 44
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 4
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 9
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "cleanup",
+        "persistence"
+      ],
+      "tags": [
+        "despawn",
+        "lifetime",
+        "storage"
+      ]
+    },
+    {
+      "id": "flag-lifetime-renewal",
+      "node": "lifecycle",
+      "name": "A maintained flag renews local item lifetimes",
+      "summary": "The flag refresh mechanism has a cadence and a separate maximum duration.",
+      "behavior": "Eligible items get a renewed lifetime at the configured flag refresh interval. The refresh window has a finite duration, so extending local persistence requires maintaining the flag over time.",
+      "constants": [
+        {
+          "name": "Flag refresh frequency",
+          "value": 432000,
+          "unit": "seconds between lifetime refreshes",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:11"
+        },
+        {
+          "name": "Maximum refresh duration",
+          "value": 3456000,
+          "unit": "seconds of flag refresh eligibility",
+          "source": "dayzOffline.chernarusplus/db/globals.xml:12"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 11
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/globals.xml",
+          "line": 12
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "base-building",
+        "persistence"
+      ],
+      "tags": [
+        "flag",
+        "renewal",
+        "lifetime"
+      ]
+    },
+    {
+      "id": "timed-event-loot",
+      "node": "lifecycle",
+      "name": "A transient crash site allocates its own loot",
+      "summary": "A world event can create a short-lived loot location and an accompanying infected population.",
+      "behavior": "The fixed crash event has a target count, an event lifetime and several distance settings. Its child wreck declares its own loot range and an event limit, while the secondary event refers to infected. This config describes an event-driven source for exploration on top of the ordinary building stock.",
+      "constants": [
+        {
+          "name": "Crash site target",
+          "value": 3,
+          "unit": "event instances per economy count",
+          "source": "dayzOffline.chernarusplus/db/events.xml:823"
+        },
+        {
+          "name": "Crash event lifetime",
+          "value": 2100,
+          "unit": "seconds per instance lifetime",
+          "source": "dayzOffline.chernarusplus/db/events.xml:826"
+        },
+        {
+          "name": "Event safety radius",
+          "value": 1000,
+          "unit": "metres per event placement check",
+          "source": "dayzOffline.chernarusplus/db/events.xml:828"
+        },
+        {
+          "name": "Minimum child loot",
+          "value": 10,
+          "unit": "items per child loot allocation",
+          "source": "dayzOffline.chernarusplus/db/events.xml:837"
+        },
+        {
+          "name": "Maximum child loot",
+          "value": 15,
+          "unit": "items per child loot allocation",
+          "source": "dayzOffline.chernarusplus/db/events.xml:837"
+        }
+      ],
+      "sources": [
+        {
+          "path": "dayzOffline.chernarusplus/db/events.xml",
+          "line": 822
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/events.xml",
+          "line": 826
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/events.xml",
+          "line": 828
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/events.xml",
+          "line": 831
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/events.xml",
+          "line": 833
+        },
+        {
+          "path": "dayzOffline.chernarusplus/db/events.xml",
+          "line": 837
+        }
+      ],
+      "capabilities": [
+        "loot",
+        "spawning",
+        "economy"
+      ],
+      "tags": [
+        "event",
+        "loot",
+        "infected"
+      ]
+    }
+  ]
+}
