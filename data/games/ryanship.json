@@ -1,0 +1,1704 @@
+{
+  "version": 1,
+  "id": "ryanship",
+  "title": "Ryanship",
+  "repo": "https://github.com/R44VC0RP/ryanship",
+  "sha": "e3aea8f67de0f20b6af7667bf4cd082ff38cbea4",
+  "nodes": [
+    {
+      "id": "ocean-surface",
+      "name": "Ocean surface and wake",
+      "purpose": "Analytic wave field shared by the water shader, the buoyancy solver and the projectile splash test, plus the hull wake ring and the camera-centred render grid",
+      "paths": [
+        "src/ocean.js",
+        "src/ocean-view.js"
+      ],
+      "functions": [
+        {
+          "name": "sampleWake",
+          "path": "src/ocean.js",
+          "lines": [
+            54,
+            61
+          ]
+        },
+        {
+          "name": "oceanHeight",
+          "path": "src/ocean.js",
+          "lines": [
+            79,
+            81
+          ]
+        },
+        {
+          "name": "displaceOcean",
+          "path": "src/ocean.js",
+          "lines": [
+            83,
+            104
+          ]
+        },
+        {
+          "name": "sampleOcean",
+          "path": "src/ocean.js",
+          "lines": [
+            106,
+            117
+          ]
+        },
+        {
+          "name": "createOceanView",
+          "path": "src/ocean-view.js",
+          "lines": [
+            140,
+            205
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "buoyancy",
+      "name": "Hull flotation",
+      "purpose": "Probe-column buoyancy with heave, pitch and roll integration, water-relative damping and the anti-capsize envelope",
+      "paths": [
+        "src/buoyancy.js"
+      ],
+      "functions": [
+        {
+          "name": "createBuoyancy",
+          "path": "src/buoyancy.js",
+          "lines": [
+            4,
+            85
+          ]
+        },
+        {
+          "name": "step",
+          "path": "src/buoyancy.js",
+          "lines": [
+            31,
+            83
+          ]
+        }
+      ],
+      "dependsOn": [
+        "ocean-surface"
+      ]
+    },
+    {
+      "id": "sailing",
+      "name": "Helm and sail drive",
+      "purpose": "Throttle, sail deployment, forward speed, rudder response and wheel spin produced from three helm keys",
+      "paths": [
+        "src/sailing.js"
+      ],
+      "functions": [
+        {
+          "name": "createSailing",
+          "path": "src/sailing.js",
+          "lines": [
+            3,
+            16
+          ]
+        },
+        {
+          "name": "step",
+          "path": "src/sailing.js",
+          "lines": [
+            5,
+            14
+          ]
+        }
+      ],
+      "dependsOn": [
+        "buoyancy"
+      ]
+    },
+    {
+      "id": "deck-crew",
+      "name": "Crew on a moving deck",
+      "purpose": "First-person walking in ship-local coordinates, hull-outline collision and entering or leaving the helm and cannon stations",
+      "paths": [
+        "src/player.js",
+        "src/world-layout.js"
+      ],
+      "functions": [
+        {
+          "name": "canStand",
+          "path": "src/player.js",
+          "lines": [
+            8,
+            23
+          ]
+        },
+        {
+          "name": "createPlayer",
+          "path": "src/player.js",
+          "lines": [
+            25,
+            140
+          ]
+        },
+        {
+          "name": "interact",
+          "path": "src/player.js",
+          "lines": [
+            87,
+            106
+          ]
+        },
+        {
+          "name": "step",
+          "path": "src/player.js",
+          "lines": [
+            107,
+            137
+          ]
+        }
+      ],
+      "dependsOn": [
+        "sailing"
+      ]
+    },
+    {
+      "id": "cannons",
+      "name": "Deck cannons and ballistics",
+      "purpose": "Cannon traverse, elevation, reload and recoil state, muzzle launch, gravity arcs, the lead-aim solver and the swept hull hit test",
+      "paths": [
+        "src/cannon-state.js",
+        "src/cannon-layout.js",
+        "src/ballistics.js"
+      ],
+      "functions": [
+        {
+          "name": "createCannonState",
+          "path": "src/cannon-state.js",
+          "lines": [
+            7,
+            31
+          ]
+        },
+        {
+          "name": "cannonShot",
+          "path": "src/ballistics.js",
+          "lines": [
+            16,
+            25
+          ]
+        },
+        {
+          "name": "shotPosition",
+          "path": "src/ballistics.js",
+          "lines": [
+            27,
+            32
+          ]
+        },
+        {
+          "name": "solveShot",
+          "path": "src/ballistics.js",
+          "lines": [
+            34,
+            65
+          ]
+        },
+        {
+          "name": "hullIntersection",
+          "path": "src/ballistics.js",
+          "lines": [
+            68,
+            93
+          ]
+        }
+      ],
+      "dependsOn": [
+        "deck-crew"
+      ]
+    },
+    {
+      "id": "server-sim",
+      "name": "Authoritative ocean room",
+      "purpose": "Server-owned fixed-step world: ship creation and berths, crew joins, command validation, projectile flight, damage, sinking and snapshot broadcast",
+      "paths": [
+        "server/world.js",
+        "server/worker.js"
+      ],
+      "functions": [
+        {
+          "name": "makeShip",
+          "path": "server/world.js",
+          "lines": [
+            79,
+            96
+          ]
+        },
+        {
+          "name": "join",
+          "path": "server/world.js",
+          "lines": [
+            98,
+            113
+          ]
+        },
+        {
+          "name": "receive",
+          "path": "server/world.js",
+          "lines": [
+            115,
+            131
+          ]
+        },
+        {
+          "name": "command",
+          "path": "server/world.js",
+          "lines": [
+            133,
+            200
+          ]
+        },
+        {
+          "name": "step",
+          "path": "server/world.js",
+          "lines": [
+            204,
+            261
+          ]
+        },
+        {
+          "name": "snapshot",
+          "path": "server/world.js",
+          "lines": [
+            263,
+            277
+          ]
+        },
+        {
+          "name": "advance",
+          "path": "server/worker.js",
+          "lines": [
+            127,
+            144
+          ]
+        }
+      ],
+      "dependsOn": [
+        "cannons",
+        "buoyancy",
+        "sailing"
+      ]
+    },
+    {
+      "id": "net-view",
+      "name": "Client snapshot playback",
+      "purpose": "Buffered interpolation of server snapshots for ships, crew poses, cannons and projectiles on a slewed playback clock",
+      "paths": [
+        "src/multiplayer-view.js"
+      ],
+      "functions": [
+        {
+          "name": "createMultiplayerView",
+          "path": "src/multiplayer-view.js",
+          "lines": [
+            26,
+            202
+          ]
+        },
+        {
+          "name": "update",
+          "path": "src/multiplayer-view.js",
+          "lines": [
+            66,
+            180
+          ]
+        }
+      ],
+      "dependsOn": [
+        "server-sim"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "gerstner-wave-stack",
+      "node": "ocean-surface",
+      "name": "Seven-wave Gerstner sea",
+      "summary": "The sea surface is a sum of seven directional Gerstner waves whose wavelengths fall from tens of metres to about one metre, each advancing at the deep-water speed for its wavelength.",
+      "behavior": "Each wave has a unit heading, a wavelength, a relative amplitude and a steepness. A wave pushes the surface point sideways along its heading by the cosine of its phase and lifts it by the sine, so crests sharpen and troughs widen. The phase uses the deep-water dispersion relation: the angular rate is the square root of gravity times the wavenumber, so long swells travel faster than short chop. Two slow value-noise fields offset the phase per position, which breaks the visible tiling of a fixed wave set without a spectrum or FFT. The horizontal push is normalised against the actual wave height so that steepness stays bounded when the sea state rises. The same wave list feeds the GPU shader and the CPU queries, so what floats matches what is drawn.",
+      "constants": [
+        {
+          "name": "Longest wavelength",
+          "value": 29,
+          "unit": "metres",
+          "source": "src/ocean.js:3"
+        },
+        {
+          "name": "Shortest wavelength",
+          "value": 1.3,
+          "unit": "metres",
+          "source": "src/ocean.js:6"
+        },
+        {
+          "name": "Gravity in dispersion relation",
+          "value": 9.81,
+          "unit": "metres per second squared, continuous time",
+          "source": "src/ocean.js:95"
+        },
+        {
+          "name": "Steepness normaliser",
+          "value": 7,
+          "unit": "dimensionless divisor of wavenumber times height",
+          "source": "src/ocean.js:98"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ocean.js",
+          "line": 2
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 95
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 98
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 101
+        }
+      ],
+      "capabilities": [
+        "directional wave sum",
+        "dispersion-correct wave speed",
+        "noise-perturbed phase",
+        "shared CPU and GPU wave field"
+      ],
+      "tags": [
+        "ocean",
+        "water",
+        "waves",
+        "gerstner"
+      ]
+    },
+    {
+      "id": "sea-state-curve",
+      "node": "ocean-surface",
+      "name": "One-knob sea state",
+      "summary": "A single agitation value from zero to one controls wave height through a power curve, and the room host can change it live for everyone.",
+      "behavior": "Wave height in metres is a small calm-water floor plus a scale times agitation raised to a power above one, so the low half of the slider stays gentle and the top end climbs quickly to storm swell. Agitation also scales steepness, ripple and foam strength elsewhere, so one number drives the whole weather look. The server starts every room at a moderate value and accepts a change only from the first connected player, and only inside the zero-to-one range. This is an artistic control, not a calibrated wind spectrum.",
+      "constants": [
+        {
+          "name": "Calm-water height floor",
+          "value": 0.03,
+          "unit": "metres",
+          "source": "src/ocean.js:80"
+        },
+        {
+          "name": "Height scale at full agitation",
+          "value": 5.57,
+          "unit": "metres",
+          "source": "src/ocean.js:80"
+        },
+        {
+          "name": "Agitation exponent",
+          "value": 1.4,
+          "unit": "dimensionless power",
+          "source": "src/ocean.js:80"
+        },
+        {
+          "name": "Default room agitation",
+          "value": 0.35,
+          "unit": "normalised sea state from 0 to 1",
+          "source": "server/world.js:32"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ocean.js",
+          "line": 80
+        },
+        {
+          "path": "server/world.js",
+          "line": 32
+        }
+      ],
+      "capabilities": [
+        "single-parameter weather",
+        "host-owned sea state",
+        "nonlinear height response"
+      ],
+      "tags": [
+        "ocean",
+        "weather",
+        "tuning"
+      ]
+    },
+    {
+      "id": "gerstner-height-query",
+      "node": "ocean-surface",
+      "name": "Height under a world point",
+      "summary": "Because Gerstner waves move surface points sideways, the height query first searches for the undisplaced grid point that lands under the requested position.",
+      "behavior": "A naive height lookup at a world position returns the height of a point that has already moved away, which makes floating objects drift against the visible crest. The query starts at the requested position, displaces it, measures the horizontal miss and shifts the guess by that miss, repeating a fixed number of times. It exits early once the combined miss along both axes falls below a tenth of a millimetre, then adds the ship wake. Buoyancy probes and the cannonball splash test both use this query, so a ball lands in the water where the player sees the surface.",
+      "constants": [
+        {
+          "name": "Fixed-point iterations",
+          "value": 8,
+          "unit": "iterations per query",
+          "source": "src/ocean.js:109"
+        },
+        {
+          "name": "Convergence tolerance",
+          "value": 0.0001,
+          "unit": "metres of summed horizontal miss",
+          "source": "src/ocean.js:112"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ocean.js",
+          "line": 107
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 109
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 112
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 116
+        }
+      ],
+      "capabilities": [
+        "horizontal displacement inversion",
+        "consistent float and render height"
+      ],
+      "tags": [
+        "ocean",
+        "buoyancy",
+        "query"
+      ]
+    },
+    {
+      "id": "graded-ocean-grid",
+      "node": "ocean-surface",
+      "name": "Camera-centred graded water grid",
+      "summary": "One square mesh follows the viewer, with vertex spacing that stays tight near the camera and stretches rapidly toward the horizon, and short waves fade out where the grid is too coarse to show them.",
+      "behavior": "A unit plane with a fixed segment count is remapped so each coordinate becomes a linear term plus a fifth-power term: the centre keeps fine spacing and the edge reaches kilometres away. Each vertex stores its local spacing. A wave contributes fully only when its wavelength is several times the local spacing, and fades through a smoothstep band below that, which removes shimmering aliasing at distance. The CPU height query reproduces the same remap by Newton iteration on the distance from the grid origin, so far-away flotation sees the same filtered sea as the screen.",
+      "constants": [
+        {
+          "name": "Grid segments per side",
+          "value": 320,
+          "unit": "segments",
+          "source": "src/ocean-view.js:171"
+        },
+        {
+          "name": "Linear spacing term",
+          "value": 65,
+          "unit": "metres of reach for the linear part",
+          "source": "src/ocean-view.js:179"
+        },
+        {
+          "name": "Fifth-power reach term",
+          "value": 835,
+          "unit": "metres added at the grid edge",
+          "source": "src/ocean-view.js:179"
+        },
+        {
+          "name": "Wave fade start",
+          "value": 2,
+          "unit": "wavelengths per vertex spacing",
+          "source": "src/ocean.js:96"
+        },
+        {
+          "name": "Wave fade width",
+          "value": 3,
+          "unit": "wavelengths per vertex spacing",
+          "source": "src/ocean.js:96"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ocean-view.js",
+          "line": 171
+        },
+        {
+          "path": "src/ocean-view.js",
+          "line": 179
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 88
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 96
+        }
+      ],
+      "capabilities": [
+        "distance-graded mesh",
+        "per-vertex wave filtering",
+        "horizon-reaching single mesh"
+      ],
+      "tags": [
+        "ocean",
+        "rendering",
+        "lod"
+      ]
+    },
+    {
+      "id": "hull-wake-ring",
+      "node": "ocean-surface",
+      "name": "Elliptical wake ring",
+      "summary": "A moving hull adds a decaying ring of ripples around an ellipse aligned with its heading, both in the shader and in the height query.",
+      "behavior": "The query rotates the point into hull-aligned axes and scales it so the hull becomes a unit ellipse longer than it is wide. Points inside the ellipse get no ripple. Outside, the ripple fades in over the first metre with a smoothstep edge, decays exponentially with distance and travels outward as a sine wave in distance and time. It stops entirely past a fixed reach and its strength is a per-ship scalar, so a stationary ship can switch it off. The shader computes the analytic gradient of the same function for lighting.",
+      "constants": [
+        {
+          "name": "Ellipse half-width",
+          "value": 5,
+          "unit": "metres",
+          "source": "src/ocean.js:57"
+        },
+        {
+          "name": "Ellipse half-length",
+          "value": 15,
+          "unit": "metres",
+          "source": "src/ocean.js:57"
+        },
+        {
+          "name": "Wake reach",
+          "value": 35,
+          "unit": "metres beyond the ellipse edge",
+          "source": "src/ocean.js:58"
+        },
+        {
+          "name": "Decay rate",
+          "value": 0.22,
+          "unit": "per metre",
+          "source": "src/ocean.js:60"
+        },
+        {
+          "name": "Ripple spatial frequency",
+          "value": 2.5,
+          "unit": "radians per metre",
+          "source": "src/ocean.js:60"
+        },
+        {
+          "name": "Ripple temporal frequency",
+          "value": 4,
+          "unit": "radians per second",
+          "source": "src/ocean.js:60"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ocean.js",
+          "line": 57
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 58
+        },
+        {
+          "path": "src/ocean.js",
+          "line": 60
+        }
+      ],
+      "capabilities": [
+        "heading-aligned wake",
+        "bounded ripple field",
+        "analytic wake gradient"
+      ],
+      "tags": [
+        "ocean",
+        "wake",
+        "ship"
+      ]
+    },
+    {
+      "id": "probe-column-buoyancy",
+      "node": "buoyancy",
+      "name": "Area-weighted probe buoyancy",
+      "summary": "The hull floats on 48 vertical water columns laid out inside its outline, each pushing up with the weight of the water it displaces.",
+      "behavior": "The hull outline is a list of stations giving half-width along the keel. Between each pair of stations the solver places two rows of four probes across a slightly narrowed width, and gives each probe a share of the waterplane area. Mass is seawater density times total area times design draft, so the ship sits at its draft in still water. Each step the probe reads the sea height, computes how deep its column sits, clamps it, and adds lift equal to density times gravity times area times depth. The lift is applied at the midpoint of the submerged part of the column, not at the keel, which gives a realistic righting moment as the ship rolls. Pitch and roll inertia use a solid-box approximation of the hull.",
+      "constants": [
+        {
+          "name": "Seawater density",
+          "value": 1025,
+          "unit": "kilograms per cubic metre",
+          "source": "src/buoyancy.js:5"
+        },
+        {
+          "name": "Design draft",
+          "value": 2.4,
+          "unit": "metres",
+          "source": "src/buoyancy.js:6"
+        },
+        {
+          "name": "Probe width factor",
+          "value": 0.8,
+          "unit": "fraction of station half-width",
+          "source": "src/buoyancy.js:13"
+        },
+        {
+          "name": "Column depth clamp",
+          "value": 5.6,
+          "unit": "metres",
+          "source": "src/buoyancy.js:44"
+        },
+        {
+          "name": "Centre of mass depth",
+          "value": -0.8,
+          "unit": "metres relative to the waterline",
+          "source": "src/buoyancy.js:20"
+        },
+        {
+          "name": "Inertia box length",
+          "value": 28,
+          "unit": "metres",
+          "source": "src/buoyancy.js:22"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/buoyancy.js",
+          "line": 9
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 15
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 21
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 44
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 50
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 53
+        }
+      ],
+      "capabilities": [
+        "multi-probe flotation",
+        "submerged-centroid torque",
+        "draft-derived mass"
+      ],
+      "tags": [
+        "buoyancy",
+        "ship",
+        "physics"
+      ]
+    },
+    {
+      "id": "water-relative-damping",
+      "node": "buoyancy",
+      "name": "Water-relative damping and added mass",
+      "summary": "Each probe resists the difference between its own vertical speed and part of the water surface speed, and the hull reacts as if it were heavier than it is.",
+      "behavior": "Without damping a probe-buoyant hull bounces forever on every crest. Each probe estimates surface vertical speed from two height samples one step apart and blends in only part of it, then applies drag proportional to the remaining relative speed, the wet fraction of the column and the probe area. Heave, pitch and roll then divide by enlarged mass and inertia factors, which stand in for the water dragged along with the hull and make the ship ease over swells instead of snapping to each slope. Angular velocity also decays exponentially every step.",
+      "constants": [
+        {
+          "name": "Probe drag coefficient",
+          "value": 7.5,
+          "unit": "per second, applied per probe",
+          "source": "src/buoyancy.js:49"
+        },
+        {
+          "name": "Water speed follow fraction",
+          "value": 0.35,
+          "unit": "fraction of surface vertical speed",
+          "source": "src/buoyancy.js:49"
+        },
+        {
+          "name": "Heave added-mass factor",
+          "value": 1.5,
+          "unit": "multiplier on mass",
+          "source": "src/buoyancy.js:58"
+        },
+        {
+          "name": "Pitch added-inertia factor",
+          "value": 1.8,
+          "unit": "multiplier on inertia",
+          "source": "src/buoyancy.js:59"
+        },
+        {
+          "name": "Roll added-inertia factor",
+          "value": 2.2,
+          "unit": "multiplier on inertia",
+          "source": "src/buoyancy.js:60"
+        },
+        {
+          "name": "Angular decay exponent",
+          "value": -0.25,
+          "unit": "per second, exponent of the per-step decay factor",
+          "source": "src/buoyancy.js:65"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/buoyancy.js",
+          "line": 46
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 49
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 58
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 65
+        }
+      ],
+      "capabilities": [
+        "relative-velocity drag",
+        "added mass",
+        "exponential spin decay"
+      ],
+      "tags": [
+        "buoyancy",
+        "damping",
+        "feel"
+      ]
+    },
+    {
+      "id": "anti-capsize-envelope",
+      "node": "buoyancy",
+      "name": "Soft and hard capsize limits",
+      "summary": "The ship rocks freely at small angles, gets an extra righting push past a soft tilt, and can never tilt beyond a hard limit.",
+      "behavior": "Tilt is the angle between the hull up axis and world up. Above a soft threshold the solver adds angular velocity back toward upright, proportional to the excess tilt. After integration, if the tilt passes a hard limit of thirty degrees, the orientation is rotated back onto the limit and any angular velocity that still points outward is removed, so the ship rests against the limit instead of jittering through it. This is a gameplay safety rule, not physics: a storm can heel the deck hard but a crew is never thrown out by a rollover.",
+      "constants": [
+        {
+          "name": "Soft righting threshold",
+          "value": 0.25,
+          "unit": "radians of tilt",
+          "source": "src/buoyancy.js:64"
+        },
+        {
+          "name": "Soft righting gain",
+          "value": 4,
+          "unit": "per second per radian of excess tilt",
+          "source": "src/buoyancy.js:64"
+        },
+        {
+          "name": "Hard tilt limit divisor",
+          "value": 6,
+          "unit": "divisor of pi radians, giving thirty degrees",
+          "source": "src/buoyancy.js:75"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/buoyancy.js",
+          "line": 62
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 64
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 75
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 80
+        }
+      ],
+      "capabilities": [
+        "soft righting",
+        "hard tilt clamp",
+        "no-capsize rule"
+      ],
+      "tags": [
+        "buoyancy",
+        "safety",
+        "ship"
+      ]
+    },
+    {
+      "id": "throttle-sail-speed",
+      "node": "sailing",
+      "name": "Throttle, sail deployment and speed",
+      "summary": "Holding forward slowly raises a throttle that unfurls the sails, sail deployment sets target speed, and the ship coasts up to that speed with heavy lag.",
+      "behavior": "The helm has three inputs: forward, slow and a steer axis. Forward raises the throttle at a fixed rate and slow lowers it twice as fast; releasing both keeps the current throttle. Sail deployment chases throttle with exponential damping so canvas visibly unrolls, and forward speed chases deployment times a top speed with a much slower damping, which gives a big ship real momentum. While slow is held the speed damping is about three times stronger, a braking feel. Below a tiny speed with zero throttle the ship snaps to a full stop. There is no reverse and no wind direction: this is arcade propulsion, not tacking.",
+      "constants": [
+        {
+          "name": "Throttle rise rate",
+          "value": 0.3,
+          "unit": "throttle units per second",
+          "source": "src/sailing.js:7"
+        },
+        {
+          "name": "Throttle fall rate",
+          "value": 0.6,
+          "unit": "throttle units per second",
+          "source": "src/sailing.js:7"
+        },
+        {
+          "name": "Sail deployment damping",
+          "value": 2,
+          "unit": "per second, exponential",
+          "source": "src/sailing.js:8"
+        },
+        {
+          "name": "Top speed",
+          "value": 8,
+          "unit": "metres per second at full sail",
+          "source": "src/sailing.js:9"
+        },
+        {
+          "name": "Cruise speed damping",
+          "value": 0.45,
+          "unit": "per second, exponential",
+          "source": "src/sailing.js:9"
+        },
+        {
+          "name": "Braking speed damping",
+          "value": 1.4,
+          "unit": "per second, exponential",
+          "source": "src/sailing.js:9"
+        },
+        {
+          "name": "Stop snap speed",
+          "value": 0.005,
+          "unit": "metres per second",
+          "source": "src/sailing.js:10"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/sailing.js",
+          "line": 7
+        },
+        {
+          "path": "src/sailing.js",
+          "line": 8
+        },
+        {
+          "path": "src/sailing.js",
+          "line": 9
+        },
+        {
+          "path": "src/sailing.js",
+          "line": 10
+        }
+      ],
+      "capabilities": [
+        "persistent throttle",
+        "visible sail deployment",
+        "heavy-ship momentum",
+        "brake damping"
+      ],
+      "tags": [
+        "sailing",
+        "ship",
+        "vehicle"
+      ]
+    },
+    {
+      "id": "speed-gated-rudder",
+      "node": "sailing",
+      "name": "Speed-gated rudder and free wheel",
+      "summary": "Steering eases in, and turning authority grows with speed, so a drifting ship barely turns while the wheel prop spins on its own clock.",
+      "behavior": "The steer input is clamped and the rudder value chases it with fast damping, then returns to centre when released. Turn rate is the rudder value times a maximum yaw rate times the forward speed divided by a full-authority speed, capped at one, so steering only bites once the ship is under way. The visible wheel rotates at a fixed rate for as long as steer is held, with no stop at the rudder limit, which reads as hauling on the wheel. Buoyancy applies the yaw and forward motion each step before flotation.",
+      "constants": [
+        {
+          "name": "Rudder damping",
+          "value": 4,
+          "unit": "per second, exponential",
+          "source": "src/sailing.js:11"
+        },
+        {
+          "name": "Maximum turn rate",
+          "value": 0.18,
+          "unit": "radians per second",
+          "source": "src/sailing.js:13"
+        },
+        {
+          "name": "Full-authority speed",
+          "value": 4,
+          "unit": "metres per second",
+          "source": "src/sailing.js:13"
+        },
+        {
+          "name": "Wheel spin rate",
+          "value": 0.9,
+          "unit": "radians per second while steering",
+          "source": "src/sailing.js:12"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/sailing.js",
+          "line": 11
+        },
+        {
+          "path": "src/sailing.js",
+          "line": 12
+        },
+        {
+          "path": "src/sailing.js",
+          "line": 13
+        },
+        {
+          "path": "src/buoyancy.js",
+          "line": 34
+        }
+      ],
+      "capabilities": [
+        "speed-scaled yaw",
+        "self-centring rudder",
+        "decoupled wheel animation"
+      ],
+      "tags": [
+        "sailing",
+        "steering",
+        "vehicle"
+      ]
+    },
+    {
+      "id": "ship-local-deck-walk",
+      "node": "deck-crew",
+      "name": "Walking on a moving deck",
+      "summary": "Crew members move in the ship local frame, so they ride the rolling hull for free, with collision against the deck outline and fixed props.",
+      "behavior": "The player rig is a child of the ship object, so heave, roll and travel carry the player with no extra code. Input builds a horizontal direction rotated by the player yaw, normalised for diagonals, and velocity chases it with strong damping. Each axis is tried separately: if the next position along x or z fails the stand test that axis is zeroed, which slides the player along rails. The stand test interpolates deck half-width from the hull stations, then keeps a clearance radius from every perimeter edge and from round obstacles such as masts, helm, cannons and ball racks. A small head bob tracks walking distance. Jumping and falling overboard are not modelled.",
+      "constants": [
+        {
+          "name": "Walk speed",
+          "value": 3,
+          "unit": "metres per second",
+          "source": "src/player.js:125"
+        },
+        {
+          "name": "Run speed",
+          "value": 4.8,
+          "unit": "metres per second",
+          "source": "src/player.js:125"
+        },
+        {
+          "name": "Velocity damping",
+          "value": 14,
+          "unit": "per second, exponential",
+          "source": "src/player.js:127"
+        },
+        {
+          "name": "Eye height",
+          "value": 1.68,
+          "unit": "metres above deck",
+          "source": "src/player.js:29"
+        },
+        {
+          "name": "Body clearance radius",
+          "value": 0.32,
+          "unit": "metres",
+          "source": "src/player.js:8"
+        },
+        {
+          "name": "Head bob amplitude",
+          "value": 0.015,
+          "unit": "metres",
+          "source": "src/player.js:136"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/player.js",
+          "line": 28
+        },
+        {
+          "path": "src/player.js",
+          "line": 125
+        },
+        {
+          "path": "src/player.js",
+          "line": 127
+        },
+        {
+          "path": "src/player.js",
+          "line": 130
+        },
+        {
+          "path": "src/player.js",
+          "line": 136
+        },
+        {
+          "path": "src/player.js",
+          "line": 20
+        }
+      ],
+      "capabilities": [
+        "parented deck movement",
+        "axis-separated slide collision",
+        "outline-derived walkable area"
+      ],
+      "tags": [
+        "player",
+        "movement",
+        "first person",
+        "ship"
+      ]
+    },
+    {
+      "id": "crew-stations",
+      "node": "deck-crew",
+      "name": "Helm and cannon stations",
+      "summary": "One interact key enters the nearest free cannon or the helm, locks the player to that station and hands the movement keys to it; pressing again returns the player to where they stood.",
+      "behavior": "Interact checks stations in priority order: leave the current station, else take the nearest ready cannon within reach, else take the helm when close to it. Entering stores the exit position, snaps the rig to the station stand point and aligns the view. At a cannon the mouse aims the barrel at a lower sensitivity instead of turning the head and the camera rides above the bore as the barrel moves. At the helm movement speed is zero and the keys drive the sails. The server enforces one occupant per station and releases stations when a player leaves or the ship sinks.",
+      "constants": [
+        {
+          "name": "Cannon reach",
+          "value": 1.7,
+          "unit": "metres from the operator point",
+          "source": "src/player.js:42"
+        },
+        {
+          "name": "Helm reach",
+          "value": 2,
+          "unit": "metres from the wheel",
+          "source": "src/player.js:99"
+        },
+        {
+          "name": "Look sensitivity",
+          "value": 0.002,
+          "unit": "radians per mouse count",
+          "source": "src/player.js:61"
+        },
+        {
+          "name": "Cannon aim sensitivity",
+          "value": 0.0008,
+          "unit": "radians per mouse count",
+          "source": "src/player.js:60"
+        },
+        {
+          "name": "Pitch clamp",
+          "value": 1.35,
+          "unit": "radians",
+          "source": "src/player.js:62"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/player.js",
+          "line": 88
+        },
+        {
+          "path": "src/player.js",
+          "line": 93
+        },
+        {
+          "path": "src/player.js",
+          "line": 99
+        },
+        {
+          "path": "server/world.js",
+          "line": 174
+        },
+        {
+          "path": "server/world.js",
+          "line": 175
+        }
+      ],
+      "capabilities": [
+        "context interact",
+        "exclusive station seats",
+        "station-specific input routing"
+      ],
+      "tags": [
+        "interaction",
+        "crew",
+        "multiplayer"
+      ]
+    },
+    {
+      "id": "cannon-aim-reload",
+      "node": "cannons",
+      "name": "Cannon traverse, reload and recoil",
+      "summary": "Each broadside gun swings inside a small arc, slews toward its aim target at a capped rate, reloads for a few seconds after a shot and kicks back with a fast out and slow return.",
+      "behavior": "Aim input moves a target yaw and pitch that is clamped to the traverse and elevation limits. The real barrel angles move toward the target at a fixed maximum rate, so a quick flick of the mouse still takes time to reach. Firing is refused while the reload timer is above zero, and a successful shot restarts both the reload and a shot-age clock. Recoil distance rises along a quarter sine over a very short kick time, then decays exponentially, and the sight camera and muzzle both follow it. Four guns sit along each side of the deck.",
+      "constants": [
+        {
+          "name": "Traverse limit",
+          "value": 15,
+          "unit": "degrees either side",
+          "source": "src/cannon-state.js:3"
+        },
+        {
+          "name": "Elevation limit",
+          "value": 20,
+          "unit": "degrees up or down",
+          "source": "src/cannon-state.js:4"
+        },
+        {
+          "name": "Reload time",
+          "value": 4,
+          "unit": "seconds",
+          "source": "src/cannon-state.js:5"
+        },
+        {
+          "name": "Keyboard aim rate",
+          "value": 8,
+          "unit": "degrees per second",
+          "source": "src/cannon-state.js:15"
+        },
+        {
+          "name": "Barrel slew limit",
+          "value": 10,
+          "unit": "degrees per second",
+          "source": "src/cannon-state.js:16"
+        },
+        {
+          "name": "Recoil kick time",
+          "value": 0.09,
+          "unit": "seconds",
+          "source": "src/cannon-state.js:22"
+        },
+        {
+          "name": "Recoil distance",
+          "value": 0.3,
+          "unit": "metres",
+          "source": "src/cannon-state.js:22"
+        },
+        {
+          "name": "Recoil return rate",
+          "value": 2.8,
+          "unit": "per second, exponential",
+          "source": "src/cannon-state.js:22"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/cannon-state.js",
+          "line": 10
+        },
+        {
+          "path": "src/cannon-state.js",
+          "line": 17
+        },
+        {
+          "path": "src/cannon-state.js",
+          "line": 22
+        },
+        {
+          "path": "src/cannon-state.js",
+          "line": 25
+        },
+        {
+          "path": "src/cannon-layout.js",
+          "line": 7
+        }
+      ],
+      "capabilities": [
+        "clamped traverse arc",
+        "rate-limited barrel slew",
+        "reload gate",
+        "two-phase recoil"
+      ],
+      "tags": [
+        "cannon",
+        "combat",
+        "naval"
+      ]
+    },
+    {
+      "id": "cannonball-ballistics",
+      "node": "cannons",
+      "name": "Cannonball launch and arc",
+      "summary": "A ball leaves the muzzle at a fixed speed plus the firing ship forward velocity and follows a gravity arc stepped at sixty hertz, expiring after a lifetime.",
+      "behavior": "The launch direction composes the gun traverse, elevation and the ship orientation. The start point is the rotated muzzle offset, shifted by current recoil and nudged forward along the barrel so the ball does not start inside the gun. Ship forward velocity is added, so a moving broadside leads its own shots. The server applies gravity to velocity before moving position each step, and the preview uses the matching closed form with a half-step correction so the drawn arc and the real ball agree exactly.",
+      "constants": [
+        {
+          "name": "Muzzle speed",
+          "value": 48,
+          "unit": "metres per second",
+          "source": "src/ballistics.js:5"
+        },
+        {
+          "name": "Gravity",
+          "value": 9.81,
+          "unit": "metres per second squared",
+          "source": "src/ballistics.js:6"
+        },
+        {
+          "name": "Ball lifetime",
+          "value": 15,
+          "unit": "seconds",
+          "source": "src/ballistics.js:7"
+        },
+        {
+          "name": "Simulation step rate",
+          "value": 60,
+          "unit": "steps per second",
+          "source": "src/ballistics.js:8"
+        },
+        {
+          "name": "Muzzle clearance",
+          "value": 0.2,
+          "unit": "metres along the barrel",
+          "source": "src/ballistics.js:23"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ballistics.js",
+          "line": 19
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 24
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 30
+        },
+        {
+          "path": "server/world.js",
+          "line": 233
+        },
+        {
+          "path": "server/world.js",
+          "line": 234
+        }
+      ],
+      "capabilities": [
+        "inherited launcher velocity",
+        "step-exact arc preview",
+        "muzzle offset with recoil"
+      ],
+      "tags": [
+        "projectile",
+        "ballistics",
+        "cannon"
+      ]
+    },
+    {
+      "id": "lead-aim-solver",
+      "node": "cannons",
+      "name": "Moving-target firing solution",
+      "summary": "Given a target point and velocity, the solver finds the earliest flight time on the low arc and the yaw and pitch that hit it, accounting for both ships moving.",
+      "behavior": "The solver works in relative velocity between target and firing ship. For a candidate flight time it compares the squared distance the ball must cover against the squared distance it can cover at muzzle speed, including the same half-step gravity term the server uses. It scans forward in small time steps until that error changes sign, then bisects to a tight time. The aim direction follows from the miss divided by time plus the gravity lift, converted into the ship frame and into gun yaw and pitch. Because elevation moves the muzzle point, the whole solve repeats a few times from the refined angles. No solution within the ball lifetime returns nothing.",
+      "constants": [
+        {
+          "name": "Refinement passes",
+          "value": 4,
+          "unit": "full solves per request",
+          "source": "src/ballistics.js:39"
+        },
+        {
+          "name": "Scan step",
+          "value": 0.05,
+          "unit": "seconds of flight time",
+          "source": "src/ballistics.js:48"
+        },
+        {
+          "name": "Bisection steps",
+          "value": 28,
+          "unit": "iterations",
+          "source": "src/ballistics.js:51"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ballistics.js",
+          "line": 35
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 39
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 48
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 51
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 58
+        }
+      ],
+      "capabilities": [
+        "lead targeting",
+        "low-arc selection",
+        "muzzle-aware iteration"
+      ],
+      "tags": [
+        "aim assist",
+        "ballistics",
+        "ai targeting"
+      ]
+    },
+    {
+      "id": "hull-section-hits",
+      "node": "cannons",
+      "name": "Swept hull hits, splash and sinking",
+      "summary": "Each server step sweeps every ball segment against box sections of nearby enemy hulls and against the sea, and the earlier contact wins; four hits sink a ship.",
+      "behavior": "A ball segment is moved into the target hull frame and slab-tested against one box per pair of keel stations and hull height levels, each padded by the ball radius, keeping the nearest entry fraction. Hulls further than a broad-phase radius are skipped, and the firing ship is ignored. The sea contact fraction comes from the height query at the end point. A hull hit earlier than the water deals fixed damage; otherwise a splash event is emitted. At zero health the ship is marked sunk, its stations are freed, it sinks at a steady rate, and its crew return to the lobby a few seconds later.",
+      "constants": [
+        {
+          "name": "Hull padding",
+          "value": 0.115,
+          "unit": "metres, the ball radius",
+          "source": "src/ballistics.js:78"
+        },
+        {
+          "name": "Broad-phase radius",
+          "value": 40,
+          "unit": "metres",
+          "source": "server/world.js:238"
+        },
+        {
+          "name": "Damage per hit",
+          "value": 25,
+          "unit": "health points",
+          "source": "server/world.js:247"
+        },
+        {
+          "name": "Ship health",
+          "value": 100,
+          "unit": "health points",
+          "source": "server/world.js:88"
+        },
+        {
+          "name": "Sinking speed",
+          "value": 1.4,
+          "unit": "metres per second",
+          "source": "server/world.js:211"
+        },
+        {
+          "name": "Crew eject delay",
+          "value": 4,
+          "unit": "seconds after sinking",
+          "source": "server/world.js:212"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/ballistics.js",
+          "line": 71
+        },
+        {
+          "path": "src/ballistics.js",
+          "line": 78
+        },
+        {
+          "path": "server/world.js",
+          "line": 238
+        },
+        {
+          "path": "server/world.js",
+          "line": 244
+        },
+        {
+          "path": "server/world.js",
+          "line": 247
+        },
+        {
+          "path": "server/world.js",
+          "line": 250
+        }
+      ],
+      "capabilities": [
+        "continuous hit detection",
+        "water occlusion of hits",
+        "health and sink sequence"
+      ],
+      "tags": [
+        "damage",
+        "collision",
+        "naval",
+        "combat"
+      ]
+    },
+    {
+      "id": "authoritative-fixed-tick",
+      "node": "server-sim",
+      "name": "Authoritative fixed-step room",
+      "summary": "The server owns all ship, crew, cannon and projectile state, stepping a sixty hertz accumulator from a thirty hertz timer and broadcasting every third step.",
+      "behavior": "A timer fires about thirty times per second and adds real elapsed time to an accumulator, clamped so a stall never triggers a long catch-up burst. While the accumulator holds a whole step the world advances one sixtieth of a second, and a snapshot goes out after any batch that reached a multiple of three ticks, giving roughly twenty snapshots per second. An empty ocean skips simulation and only broadcasts at a slow idle rate. Within a step, held keys from a player count only if that player sent input recently, so a frozen client cannot keep steering.",
+      "constants": [
+        {
+          "name": "Simulation rate",
+          "value": 60,
+          "unit": "steps per second",
+          "source": "server/worker.js:138"
+        },
+        {
+          "name": "Timer rate",
+          "value": 30,
+          "unit": "timer callbacks per second",
+          "source": "server/worker.js:122"
+        },
+        {
+          "name": "Elapsed clamp",
+          "value": 0.1,
+          "unit": "seconds per timer callback",
+          "source": "server/worker.js:129"
+        },
+        {
+          "name": "Broadcast divisor",
+          "value": 3,
+          "unit": "simulation ticks per snapshot",
+          "source": "server/worker.js:141"
+        },
+        {
+          "name": "Idle broadcast interval",
+          "value": 250,
+          "unit": "milliseconds",
+          "source": "server/worker.js:133"
+        },
+        {
+          "name": "Input staleness limit",
+          "value": 500,
+          "unit": "milliseconds",
+          "source": "server/world.js:216"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/worker.js",
+          "line": 129
+        },
+        {
+          "path": "server/worker.js",
+          "line": 136
+        },
+        {
+          "path": "server/worker.js",
+          "line": 138
+        },
+        {
+          "path": "server/worker.js",
+          "line": 141
+        },
+        {
+          "path": "server/world.js",
+          "line": 216
+        }
+      ],
+      "capabilities": [
+        "fixed timestep",
+        "catch-up clamp",
+        "decimated broadcast",
+        "stale-input timeout"
+      ],
+      "tags": [
+        "networking",
+        "server",
+        "timestep",
+        "multiplayer"
+      ]
+    },
+    {
+      "id": "input-flood-guard",
+      "node": "server-sim",
+      "name": "Input token bucket",
+      "summary": "Every client message spends a token from a bucket that refills with time, and excess messages are dropped silently instead of answered.",
+      "behavior": "Each player starts with a full bucket. On each message the bucket refills by elapsed milliseconds times a refill rate up to the cap, then one token is spent. With no token left the message is discarded without an error reply, so a flood cannot be amplified into outgoing traffic. The socket layer also closes any connection that sends more than a fixed count per second or an oversized payload, and commands that name another ship or that fail type checks are rejected before touching state.",
+      "constants": [
+        {
+          "name": "Bucket capacity",
+          "value": 120,
+          "unit": "messages",
+          "source": "server/world.js:119"
+        },
+        {
+          "name": "Refill rate",
+          "value": 0.08,
+          "unit": "tokens per millisecond",
+          "source": "server/world.js:119"
+        },
+        {
+          "name": "Hard message rate",
+          "value": 120,
+          "unit": "messages per second before disconnect",
+          "source": "server/worker.js:89"
+        },
+        {
+          "name": "Payload cap",
+          "value": 8192,
+          "unit": "bytes",
+          "source": "server/world.js:13"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/world.js",
+          "line": 119
+        },
+        {
+          "path": "server/world.js",
+          "line": 121
+        },
+        {
+          "path": "server/world.js",
+          "line": 135
+        },
+        {
+          "path": "server/worker.js",
+          "line": 89
+        }
+      ],
+      "capabilities": [
+        "rate limiting",
+        "silent drop",
+        "command validation"
+      ],
+      "tags": [
+        "networking",
+        "anti-cheat",
+        "server"
+      ]
+    },
+    {
+      "id": "snapshot-interpolation",
+      "node": "net-view",
+      "name": "Buffered snapshot playback",
+      "summary": "Clients render the world a fixed delay behind the newest snapshot on a playback clock that speeds up or slows down slightly instead of jumping.",
+      "behavior": "Each frame the client estimates the newest server time from the last snapshot plus capped time since it arrived, minus a fixed buffer delay. The render clock advances by the frame time scaled by one plus a small correction toward that target, clamped to a narrow band, so jitter in packet arrival becomes a gentle speed change. The clock is kept between the oldest and newest buffered snapshots. The two snapshots that bracket it give an interpolation factor: positions lerp, ship orientations slerp and yaw angles take the shortest way round. Cannon angles, recoil, sail deployment and steering interpolate the same way.",
+      "constants": [
+        {
+          "name": "Interpolation delay",
+          "value": 0.075,
+          "unit": "seconds behind the newest snapshot",
+          "source": "src/multiplayer-view.js:68"
+        },
+        {
+          "name": "Arrival age cap",
+          "value": 0.15,
+          "unit": "seconds",
+          "source": "src/multiplayer-view.js:68"
+        },
+        {
+          "name": "Clock correction gain",
+          "value": 2,
+          "unit": "per second of clock error",
+          "source": "src/multiplayer-view.js:71"
+        },
+        {
+          "name": "Clock speed band",
+          "value": 0.1,
+          "unit": "fraction of real time either way",
+          "source": "src/multiplayer-view.js:71"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/multiplayer-view.js",
+          "line": 68
+        },
+        {
+          "path": "src/multiplayer-view.js",
+          "line": 71
+        },
+        {
+          "path": "src/multiplayer-view.js",
+          "line": 76
+        },
+        {
+          "path": "src/multiplayer-view.js",
+          "line": 97
+        },
+        {
+          "path": "src/multiplayer-view.js",
+          "line": 128
+        }
+      ],
+      "capabilities": [
+        "entity interpolation",
+        "slewed playback clock",
+        "shortest-arc yaw blend"
+      ],
+      "tags": [
+        "networking",
+        "interpolation",
+        "client"
+      ]
+    },
+    {
+      "id": "crew-ship-capacity",
+      "node": "server-sim",
+      "name": "Ships, crews and berths",
+      "summary": "One shared ocean holds a few ships with a full crew each; new ships take the lowest free berth on a spaced grid and crew take the lowest free spawn slot.",
+      "behavior": "Creating a ship is refused at the ship cap. The new ship scans for the lowest unused berth index and is placed on a three-wide grid with wide spacing, so new crews never spawn inside each other. Joining is refused when the crew is full, the destination is validated before the old ship is left, and the joiner takes the lowest unused slot with a fixed deck spawn point. A ship with no crew left is removed. Snapshot numbers are rounded to four decimals to cut bandwidth.",
+      "constants": [
+        {
+          "name": "Crew per ship",
+          "value": 8,
+          "unit": "players",
+          "source": "src/world-layout.js:5"
+        },
+        {
+          "name": "Ships per ocean",
+          "value": 6,
+          "unit": "ships",
+          "source": "src/world-layout.js:6"
+        },
+        {
+          "name": "Berth column spacing",
+          "value": 65,
+          "unit": "metres",
+          "source": "server/world.js:84"
+        },
+        {
+          "name": "Berth row spacing",
+          "value": 90,
+          "unit": "metres",
+          "source": "server/world.js:84"
+        },
+        {
+          "name": "Snapshot rounding",
+          "value": 10000,
+          "unit": "steps per unit, four decimals",
+          "source": "server/world.js:18"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/world-layout.js",
+          "line": 5
+        },
+        {
+          "path": "src/world-layout.js",
+          "line": 6
+        },
+        {
+          "path": "server/world.js",
+          "line": 84
+        },
+        {
+          "path": "server/world.js",
+          "line": 101
+        },
+        {
+          "path": "server/world.js",
+          "line": 18
+        }
+      ],
+      "capabilities": [
+        "lowest-free-slot allocation",
+        "spaced spawn berths",
+        "quantised snapshots"
+      ],
+      "tags": [
+        "multiplayer",
+        "lobby",
+        "spawning"
+      ]
+    }
+  ]
+}
