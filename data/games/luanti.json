@@ -1,0 +1,1564 @@
+{
+  "version": 1,
+  "id": "luanti",
+  "title": "Luanti (Minetest engine)",
+  "repo": "https://github.com/luanti-org/luanti",
+  "sha": "1c47b895996417140f9edba5f6fb090f91c4b1d8",
+  "nodes": [
+    {
+      "id": "tool-capabilities",
+      "name": "Tool capabilities, dig parameters and hit damage",
+      "purpose": "Engine rules that turn a tool definition and the groups of a node or object into a dig time, a wear amount, a hit damage and a reach distance. Client prediction and the server both call these rules.",
+      "paths": [
+        "src/tool.cpp",
+        "src/tool.h"
+      ],
+      "functions": [
+        {
+          "name": "calculateResultWear",
+          "path": "src/tool.cpp",
+          "lines": [
+            305,
+            365
+          ]
+        },
+        {
+          "name": "getDigParams",
+          "path": "src/tool.cpp",
+          "lines": [
+            367,
+            421
+          ]
+        },
+        {
+          "name": "getHitParams",
+          "path": "src/tool.cpp",
+          "lines": [
+            423,
+            446
+          ]
+        },
+        {
+          "name": "getToolRange",
+          "path": "src/tool.cpp",
+          "lines": [
+            483,
+            500
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "client-interaction",
+      "name": "Client dig and place loop",
+      "purpose": "The per-frame client code that follows the pointed node, runs the dig timer and the crack animation, and limits how fast the player can dig and place in a row.",
+      "paths": [
+        "src/client/game.cpp"
+      ],
+      "functions": [
+        {
+          "name": "Game::handlePointingAtNode",
+          "path": "src/client/game.cpp",
+          "lines": [
+            2922,
+            2976
+          ]
+        },
+        {
+          "name": "Game::handleDigging",
+          "path": "src/client/game.cpp",
+          "lines": [
+            3261,
+            3392
+          ]
+        }
+      ],
+      "dependsOn": [
+        "tool-capabilities"
+      ]
+    },
+    {
+      "id": "builtin-node-actions",
+      "name": "Built-in dig, drop, place and pickup handlers",
+      "purpose": "The Lua layer shipped with the engine that a game inherits by default: it removes a dug node, computes drops, wears the tool, places a node from an item, throws an item and picks it up.",
+      "paths": [
+        "builtin/game/item.lua"
+      ],
+      "functions": [
+        {
+          "name": "core.get_node_drops",
+          "path": "builtin/game/item.lua",
+          "lines": [
+            41,
+            133
+          ]
+        },
+        {
+          "name": "core.item_place_node",
+          "path": "builtin/game/item.lua",
+          "lines": [
+            144,
+            325
+          ]
+        },
+        {
+          "name": "core.item_drop",
+          "path": "builtin/game/item.lua",
+          "lines": [
+            360,
+            381
+          ]
+        },
+        {
+          "name": "core.item_pickup",
+          "path": "builtin/game/item.lua",
+          "lines": [
+            383,
+            399
+          ]
+        },
+        {
+          "name": "core.node_dig",
+          "path": "builtin/game/item.lua",
+          "lines": [
+            490,
+            613
+          ]
+        }
+      ],
+      "dependsOn": [
+        "tool-capabilities",
+        "inventory"
+      ]
+    },
+    {
+      "id": "inventory",
+      "name": "Player inventory lists and item stacks",
+      "purpose": "The fixed player inventory layout, the default stack size and the rules that merge a new stack into a list.",
+      "paths": [
+        "src/inventory.cpp",
+        "src/player.cpp",
+        "src/itemdef.cpp",
+        "src/constants.h",
+        "src/hud_element.h"
+      ],
+      "functions": [
+        {
+          "name": "Player::Player",
+          "path": "src/player.cpp",
+          "lines": [
+            28,
+            73
+          ]
+        },
+        {
+          "name": "ItemStack::addItem",
+          "path": "src/inventory.cpp",
+          "lines": [
+            401,
+            436
+          ]
+        },
+        {
+          "name": "InventoryList::addItem",
+          "path": "src/inventory.cpp",
+          "lines": [
+            700,
+            737
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "crafting",
+      "name": "Craft recipe matching",
+      "purpose": "Matching of the craft grid against shaped, shapeless, tool repair and cooking recipes, with group wildcards and a fixed priority between recipe kinds.",
+      "paths": [
+        "src/craftdef.cpp",
+        "src/craftdef.h"
+      ],
+      "functions": [
+        {
+          "name": "inputItemMatchesRecipe",
+          "path": "src/craftdef.cpp",
+          "lines": [
+            72,
+            97
+          ]
+        },
+        {
+          "name": "craftGetBounds",
+          "path": "src/craftdef.cpp",
+          "lines": [
+            146,
+            177
+          ]
+        },
+        {
+          "name": "CraftDefinitionShaped::check",
+          "path": "src/craftdef.cpp",
+          "lines": [
+            355,
+            419
+          ]
+        },
+        {
+          "name": "CraftDefinitionShapeless::check",
+          "path": "src/craftdef.cpp",
+          "lines": [
+            599,
+            674
+          ]
+        },
+        {
+          "name": "craftToolRepair",
+          "path": "src/craftdef.cpp",
+          "lines": [
+            733,
+            759
+          ]
+        },
+        {
+          "name": "CraftDefinitionCooking::check",
+          "path": "src/craftdef.cpp",
+          "lines": [
+            845,
+            869
+          ]
+        }
+      ],
+      "dependsOn": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "server-player",
+      "name": "Server player object: health, breath and hazards",
+      "purpose": "The authoritative server object of a player. It owns hit points and breath, runs the drowning, breathing and node damage timers, applies punches and respawns the player.",
+      "paths": [
+        "src/server/player_sao.cpp",
+        "src/constants.h"
+      ],
+      "functions": [
+        {
+          "name": "PlayerSAO::PlayerSAO",
+          "path": "src/server/player_sao.cpp",
+          "lines": [
+            15,
+            53
+          ]
+        },
+        {
+          "name": "PlayerSAO::step",
+          "path": "src/server/player_sao.cpp",
+          "lines": [
+            150,
+            320
+          ]
+        },
+        {
+          "name": "PlayerSAO::punch",
+          "path": "src/server/player_sao.cpp",
+          "lines": [
+            469,
+            515
+          ]
+        },
+        {
+          "name": "PlayerSAO::setHP",
+          "path": "src/server/player_sao.cpp",
+          "lines": [
+            522,
+            551
+          ]
+        },
+        {
+          "name": "PlayerSAO::respawn",
+          "path": "src/server/player_sao.cpp",
+          "lines": [
+            564,
+            577
+          ]
+        }
+      ],
+      "dependsOn": [
+        "tool-capabilities"
+      ]
+    },
+    {
+      "id": "client-physics",
+      "name": "Local player movement and fall damage",
+      "purpose": "Client-side player physics: sub-stepped movement, gravity, liquid sinking and drag, ladder climbing, jump, walk and sneak speeds, slippery floors and fall damage from landing impacts.",
+      "paths": [
+        "src/client/clientenvironment.cpp",
+        "src/client/localplayer.cpp",
+        "src/player.cpp",
+        "src/defaultsettings.cpp"
+      ],
+      "functions": [
+        {
+          "name": "ClientEnvironment::step",
+          "path": "src/client/clientenvironment.cpp",
+          "lines": [
+            87,
+            293
+          ]
+        },
+        {
+          "name": "LocalPlayer::applyControl",
+          "path": "src/client/localplayer.cpp",
+          "lines": [
+            535,
+            733
+          ]
+        },
+        {
+          "name": "LocalPlayer::accelerate",
+          "path": "src/client/localplayer.cpp",
+          "lines": [
+            784,
+            823
+          ]
+        },
+        {
+          "name": "LocalPlayer::getSlipFactor",
+          "path": "src/client/localplayer.cpp",
+          "lines": [
+            1153,
+            1170
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "time-of-day",
+      "name": "Time of day and daylight ratio",
+      "purpose": "The world clock that advances in fixed game units per day and the curve that turns the clock into the sunlight ratio used for node lighting.",
+      "paths": [
+        "src/environment.cpp",
+        "src/daynightratio.h",
+        "src/defaultsettings.cpp",
+        "src/server.cpp",
+        "src/client/sky.cpp",
+        "src/client/game.cpp"
+      ],
+      "functions": [
+        {
+          "name": "Environment::stepTimeOfDay",
+          "path": "src/environment.cpp",
+          "lines": [
+            281,
+            313
+          ]
+        },
+        {
+          "name": "getWickedTimeOfDay",
+          "path": "src/client/sky.cpp",
+          "lines": [
+            902,
+            914
+          ]
+        },
+        {
+          "name": "time_to_daynight_ratio",
+          "path": "src/daynightratio.h",
+          "lines": [
+            7,
+            57
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "liquids",
+      "name": "Liquid flow",
+      "purpose": "The server pass that spreads flowing liquid levels from sources, renews sources and drains cut-off flows.",
+      "paths": [
+        "src/servermap.cpp",
+        "src/mapnode.h",
+        "src/nodedef.cpp"
+      ],
+      "functions": [
+        {
+          "name": "ServerMap::transformLiquidsLocal",
+          "path": "src/servermap.cpp",
+          "lines": [
+            945,
+            1268
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "falling-nodes",
+      "name": "Falling and attached nodes",
+      "purpose": "Built-in Lua that turns unsupported nodes of the falling group into moving entities and drops attached nodes whose support is gone.",
+      "paths": [
+        "builtin/game/falling.lua"
+      ],
+      "functions": [
+        {
+          "name": "core.check_single_for_falling",
+          "path": "builtin/game/falling.lua",
+          "lines": [
+            441,
+            485
+          ]
+        },
+        {
+          "name": "core.check_for_falling",
+          "path": "builtin/game/falling.lua",
+          "lines": [
+            505,
+            553
+          ]
+        }
+      ],
+      "dependsOn": [
+        "builtin-node-actions"
+      ]
+    },
+    {
+      "id": "item-entity",
+      "name": "Dropped item entity",
+      "purpose": "The built-in entity that carries a dropped item stack in the world: gravity, lifetime, escape from solid nodes, sliding on ice and merging with nearby stacks.",
+      "paths": [
+        "builtin/game/item_entity.lua"
+      ],
+      "functions": [
+        {
+          "name": "on_step",
+          "path": "builtin/game/item_entity.lua",
+          "lines": [
+            159,
+            323
+          ]
+        }
+      ],
+      "dependsOn": [
+        "builtin-node-actions"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "dig-time-from-groups",
+      "node": "tool-capabilities",
+      "name": "Dig time from tool group capabilities and node groups",
+      "summary": "A node lists numeric group ratings such as cracky 3. A tool lists, per group, a time for each rating plus a maximum level. The dig time is the fastest matching group time, and a tool far above the node level digs faster.",
+      "behavior": "The dig rule takes the groups of the target node and the capabilities of the wielded tool. First, a special group gives instant nodes. When the tool has no own entry for that group, rating 2 digs in a fixed half second and rating 3 digs at once with no wear. Otherwise the rule reads the level group of the node, which defaults to 0. For each group capability of the tool, it skips the entry when the capability maximum level is below the node level. It reads the node rating in that group and looks up the time for exactly that rating. A missing rating means the capability cannot dig the node. When the level difference is above 1, the time is divided by the level difference, so a high-tier tool cuts soft low-level nodes faster. The shortest time over all groups wins, and that group becomes the main group, which also picks the dig sound. A node that no capability can dig is not diggable by this tool, and the client then retries with the bare hand. A default capability has a maximum level of 1 and 20 uses. Build the same table per tool: group name, rating to seconds, maximum level and uses.",
+      "constants": [
+        {
+          "name": "instant group rating 2 dig time",
+          "value": 0.5,
+          "unit": "seconds",
+          "source": "src/tool.cpp:376"
+        },
+        {
+          "name": "instant group rating 3 dig time",
+          "value": 0,
+          "unit": "seconds",
+          "source": "src/tool.cpp:378"
+        },
+        {
+          "name": "level difference that starts the speed-up",
+          "value": 1,
+          "unit": "levels; above this value time is divided by the difference",
+          "source": "src/tool.cpp:405"
+        },
+        {
+          "name": "default capability maximum level",
+          "value": 1,
+          "unit": "node level",
+          "source": "src/tool.h:31"
+        },
+        {
+          "name": "default capability uses",
+          "value": 20,
+          "unit": "digs of a node at equal level",
+          "source": "src/tool.h:32"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/tool.cpp",
+          "line": 367
+        },
+        {
+          "path": "src/tool.cpp",
+          "line": 406
+        },
+        {
+          "path": "src/tool.h",
+          "line": 36
+        }
+      ],
+      "capabilities": [
+        "per-tool dig speed",
+        "tool tiers gate hard nodes",
+        "instant-break nodes",
+        "hand fallback"
+      ],
+      "tags": [
+        "voxel",
+        "digging",
+        "tools",
+        "survival"
+      ]
+    },
+    {
+      "id": "tool-wear",
+      "node": "tool-capabilities",
+      "name": "Tool wear and repair",
+      "summary": "Tool durability is a 16-bit wear counter. Each dig adds an even share of the full range, and digging below the tool tier wears it much less.",
+      "behavior": "Wear runs from 0 for a new tool to the full 16-bit range, where the tool breaks. A capability states how many digs of a node at its own level the tool survives. The real use count grows by a factor of 3 for each level that the tool is above the node, capped at the 16-bit maximum. The wear for one dig is the full range divided by the use count, rounded down. To spread the remainder, the last blocks of the range add one extra wear point, so the tool breaks after exactly the stated number of uses. A use count of 0 means no wear. Punching an object uses a separate attack use count, and its wear is scaled by how fully charged the punch was. The engine also has a repair recipe kind: two damaged copies of the same tool, alone in the grid, combine their remaining uses into one tool. The game chooses an additional wear term for that merge, and a negative value is a small repair bonus. A merge that would exceed the full range fails.",
+      "constants": [
+        {
+          "name": "wear range",
+          "value": 65536,
+          "unit": "wear points from new to broken",
+          "source": "src/craftdef.cpp:747"
+        },
+        {
+          "name": "use multiplier per level above the node",
+          "value": 3,
+          "unit": "times per level difference, exponential",
+          "source": "src/tool.cpp:414"
+        },
+        {
+          "name": "repair bonus scale",
+          "value": 65536,
+          "unit": "wear points per unit of additional wear",
+          "source": "src/craftdef.cpp:750"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/tool.cpp",
+          "line": 305
+        },
+        {
+          "path": "src/tool.cpp",
+          "line": 342
+        },
+        {
+          "path": "src/tool.cpp",
+          "line": 414
+        },
+        {
+          "path": "src/craftdef.cpp",
+          "line": 733
+        }
+      ],
+      "capabilities": [
+        "exact-use durability",
+        "cheaper wear on soft nodes",
+        "tool merge repair"
+      ],
+      "tags": [
+        "tools",
+        "durability",
+        "crafting",
+        "survival"
+      ]
+    },
+    {
+      "id": "punch-damage",
+      "node": "tool-capabilities",
+      "name": "Punch damage with charge-up and armor groups",
+      "summary": "Melee damage is the sum over damage groups of tool damage times target armor percent, scaled by how long the attacker waited since the last punch.",
+      "behavior": "Every tool has a full punch interval. The time since the last punch divided by that interval, clamped between 0 and 1, gives the charge factor. Spam clicks therefore deal a fraction of the damage. For each damage group of the tool, for example fleshy, the rule multiplies the group damage by the charge factor and by the target armor rating in the same group, and divides by 100. Armor groups are percentages, so 100 is normal damage, 50 is half and 0 is immune. A target in the immortal group takes no hit at all. The total is clamped to the 16-bit range. On a player the server then subtracts that value from hit points, unless a script callback handles the punch. Player versus player hits are ignored when the pvp setting is off. The default capability has a full punch interval of 1.4 seconds.",
+      "constants": [
+        {
+          "name": "default full punch interval",
+          "value": 1.4,
+          "unit": "seconds",
+          "source": "src/tool.h:61"
+        },
+        {
+          "name": "armor percentage divisor",
+          "value": 100,
+          "unit": "armor rating points for normal damage",
+          "source": "src/tool.cpp:434"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/tool.cpp",
+          "line": 423
+        },
+        {
+          "path": "src/tool.cpp",
+          "line": 434
+        },
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 469
+        }
+      ],
+      "capabilities": [
+        "charged melee",
+        "armor groups as percent",
+        "immortal flag",
+        "pvp toggle"
+      ],
+      "tags": [
+        "combat",
+        "melee",
+        "damage"
+      ]
+    },
+    {
+      "id": "dig-progress-and-reach",
+      "node": "client-interaction",
+      "name": "Hold-to-dig progress, crack stages and reach",
+      "summary": "The player holds the dig button on a node within reach. A crack overlay steps through its frames over the computed dig time, then a short cooldown blocks the next dig.",
+      "behavior": "The client computes the dig parameters for the wielded item each frame and falls back to the hand when the item cannot dig. A node that nothing can dig gets a practically infinite dig time and shows no cracks. While the button is held, the dig timer advances, and the crack frame equals the number of crack frames times the elapsed time divided by the dig time. The crack texture has 5 frames unless the texture pack makes it taller. When the frame count is reached, the node is reported as dug and the client predicts its removal. After a dig, a cooldown equal to one crack frame of time starts, capped at 0.3 seconds, and an instant node uses 0.15 seconds. The cooldown is extended so that the dig time plus the cooldown is never shorter than the repeat dig setting. Holding the place button repeats placement every 0.25 seconds by default. Reach comes from the item range, then the hand range, and finally a default of 4 nodes.",
+      "constants": [
+        {
+          "name": "default crack frames",
+          "value": 5,
+          "unit": "animation frames per dig",
+          "source": "src/client/game.cpp:861"
+        },
+        {
+          "name": "maximum post-dig cooldown",
+          "value": 0.3,
+          "unit": "seconds",
+          "source": "src/client/game.cpp:3349"
+        },
+        {
+          "name": "instant node cooldown",
+          "value": 0.15,
+          "unit": "seconds",
+          "source": "src/client/game.cpp:3351"
+        },
+        {
+          "name": "undiggable sentinel time",
+          "value": 10000000,
+          "unit": "seconds",
+          "source": "src/client/game.cpp:3286"
+        },
+        {
+          "name": "repeat place time",
+          "value": 0.25,
+          "unit": "seconds between repeated placements while held",
+          "source": "src/defaultsettings.cpp:374"
+        },
+        {
+          "name": "default reach",
+          "value": 4,
+          "unit": "nodes",
+          "source": "src/tool.cpp:497"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/client/game.cpp",
+          "line": 3261
+        },
+        {
+          "path": "src/client/game.cpp",
+          "line": 3343
+        },
+        {
+          "path": "src/tool.cpp",
+          "line": 483
+        }
+      ],
+      "capabilities": [
+        "hold-to-mine",
+        "crack overlay",
+        "dig cooldown",
+        "reach limit"
+      ],
+      "tags": [
+        "voxel",
+        "digging",
+        "input",
+        "feedback"
+      ]
+    },
+    {
+      "id": "node-dig-and-drops",
+      "node": "builtin-node-actions",
+      "name": "Node removal and drop tables",
+      "summary": "Digging a node checks permission and protection, wears the tool, computes drops from the node drop table and gives them to the digger.",
+      "behavior": "The default dig handler refuses nodes that are not diggable or whose own check rejects the digger, and refuses protected positions. It asks for the drops with the wielded tool name. With no drop rule a node drops itself, a string rule drops that item, and an empty table drops nothing. An extended table lists entries in order. Each entry can have a rarity, which passes with a chance of one in the rarity, and can require a tool name, a tool name pattern or tool groups. Every passing entry adds its items, and the walk stops when the count of passing entries reaches the maximum item count. This gives rules such as a rare extra drop or a drop only for a specific tool. Then the tool takes the wear from the dig parameters unless creative mode is on, and the drops go into the digger inventory. The node is removed, the dug sound plays for other players, and 16 small particles burst out with world gravity. Use an ordered drop table with rarity, tool filter and a max-items cap.",
+      "constants": [
+        {
+          "name": "dig burst particle count",
+          "value": 16,
+          "unit": "particles per dug node",
+          "source": "builtin/game/item.lua:577"
+        }
+      ],
+      "sources": [
+        {
+          "path": "builtin/game/item.lua",
+          "line": 41
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 77
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 490
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 527
+        }
+      ],
+      "capabilities": [
+        "rare drops",
+        "tool-gated drops",
+        "protection check",
+        "creative no-wear"
+      ],
+      "tags": [
+        "voxel",
+        "digging",
+        "loot",
+        "survival"
+      ]
+    },
+    {
+      "id": "node-placement",
+      "node": "builtin-node-actions",
+      "name": "Node placement against a pointed face",
+      "summary": "Placing puts the node in the air cell in front of the pointed face, or into the pointed node itself when that node is replaceable, and orients it from the placer.",
+      "behavior": "A pointed node has an under cell, the solid node, and an above cell, the empty neighbour on the pointed face. Placement fails when either cell is unloaded or when neither cell is replaceable. When the under node is replaceable, as with snow or tall grass, the new node goes into it. Otherwise it goes into the above cell. A protected target cancels placement. The rotation then comes from the node type. A wall-mounted node faces the pointed face, with an extra rule for floor and ceiling items that depends on where the placer stands. A node with a facing direction, such as a chest or a furnace, turns to face from the placer toward the new cell. A node in the attached group is refused when its support is missing. After the node is added, the place sound plays for other players, and callbacks can keep the item. Otherwise one item is taken from the stack. Make the replaceable flag a per-node property and drive orientation from the placer position.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "builtin/game/item.lua",
+          "line": 144
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 169
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 177
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 238
+        }
+      ],
+      "capabilities": [
+        "face-based placement",
+        "replaceable nodes",
+        "auto-orientation",
+        "attached nodes"
+      ],
+      "tags": [
+        "voxel",
+        "building",
+        "placement"
+      ]
+    },
+    {
+      "id": "player-inventory",
+      "node": "inventory",
+      "name": "Player inventory layout and stack merging",
+      "summary": "A player has a 32-slot main list, of which the first 8 slots form the hotbar, a 3 by 3 craft grid and one-slot preview and result lists. Stacks default to 99 items.",
+      "behavior": "The engine creates the main list with 8 columns and 4 rows, the craft list with 9 slots and width 3, and two single-slot lists for the craft preview and the result. The hotbar shows the first 8 slots of the main list by default and is clamped to the list size. An item definition has a stack maximum of 99 unless the game changes it. When an item stack is added to a list, the list first tries every slot that already holds a stack and merges into stacks with the same name and the same metadata, up to the free space. Only then does it fill empty slots in order. The part that does not fit returns to the caller, which can drop it in the world. Picking up a dropped item adds it to the main list by this rule.",
+      "constants": [
+        {
+          "name": "main list slots",
+          "value": 8,
+          "unit": "slots per row, 4 rows",
+          "source": "src/constants.h:78"
+        },
+        {
+          "name": "craft grid slots",
+          "value": 9,
+          "unit": "slots",
+          "source": "src/player.cpp:36"
+        },
+        {
+          "name": "craft grid width",
+          "value": 3,
+          "unit": "slots",
+          "source": "src/player.cpp:37"
+        },
+        {
+          "name": "hotbar slots",
+          "value": 8,
+          "unit": "slots",
+          "source": "src/hud_element.h:42"
+        },
+        {
+          "name": "default stack maximum",
+          "value": 99,
+          "unit": "items per stack",
+          "source": "src/itemdef.cpp:178"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/player.cpp",
+          "line": 35
+        },
+        {
+          "path": "src/inventory.cpp",
+          "line": 401
+        },
+        {
+          "path": "src/inventory.cpp",
+          "line": 700
+        },
+        {
+          "path": "builtin/game/item.lua",
+          "line": 383
+        }
+      ],
+      "capabilities": [
+        "hotbar plus backpack",
+        "stack merging",
+        "overflow return",
+        "3 by 3 crafting grid"
+      ],
+      "tags": [
+        "inventory",
+        "ui",
+        "survival"
+      ]
+    },
+    {
+      "id": "shaped-recipe-match",
+      "node": "crafting",
+      "name": "Shaped recipe matching anywhere in the grid",
+      "summary": "A shaped recipe matches when the bounding box of the filled grid cells has the same size as the recipe box and every cell matches by name or by group.",
+      "behavior": "The matcher works only on the normal craft method. It pads the input and the recipe to full rows of their own widths. It finds the bounding box of the non-empty cells of each, so a recipe drawn in the top left matches the same pattern anywhere in the grid. The widths and heights of the two boxes must be equal. Then each cell inside the box is compared. An exact item name matches. A recipe cell of the form group followed by a list of group names matches any known item that has every listed group. There is no mirrored match, so a left-handed shape needs its own recipe. When several recipes match, the engine prefers shaped recipes without groups, then shaped with groups, then shapeless without groups, then shapeless with groups, then tool repair. Use bounding-box trimming and group wildcards to keep the recipe list short.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/craftdef.cpp",
+          "line": 146
+        },
+        {
+          "path": "src/craftdef.cpp",
+          "line": 355
+        },
+        {
+          "path": "src/craftdef.cpp",
+          "line": 72
+        },
+        {
+          "path": "src/craftdef.h",
+          "line": 133
+        }
+      ],
+      "capabilities": [
+        "position-free shapes",
+        "group ingredients",
+        "recipe priority"
+      ],
+      "tags": [
+        "crafting",
+        "recipes",
+        "survival"
+      ]
+    },
+    {
+      "id": "shapeless-and-cooking-match",
+      "node": "crafting",
+      "name": "Shapeless and cooking recipe matching",
+      "summary": "A shapeless recipe matches when the multiset of non-empty grid items equals the recipe list, with group ingredients solved as a bipartite match. Cooking and fuel recipes match a single input item.",
+      "behavior": "For a shapeless recipe, empty cells are removed and the count of remaining items must equal the recipe length. Both lists are sorted. Exact names are paired off first. The items left over must be assigned to group ingredients, and the engine solves that as a bipartite matching problem so that a choice for one item cannot block a valid answer. Order and position in the grid do not matter. Cooking recipes and fuel recipes use their own methods. They ignore empty cells and require exactly one item, which must match the recipe item by name or group. The cooking method gives an output and a cook time, and the fuel method gives a burn time. A furnace or other station in the game drives these two methods with a timer.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/craftdef.cpp",
+          "line": 599
+        },
+        {
+          "path": "src/craftdef.cpp",
+          "line": 498
+        },
+        {
+          "path": "src/craftdef.cpp",
+          "line": 845
+        }
+      ],
+      "capabilities": [
+        "order-free recipes",
+        "group assignment without false negatives",
+        "smelting input",
+        "fuel burn time"
+      ],
+      "tags": [
+        "crafting",
+        "recipes",
+        "smelting"
+      ]
+    },
+    {
+      "id": "health-and-respawn",
+      "node": "server-player",
+      "name": "Hit points, death and respawn",
+      "summary": "A player starts with 20 hit points. Any change goes through one server function that clamps it, lets scripts adjust it and triggers death at zero. Respawn restores full health and breath.",
+      "behavior": "The server player object sets a default maximum of 20 hit points and starts full. A world with damage disabled gives every player the immortal armor group. Every hit point change uses the same path. A change to the current value or a further drop below zero does nothing. Scripts may modify the change first. The result is clamped between 0 and the maximum, and an immortal player cannot lose hit points. When the value changes, the server sends it to the client and runs the death handler when it reaches 0. Respawn sets hit points to the maximum and breath to the maximum and moves the player to a spawn point unless a script places them. Standard health is 20 points, so two points draw one heart.",
+      "constants": [
+        {
+          "name": "default maximum hit points",
+          "value": 20,
+          "unit": "hit points",
+          "source": "src/constants.h:81"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 25
+        },
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 522
+        },
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 564
+        }
+      ],
+      "capabilities": [
+        "single health pipeline",
+        "scriptable damage",
+        "god mode by setting",
+        "respawn reset"
+      ],
+      "tags": [
+        "health",
+        "death",
+        "survival"
+      ]
+    },
+    {
+      "id": "breath-and-drowning",
+      "node": "server-player",
+      "name": "Breath meter and drowning",
+      "summary": "With the head inside a drowning node, the player loses one breath point every 2 seconds. At zero breath, each tick deals the node drowning damage. Breath refills one point every half second in air.",
+      "behavior": "The server checks the node at eye position, which is 1.625 nodes above the feet. Two independent interval timers run on the server step. Every 2 seconds, when that node has a drowning value above 0 and the player is alive, breath drops by one. The damage check is a separate test after the breath decrement, not an alternative to it. When breath is 0 after that step, including the tick on which it just reached 0, the player loses hit points equal to the drowning value of the node, with drowning as the damage reason. Every 0.5 seconds, when the eye node does not drown, is loaded, and the player is alive, breath rises by one up to the maximum. The default maximum breath is 10, so with a full bar the first drowning damage arrives on the tenth tick, 20 seconds after submerging, and repeats every 2 seconds. Breath is clamped and sent to the client for the bubble bar. Respawn refills breath.",
+      "constants": [
+        {
+          "name": "default maximum breath",
+          "value": 10,
+          "unit": "breath points",
+          "source": "src/constants.h:84"
+        },
+        {
+          "name": "drowning interval",
+          "value": 2,
+          "unit": "seconds per breath point lost",
+          "source": "src/server/player_sao.cpp:155"
+        },
+        {
+          "name": "breathing interval",
+          "value": 0.5,
+          "unit": "seconds per breath point regained",
+          "source": "src/server/player_sao.cpp:175"
+        },
+        {
+          "name": "eye height",
+          "value": 1.625,
+          "unit": "nodes above the feet",
+          "source": "src/server/player_sao.cpp:39"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 150
+        },
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 161
+        },
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 181
+        }
+      ],
+      "capabilities": [
+        "breath bar",
+        "drowning damage",
+        "per-node drowning strength"
+      ],
+      "tags": [
+        "hazard",
+        "water",
+        "survival",
+        "health"
+      ]
+    },
+    {
+      "id": "node-contact-damage",
+      "node": "server-player",
+      "name": "Damage per second from touched nodes",
+      "summary": "Once per second the server samples nodes inside the player body column and applies the highest damage-per-second value found, so lava or fire hurts while the player stands in it.",
+      "behavior": "A node can declare a damage per second value. Every 1 second, the server checks points along the vertical centre of the player collision box. The first point is 0.1 nodes above the feet, and the next points are at one-node steps up to 0.1 nodes below the top of the box. The top point is always checked as well. The player box is 1.77 nodes tall, so a standing player samples the feet and the head cells. The largest damage value among these nodes is subtracted from hit points once, with the node name as the damage reason. Only the worst node counts, so standing in two damaging nodes does not stack. Immortal players and players with this hazard flag off are skipped.",
+      "constants": [
+        {
+          "name": "node damage interval",
+          "value": 1,
+          "unit": "seconds",
+          "source": "src/server/player_sao.cpp:187"
+        },
+        {
+          "name": "first sample height",
+          "value": 0.1,
+          "unit": "nodes above the feet, then 1-node steps",
+          "source": "src/server/player_sao.cpp:196"
+        },
+        {
+          "name": "player collision box height",
+          "value": 1.77,
+          "unit": "nodes",
+          "source": "src/server/player_sao.cpp:28"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 186
+        },
+        {
+          "path": "src/server/player_sao.cpp",
+          "line": 213
+        }
+      ],
+      "capabilities": [
+        "lava and fire damage",
+        "non-stacking hazards",
+        "per-node damage values"
+      ],
+      "tags": [
+        "hazard",
+        "health",
+        "survival"
+      ]
+    },
+    {
+      "id": "fall-damage",
+      "node": "client-physics",
+      "name": "Fall damage from landing speed",
+      "summary": "When a downward-moving player hits something and loses vertical speed, any loss above 14 nodes per second becomes damage at one hit point per node per second. With default gravity that is a fall of about 5 nodes.",
+      "behavior": "After each client physics step, the engine reads every collision of the local player. It skips a collision unless the player was moving down and the collision reduced the downward speed. Horizontal parts of the speed change are ignored, so running into a wall at high speed never hurts. The speed change is multiplied by a factor from the fall damage percent group of the landing node and of the player armor, where for example minus 100 removes fall damage and plus 50 adds half again. When the scaled change is above 14 nodes per second, the damage is the excess in nodes per second, rounded to the nearest point. With the effective gravity of the client, a speed of 14 nodes per second is reached after a free fall of about 5 nodes. The client applies the damage and plays the fall event, and the server checks it.",
+      "constants": [
+        {
+          "name": "damage-free landing speed",
+          "value": 14,
+          "unit": "nodes per second of vertical speed change",
+          "source": "src/client/clientenvironment.cpp:219"
+        },
+        {
+          "name": "base damage factor",
+          "value": 1,
+          "unit": "hit points per node per second above the limit",
+          "source": "src/client/clientenvironment.cpp:218"
+        },
+        {
+          "name": "group percent divisor",
+          "value": 100,
+          "unit": "percent per unit factor",
+          "source": "src/client/clientenvironment.cpp:226"
+        },
+        {
+          "name": "rounding offset",
+          "value": 0.5,
+          "unit": "hit points",
+          "source": "src/client/clientenvironment.cpp:234"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/client/clientenvironment.cpp",
+          "line": 209
+        },
+        {
+          "path": "src/client/clientenvironment.cpp",
+          "line": 230
+        }
+      ],
+      "capabilities": [
+        "fall damage",
+        "soft landing blocks",
+        "armor against falls",
+        "no wall-impact damage"
+      ],
+      "tags": [
+        "physics",
+        "hazard",
+        "health",
+        "movement"
+      ]
+    },
+    {
+      "id": "walk-jump-gravity",
+      "node": "client-physics",
+      "name": "Walk, sneak, jump and gravity",
+      "summary": "The player walks at 4 nodes per second, sneaks at 1.35 and jumps with 6.5 nodes per second of upward speed. Effective gravity is twice the 9.81 setting, so a jump clears about one node.",
+      "behavior": "The client splits each frame into sub-steps of at most 10 milliseconds, and shorter when the player moves more than 0.1 nodes per step. Gravity is set to twice the gravity setting, a factor that the code marks as a legacy hack. It is off while climbing or in liquid. Input picks a target horizontal speed: walk, sneak or the fast speed when the fast privilege and key are on. The player accelerates toward the target speed with a capped change per step. On the ground the cap uses the default acceleration, in the air the air acceleration, and the fast mode uses its own value. The acceleration setting is multiplied by the node size a second time in the step, so the default ground value works out to 30 nodes per second squared and the walk speed is reached almost at once. A jump sets the upward speed to the jump speed when the player can jump and is not already falling faster than 0.5 nodes per second. On a slippery floor the horizontal acceleration is divided by the slippery rating plus one. With no movement input the rating counts double, so the player coasts and brakes even more slowly.",
+      "constants": [
+        {
+          "name": "walk speed",
+          "value": 4,
+          "unit": "nodes per second",
+          "source": "src/defaultsettings.cpp:517"
+        },
+        {
+          "name": "sneak speed",
+          "value": 1.35,
+          "unit": "nodes per second",
+          "source": "src/defaultsettings.cpp:518"
+        },
+        {
+          "name": "fast speed",
+          "value": 20,
+          "unit": "nodes per second",
+          "source": "src/defaultsettings.cpp:519"
+        },
+        {
+          "name": "jump speed",
+          "value": 6.5,
+          "unit": "nodes per second upward",
+          "source": "src/defaultsettings.cpp:521"
+        },
+        {
+          "name": "gravity setting",
+          "value": 9.81,
+          "unit": "nodes per second squared before the factor of 2",
+          "source": "src/defaultsettings.cpp:525"
+        },
+        {
+          "name": "gravity multiplier",
+          "value": 2,
+          "unit": "times the setting",
+          "source": "src/client/clientenvironment.cpp:148"
+        },
+        {
+          "name": "ground acceleration setting",
+          "value": 3,
+          "unit": "nodes per second squared before the extra node-size factor of 10",
+          "source": "src/defaultsettings.cpp:514"
+        },
+        {
+          "name": "air acceleration setting",
+          "value": 2,
+          "unit": "nodes per second squared before the extra node-size factor of 10",
+          "source": "src/defaultsettings.cpp:515"
+        },
+        {
+          "name": "jump allowed above vertical speed",
+          "value": -0.5,
+          "unit": "nodes per second",
+          "source": "src/client/localplayer.cpp:670"
+        },
+        {
+          "name": "maximum physics sub-step",
+          "value": 0.01,
+          "unit": "seconds",
+          "source": "src/client/clientenvironment.cpp:121"
+        },
+        {
+          "name": "node size",
+          "value": 10,
+          "unit": "internal units per node",
+          "source": "src/constants.h:61"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/client/clientenvironment.cpp",
+          "line": 87
+        },
+        {
+          "path": "src/client/localplayer.cpp",
+          "line": 535
+        },
+        {
+          "path": "src/client/localplayer.cpp",
+          "line": 701
+        },
+        {
+          "path": "src/client/localplayer.cpp",
+          "line": 784
+        },
+        {
+          "path": "src/client/localplayer.cpp",
+          "line": 1153
+        }
+      ],
+      "capabilities": [
+        "snappy walk",
+        "one-block jump",
+        "sneak",
+        "ice sliding",
+        "sub-stepped collision"
+      ],
+      "tags": [
+        "movement",
+        "physics",
+        "jump",
+        "first-person"
+      ]
+    },
+    {
+      "id": "swim-and-climb",
+      "node": "client-physics",
+      "name": "Swimming, sinking and ladder climbing",
+      "summary": "In liquid the player sinks slowly, swims up with the jump key and is slowed by drag. On a climbable node gravity turns off and the jump and sneak keys climb at 3 nodes per second.",
+      "behavior": "When the player stands in a node with liquid movement physics, normal gravity is replaced by a sink rate of twice the liquid sink setting. Sinking is off while the player actively swims up or down. Holding jump in liquid gives an upward target speed equal to the walk speed, and holding sneak gives the same speed downward. In a node with a movement resistance above 0, a drag term then pulls the speed toward zero. The wanted change is the current speed divided by the liquid fluidity, so a higher fluidity gives less drag. Its length is capped by the smooth fluidity value. It is then multiplied by 0.7 plus 0.3 times the movement resistance of the node, which defaults to the liquid viscosity, so thick liquids brake harder. The result is applied scaled by the sub-step time times 100. The player counts as climbing when the node at the feet, or the node just below, is climbable. While climbing, gravity is off, the jump key gives the climb speed up and sneak gives it down, and the fast key with the fast privilege climbs at fast speed.",
+      "constants": [
+        {
+          "name": "climb speed",
+          "value": 3,
+          "unit": "nodes per second",
+          "source": "src/defaultsettings.cpp:520"
+        },
+        {
+          "name": "liquid sink setting",
+          "value": 10,
+          "unit": "nodes per second squared before the factor of 2",
+          "source": "src/defaultsettings.cpp:524"
+        },
+        {
+          "name": "liquid fluidity",
+          "value": 1,
+          "unit": "drag divisor, setting value scaled by the node size; higher values give less drag; applied per physics sub-step",
+          "source": "src/defaultsettings.cpp:522"
+        },
+        {
+          "name": "liquid smooth fluidity",
+          "value": 0.5,
+          "unit": "cap on the drag length, setting value scaled by the node size; applied per 0.01 seconds of sub-step time",
+          "source": "src/defaultsettings.cpp:523"
+        },
+        {
+          "name": "node resistance drag weight",
+          "value": 0.3,
+          "unit": "drag multiplier per point of node movement resistance, added to a base of 0.7; applied per physics sub-step",
+          "source": "src/client/clientenvironment.cpp:164"
+        },
+        {
+          "name": "liquid sink multiplier",
+          "value": 2,
+          "unit": "times the setting",
+          "source": "src/client/clientenvironment.cpp:155"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/client/clientenvironment.cpp",
+          "line": 151
+        },
+        {
+          "path": "src/client/clientenvironment.cpp",
+          "line": 172
+        },
+        {
+          "path": "src/client/localplayer.cpp",
+          "line": 318
+        },
+        {
+          "path": "src/client/localplayer.cpp",
+          "line": 675
+        }
+      ],
+      "capabilities": [
+        "swimming",
+        "slow sinking",
+        "ladders and vines",
+        "liquid drag"
+      ],
+      "tags": [
+        "movement",
+        "water",
+        "climbing",
+        "physics"
+      ]
+    },
+    {
+      "id": "day-night-cycle",
+      "node": "time-of-day",
+      "name": "Day-night cycle and sunlight ratio",
+      "summary": "A day has 24000 time units and runs 72 times faster than real time, so one game day lasts 20 real minutes. A new world starts just after sunrise, and a stepped curve dims sunlight to 17.5 percent at night.",
+      "behavior": "The server converts the time speed into time units per real second as speed times 24000 divided by 86400. A residue accumulator keeps fractions, so the clock never drifts. When the clock passes 24000 it wraps to 0 and the day counter increases. A new world starts at 6125, which is the end of dawn. The sunlight ratio folds the clock around noon at 12000, so morning and evening mirror each other. Below 4625 the ratio is at its night value of 175 out of 1000. Above 6125 it is full daylight at 1000. Between those values, the ratio follows a table of steps from 175 to 1000 and is interpolated in the smooth mode used for lighting. For the sun and moon positions and for directional shadows, the client warps the clock so that night takes 0.415 of the cycle, centred on midnight. The raw span from 0.2075 to 0.7925 maps onto the warped span from 0.25 to 0.75. Directional shadows come from the sun while the warped time is inside that span and from the moon outside it. Games use the time of day for sleeping and plant growth.",
+      "constants": [
+        {
+          "name": "time units per day",
+          "value": 24000,
+          "unit": "time units",
+          "source": "src/environment.cpp:289"
+        },
+        {
+          "name": "default time speed",
+          "value": 72,
+          "unit": "game seconds per real second",
+          "source": "src/defaultsettings.cpp:484"
+        },
+        {
+          "name": "world start time",
+          "value": 6125,
+          "unit": "time units",
+          "source": "src/defaultsettings.cpp:485"
+        },
+        {
+          "name": "night end of dawn ramp",
+          "value": 4625,
+          "unit": "time units",
+          "source": "src/daynightratio.h:43"
+        },
+        {
+          "name": "full day start",
+          "value": 6125,
+          "unit": "time units",
+          "source": "src/daynightratio.h:45"
+        },
+        {
+          "name": "night light ratio",
+          "value": 175,
+          "unit": "parts per 1000 of sunlight",
+          "source": "src/daynightratio.h:18"
+        },
+        {
+          "name": "full daylight ratio",
+          "value": 1000,
+          "unit": "parts per 1000 of sunlight",
+          "source": "src/daynightratio.h:25"
+        },
+        {
+          "name": "warped night length",
+          "value": 0.415,
+          "unit": "fraction of the day cycle",
+          "source": "src/client/sky.cpp:904"
+        },
+        {
+          "name": "warped day start for sun shadows",
+          "value": 0.25,
+          "unit": "fraction of the warped day cycle",
+          "source": "src/client/game.cpp:3623"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/environment.cpp",
+          "line": 281
+        },
+        {
+          "path": "src/daynightratio.h",
+          "line": 7
+        },
+        {
+          "path": "src/server.cpp",
+          "line": 697
+        },
+        {
+          "path": "src/client/sky.cpp",
+          "line": 902
+        }
+      ],
+      "capabilities": [
+        "20-minute day",
+        "dawn and dusk ramp",
+        "day counter",
+        "night darkness"
+      ],
+      "tags": [
+        "time",
+        "lighting",
+        "survival",
+        "world"
+      ]
+    },
+    {
+      "id": "liquid-flow",
+      "node": "liquids",
+      "name": "Liquid spreading and source renewal",
+      "summary": "A liquid source feeds flowing nodes whose level drops by one per node, out to the liquid range. Two or more adjacent sources at the side or above make a new source when the liquid is renewable.",
+      "behavior": "The server runs the liquid pass every 1 second by default and handles a capped queue of changed positions. A flowing node stores a level from 0 to 7 plus a flag for downward flow. For each queued node the pass counts source neighbours, ignoring a source below, and finds the highest flowing level next to it. Two or more counted sources, at the sides or above, turn a renewable liquid node into a new source, with no check of the floor. A single counted source gives the maximum flowing level of 7. Otherwise a flowing node above gives its own level plus a drop boost of 4, capped at 7, and a side neighbour gives one less than its level. A level that falls outside the liquid range, 8 by default, turns the node back into air. A viscous liquid changes its level more slowly, by the level difference divided by the viscosity. Changed nodes queue their neighbours, so a cut-off flow drains back over several passes. Use renewable shallow water and a short-range, non-renewable thick liquid.",
+      "constants": [
+        {
+          "name": "maximum flowing level",
+          "value": 7,
+          "unit": "liquid levels",
+          "source": "src/mapnode.h:93"
+        },
+        {
+          "name": "sources needed to renew",
+          "value": 2,
+          "unit": "adjacent source nodes at the sides or above, checked per liquid pass",
+          "source": "src/servermap.cpp:1114"
+        },
+        {
+          "name": "drop boost from flowing liquid above",
+          "value": 4,
+          "unit": "liquid levels added per liquid pass",
+          "source": "src/servermap.cpp:881"
+        },
+        {
+          "name": "liquid update interval",
+          "value": 1,
+          "unit": "seconds",
+          "source": "src/defaultsettings.cpp:530"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/servermap.cpp",
+          "line": 945
+        },
+        {
+          "path": "src/servermap.cpp",
+          "line": 1072
+        },
+        {
+          "path": "src/servermap.cpp",
+          "line": 921
+        },
+        {
+          "path": "src/servermap.cpp",
+          "line": 1114
+        },
+        {
+          "path": "src/nodedef.cpp",
+          "line": 365
+        }
+      ],
+      "capabilities": [
+        "flowing water",
+        "infinite water sources",
+        "viscous lava",
+        "draining"
+      ],
+      "tags": [
+        "liquids",
+        "world",
+        "simulation",
+        "voxel"
+      ]
+    },
+    {
+      "id": "falling-nodes",
+      "node": "falling-nodes",
+      "name": "Gravity for sand-like nodes and attached nodes",
+      "summary": "A node in the falling group with air or a replaceable node below turns into a falling entity and lands as a node again. Attached nodes such as torches drop as items when their support goes.",
+      "behavior": "After each dig, place and punch, the engine checks the changed position and walks outward through its direct neighbours. It goes down first and up last, so that a whole column above falls together. For each checked node in the falling group, it reads the node below. The node falls when the node below is not walkable or is replaceable. A floating node does not fall into liquid, and a liquid falling node passes only through flowing liquid. Leveled nodes of the same kind merge into the node below until it is full. The falling node becomes an entity with world gravity. On landing it replaces a replaceable node or stacks on top, and when the landing cell holds a non-walkable diggable node, that node is dug first. A node in the attached group checks its support face and becomes a dropped item when the support is gone. Every change re-checks its neighbours, so collapses cascade.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "builtin/game/falling.lua",
+          "line": 441
+        },
+        {
+          "path": "builtin/game/falling.lua",
+          "line": 476
+        },
+        {
+          "path": "builtin/game/falling.lua",
+          "line": 505
+        },
+        {
+          "path": "builtin/game/falling.lua",
+          "line": 167
+        }
+      ],
+      "capabilities": [
+        "falling sand and gravel",
+        "cave-ins",
+        "torch support",
+        "cascade checks"
+      ],
+      "tags": [
+        "physics",
+        "voxel",
+        "world"
+      ]
+    },
+    {
+      "id": "dropped-items",
+      "node": "item-entity",
+      "name": "Thrown and dropped item stacks",
+      "summary": "Thrown items leave from chest height with a forward push. They fall under gravity, despawn after 15 minutes, escape from inside solid nodes, slide on ice, merge with nearby stacks and are picked up by a punch.",
+      "behavior": "A player throw spawns the item 1.2 nodes above the player position. The velocity is the look direction times 2.9 nodes per second, plus 2 nodes per second upward. The item entity uses world gravity. Each step adds its age, and past the lifetime of 900 seconds it is removed. An item inside an unloaded area is removed. An item stuck in a solid full node checks the four sides and then the top for a free cell, and moves out at 3 nodes per second with physics off until it is clear. On a slippery floor the item keeps sliding and slows by four divided by the slippery rating plus four per second. Otherwise it stops when it touches something. When an item comes to rest, it looks for other item entities within 1 node. It merges another stack of the same item, metadata and wear only when the combined count fits in one stack, and there is no partial merge. Punching the item runs the pickup handler, which adds it to the main inventory list and leaves any remainder in the world.",
+      "constants": [
+        {
+          "name": "throw height",
+          "value": 1.2,
+          "unit": "nodes above the player position",
+          "source": "builtin/game/item.lua:364"
+        },
+        {
+          "name": "throw speed",
+          "value": 2.9,
+          "unit": "nodes per second along the look direction",
+          "source": "builtin/game/item.lua:371"
+        },
+        {
+          "name": "throw lift",
+          "value": 2,
+          "unit": "nodes per second upward",
+          "source": "builtin/game/item.lua:372"
+        },
+        {
+          "name": "item lifetime",
+          "value": 900,
+          "unit": "seconds",
+          "source": "builtin/game/item_entity.lua:15"
+        },
+        {
+          "name": "stuck escape speed",
+          "value": 3,
+          "unit": "nodes per second",
+          "source": "builtin/game/item_entity.lua:253"
+        },
+        {
+          "name": "merge radius",
+          "value": 1,
+          "unit": "nodes",
+          "source": "builtin/game/item_entity.lua:311"
+        }
+      ],
+      "sources": [
+        {
+          "path": "builtin/game/item.lua",
+          "line": 360
+        },
+        {
+          "path": "builtin/game/item_entity.lua",
+          "line": 159
+        },
+        {
+          "path": "builtin/game/item_entity.lua",
+          "line": 282
+        },
+        {
+          "path": "builtin/game/item_entity.lua",
+          "line": 325
+        }
+      ],
+      "capabilities": [
+        "item throwing",
+        "despawn timer",
+        "stack merging on the ground",
+        "punch pickup"
+      ],
+      "tags": [
+        "items",
+        "physics",
+        "inventory",
+        "survival"
+      ]
+    }
+  ]
+}
