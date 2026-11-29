@@ -1,0 +1,1396 @@
+{
+  "version": 1,
+  "id": "rigs-of-rods",
+  "title": "Rigs of Rods",
+  "repo": "https://github.com/RigsOfRods/rigs-of-rods",
+  "sha": "c504904a72feeee01c0612449d50322e18e42ba8",
+  "nodes": [
+    {
+      "id": "node-solver",
+      "name": "Mass-node solver",
+      "purpose": "Integrate contact forces and structural loads on movable nodes in fixed substeps.",
+      "paths": [
+        "source/main/physics/ActorManager.cpp",
+        "source/main/physics/ActorForcesEuler.cpp",
+        "source/main/physics/SimConstants.h"
+      ],
+      "functions": [
+        {
+          "name": "UpdateActors",
+          "path": "source/main/physics/ActorManager.cpp",
+          "lines": [
+            1120,
+            1234
+          ]
+        },
+        {
+          "name": "UpdatePhysicsSimulation",
+          "path": "source/main/physics/ActorManager.cpp",
+          "lines": [
+            1248,
+            1326
+          ]
+        },
+        {
+          "name": "CalcForcesEulerCompute",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            46,
+            67
+          ]
+        },
+        {
+          "name": "CalcNodes",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            1602,
+            1693
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "chassis-beams",
+      "name": "Chassis beams and damage",
+      "purpose": "Turn beam motion into spring forces, permanent deformation, and part detachment.",
+      "paths": [
+        "source/main/physics/ActorForcesEuler.cpp",
+        "source/main/physics/ActorSpawner.cpp",
+        "source/main/resources/rig_def_fileformat/RigDef_Parser.cpp"
+      ],
+      "functions": [
+        {
+          "name": "CalcBeams",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            1210,
+            1467
+          ]
+        },
+        {
+          "name": "ProcessBeam",
+          "path": "source/main/physics/ActorSpawner.cpp",
+          "lines": [
+            5672,
+            5719
+          ]
+        },
+        {
+          "name": "Prepare",
+          "path": "source/main/resources/rig_def_fileformat/RigDef_Parser.cpp",
+          "lines": [
+            2890,
+            2913
+          ]
+        }
+      ],
+      "dependsOn": [
+        "node-solver"
+      ]
+    },
+    {
+      "id": "suspension-steering",
+      "name": "Suspension and steering links",
+      "purpose": "Vary target lengths of shock and steering links and apply suspension travel stops.",
+      "paths": [
+        "source/main/physics/ActorForcesEuler.cpp"
+      ],
+      "functions": [
+        {
+          "name": "CalcShocks",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            561,
+            614
+          ]
+        },
+        {
+          "name": "CalcHydros",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            616,
+            805
+          ]
+        },
+        {
+          "name": "CalcBeams",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            1210,
+            1467
+          ]
+        }
+      ],
+      "dependsOn": [
+        "chassis-beams"
+      ]
+    },
+    {
+      "id": "terrain-contact",
+      "name": "Terrain contact",
+      "purpose": "Apply surface-normal support, tire friction, and soft terrain forces at individual nodes.",
+      "paths": [
+        "source/main/physics/collision/Collisions.cpp"
+      ],
+      "functions": [
+        {
+          "name": "groundCollision",
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "lines": [
+            1241,
+            1255
+          ]
+        },
+        {
+          "name": "primitiveCollision",
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "lines": [
+            1257,
+            1341
+          ]
+        }
+      ],
+      "dependsOn": [
+        "node-solver"
+      ]
+    },
+    {
+      "id": "wheel-driveline",
+      "name": "Wheel torque and driving aids",
+      "purpose": "Distribute engine torque, brake the wheels, and apply resulting forces to wheel and chassis nodes.",
+      "paths": [
+        "source/main/physics/ActorForcesEuler.cpp",
+        "source/main/physics/Differentials.cpp",
+        "source/main/physics/ActorSpawner.cpp"
+      ],
+      "functions": [
+        {
+          "name": "CalcDifferentials",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            231,
+            330
+          ]
+        },
+        {
+          "name": "CalcOpenDiff",
+          "path": "source/main/physics/Differentials.cpp",
+          "lines": [
+            69,
+            96
+          ]
+        },
+        {
+          "name": "CalcWheels",
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "lines": [
+            332,
+            559
+          ]
+        },
+        {
+          "name": "ProcessAntiLockBrakes",
+          "path": "source/main/physics/ActorSpawner.cpp",
+          "lines": [
+            5517,
+            5547
+          ]
+        }
+      ],
+      "dependsOn": [
+        "node-solver",
+        "terrain-contact"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "fixed-step-node-integration",
+      "node": "node-solver",
+      "name": "Fixed-step integration of vehicle nodes",
+      "summary": "The chassis and wheels move as a collection of independently loaded masses.",
+      "behavior": "Cap the incoming time slice before applying simulation speed, then divide it into complete fixed steps. A batch that runs keeps its fractional remainder for later. For each movable node, resolve contact forces and update velocity from force over mass, advance position with that velocity, and seed gravity for the next step.",
+      "constants": [
+        {
+          "name": "Physics step length",
+          "value": 0.0005,
+          "unit": "seconds per fixed physics substep",
+          "source": "source/main/physics/SimConstants.h:20"
+        },
+        {
+          "name": "Inverse elapsed-time cap",
+          "value": 20,
+          "unit": "Hz, reciprocal gives a seconds cap before speed scaling per physics batch",
+          "source": "source/main/physics/ActorManager.cpp:1125"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1125
+        },
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1127
+        },
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1130
+        },
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1131
+        },
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1136
+        },
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1254
+        },
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1264
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 48
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1614
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1634
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1636
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1637
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1645
+        }
+      ],
+      "capabilities": [
+        "fixed-timestep",
+        "soft-body-physics"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "beam-spring-force",
+      "node": "chassis-beams",
+      "name": "Axial spring and damper forces",
+      "summary": "Chassis nodes flex while their connecting beams resist motion along the links.",
+      "behavior": "Load the ordinary structural beam’s configured stiffness and damping, with rig defaults as a starting point. For each enabled internal beam, subtract the target length from its measured length and project the nodes’ relative velocity along the link. Combine both signed terms through stiffness and damping, then apply equal and opposite forces along the beam to the attached masses.",
+      "constants": [
+        {
+          "name": "Default structural spring before rig overrides or scaling",
+          "value": 9000000,
+          "unit": "N/m, used in the spring force per 0.5 ms physics substep",
+          "source": "source/main/physics/SimConstants.h:48"
+        },
+        {
+          "name": "Default structural damper before rig overrides or scaling",
+          "value": 12000,
+          "unit": "N·s/m, used in the damping force per 0.5 ms physics substep",
+          "source": "source/main/physics/SimConstants.h:49"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1214
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1217
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1225
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1231
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1317
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1462
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1463
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1464
+        },
+        {
+          "path": "source/main/resources/rig_def_fileformat/RigDef_Parser.cpp",
+          "line": 2903
+        },
+        {
+          "path": "source/main/resources/rig_def_fileformat/RigDef_Parser.cpp",
+          "line": 2904
+        },
+        {
+          "path": "source/main/physics/ActorSpawner.cpp",
+          "line": 5688
+        },
+        {
+          "path": "source/main/physics/ActorSpawner.cpp",
+          "line": 5689
+        }
+      ],
+      "capabilities": [
+        "spring-damper",
+        "soft-body-physics"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "beam-plastic-deformation",
+      "node": "chassis-beams",
+      "name": "Permanent beam deformation under load",
+      "summary": "An overload can bend the chassis permanently even while its beams remain connected.",
+      "behavior": "Regular elastic beams with stiffness can change their target length when compression or tension crosses its yield threshold. Compression shortens the beam and enforces a minimum target length. Tension lengthens it and reduces the remaining break strength. The solver pulls the current force partway back toward the relevant yield threshold.",
+      "constants": [
+        {
+          "name": "Minimum target length after compression",
+          "value": 0.1,
+          "unit": "meters per 0.5 ms physics substep",
+          "source": "source/main/physics/SimConstants.h:55"
+        },
+        {
+          "name": "Yield force correction fraction",
+          "value": 0.5,
+          "unit": "dimensionless fraction of excess force per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:1334"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1322
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1324
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1327
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1330
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1332
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1333
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1334
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1354
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1357
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1359
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1360
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1368
+        }
+      ],
+      "capabilities": [
+        "vehicle-damage",
+        "plastic-deformation"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "beam-break-and-detach",
+      "node": "chassis-beams",
+      "name": "Structural rupture and wheel detachment",
+      "summary": "A failed attachment can disable multiple beams and detach a wheel.",
+      "behavior": "Compare stress magnitude with the beam’s remaining strength after any yield response. When rupture is allowed, clear the force contribution and disable the beam. A broken master detachment group also disables every beam in the same absolute group and marks its assigned wheels detached. Collision-triangle nodes with too few connected beams instead keep the beam active and update its strength.",
+      "constants": [
+        {
+          "name": "Attached beams required to permit rupture at collision node",
+          "value": 3,
+          "unit": "count of active connected beams before rupture per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:1391"
+        },
+        {
+          "name": "Retained beam strength multiplier",
+          "value": 2,
+          "unit": "dimensionless factor on the cached stress threshold per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:1442"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1381
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1391
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1393
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1394
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1395
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1407
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1414
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1428
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1430
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1442
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 367
+        }
+      ],
+      "capabilities": [
+        "vehicle-damage",
+        "part-detachment"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "shock-travel-stops",
+      "node": "suspension-steering",
+      "name": "Suspension bump and droop stops",
+      "summary": "A bounded shock changes response as the suspension runs beyond its nominal travel.",
+      "behavior": "Compare link displacement against the extension and compression bounds based on target length. Once past either bound, use the excess displacement to blend the current spring and damper toward the stop values. Hydraulic shock links use their configured values. Non-hydraulic links in this branch use the global fallback values.",
+      "constants": [
+        {
+          "name": "Fallback stop spring",
+          "value": 9000000,
+          "unit": "N/m, used as the blend target per 0.5 ms physics substep",
+          "source": "source/main/physics/SimConstants.h:48"
+        },
+        {
+          "name": "Fallback stop damper",
+          "value": 12000,
+          "unit": "N·s/m, used as the blend target per 0.5 ms physics substep",
+          "source": "source/main/physics/SimConstants.h:49"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1233
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1238
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1239
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1240
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1241
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1246
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1247
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1250
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1252
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1253
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1256
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 1257
+        }
+      ],
+      "capabilities": [
+        "suspension",
+        "travel-stops"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "active-roll-compensation",
+      "node": "suspension-steering",
+      "name": "Roll correction with active shocks",
+      "summary": "Supported vehicles counter body roll by changing suspension lengths in opposite directions.",
+      "behavior": "Check body roll once per batch and choose a correction direction subject to a small deadband and a cooldown. During substeps, move the correction fraction gradually while it sits within its directional bound. Apply that fraction with opposite signs to the reference lengths of the right and left shocks. A sufficiently large roll interrupts the cooldown.",
+      "constants": [
+        {
+          "name": "Directional correction bound",
+          "value": 0.1,
+          "unit": "dimensionless fraction of reference length, checked per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:566"
+        },
+        {
+          "name": "Correction ramp rate",
+          "value": 0.025,
+          "unit": "fraction of reference length per second, integrated per 0.5 ms physics substep",
+          "source": "source/main/physics/SimConstants.h:67"
+        },
+        {
+          "name": "Roll deadband",
+          "value": 0.01,
+          "unit": "radians, checked on the first 0.5 ms substep of each physics batch",
+          "source": "source/main/physics/ActorForcesEuler.cpp:588"
+        },
+        {
+          "name": "Roll threshold for skipping cooldown",
+          "value": 0.2,
+          "unit": "radians, checked on the first 0.5 ms substep of each physics batch",
+          "source": "source/main/physics/ActorForcesEuler.cpp:584"
+        },
+        {
+          "name": "Correction cooldown",
+          "value": 3,
+          "unit": "seconds, checked on the first 0.5 ms substep of each physics batch",
+          "source": "source/main/physics/ActorForcesEuler.cpp:601"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorManager.cpp",
+          "line": 1264
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 566
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 567
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 572
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 574
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 578
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 580
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 582
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 584
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 588
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 601
+        }
+      ],
+      "capabilities": [
+        "suspension",
+        "roll-feedback"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "hydraulic-steering-links",
+      "node": "suspension-steering",
+      "name": "Steering through adjustable beam links",
+      "summary": "A steering input changes the target length of links that turn the wheel assemblies.",
+      "behavior": "In the analog smoothing path, advance the steering state by a response based on input error, sensitivity, smoothing, and elapsed time. In the speed-coupled path, wheel speed can reduce how fast steering moves toward the command while a floor preserves control. The hydraulic link combines its enabled inputs and delays the result before scaling the reference length.",
+      "constants": [
+        {
+          "name": "Minimum speed-coupled command rate",
+          "value": 1.2,
+          "unit": "normalized steering units per second before recentering, applied per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:645"
+        },
+        {
+          "name": "Base gain of analog steering response",
+          "value": 10,
+          "unit": "per second before smoothing division, applied per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:628"
+        },
+        {
+          "name": "Maximum combined command before averaging",
+          "value": 1,
+          "unit": "dimensionless per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:771"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 621
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 624
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 626
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 627
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 628
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 642
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 645
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 652
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 770
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 784
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 786
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 791
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 802
+        }
+      ],
+      "capabilities": [
+        "steering",
+        "suspension"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "terrain-normal-support",
+      "node": "terrain-contact",
+      "name": "Normal support and penetration response",
+      "summary": "A wheel or chassis node receives a response based on its own position and impact speed.",
+      "behavior": "When the node is below terrain height, look up the local material and sample the surface normal. At solid ground depth, oppose the existing force into the surface. For a node moving into the surface, add a normal response from its inward speed and penetration error, scaled by mass and step length. A positive reaction then supplies the basis for friction.",
+      "constants": [
+        {
+          "name": "Inward-speed weight",
+          "value": 0.8,
+          "unit": "dimensionless per 0.5 ms physics substep",
+          "source": "source/main/physics/collision/Collisions.cpp:1309"
+        },
+        {
+          "name": "Penetration correction weight",
+          "value": 0.2,
+          "unit": "dimensionless per 0.5 ms physics substep",
+          "source": "source/main/physics/collision/Collisions.cpp:1309"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1243
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1246
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1249
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1250
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1260
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1261
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1301
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1304
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1308
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1309
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1311
+        }
+      ],
+      "capabilities": [
+        "terrain-collision",
+        "wheel-contact"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "material-static-sliding-grip",
+      "node": "terrain-contact",
+      "name": "Tire grip changes from sticking to sliding",
+      "summary": "Surface properties and node load determine whether a contact sticks or slides.",
+      "behavior": "Remove the normal components of velocity and applied force to measure slip and lateral load. At low slip with adequate static friction, cancel the applied tangential force and add a smoothed slip correction. Otherwise, use a speed-dependent transition from static toward sliding friction and add a capped speed term. Scale the grip by normal reaction, surface strength, and the node friction coefficient.",
+      "constants": [
+        {
+          "name": "Cap on speed-dependent friction term",
+          "value": 5,
+          "unit": "dimensionless friction contribution per 0.5 ms physics substep",
+          "source": "source/main/physics/collision/Collisions.cpp:1331"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1313
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1314
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1315
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1320
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1321
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1322
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1325
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1326
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1330
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1331
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1332
+        }
+      ],
+      "capabilities": [
+        "tire-grip",
+        "surface-materials"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "soft-terrain-wheel-sink",
+      "node": "terrain-contact",
+      "name": "Soft terrain before solid contact",
+      "summary": "A wheel node can sink into a terrain material and experience drag before reaching firm ground.",
+      "behavior": "When the material has a nonzero solid-ground depth, begin applying velocity-dependent drag as a node enters the surface. Factor in the node’s drag area and add normal buoyancy proportional to penetration and material density. Below the solid depth, also apply ordinary solid contact. Some materials limit the buoyancy response for a node already moving outward.",
+      "constants": [
+        {
+          "name": "Fluid drag onset depth",
+          "value": 0,
+          "unit": "meters measured from the terrain surface per 0.5 ms physics substep",
+          "source": "source/main/physics/collision/Collisions.cpp:1264"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1250
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1264
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1268
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1272
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1289
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1290
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1292
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1297
+        },
+        {
+          "path": "source/main/physics/collision/Collisions.cpp",
+          "line": 1301
+        }
+      ],
+      "capabilities": [
+        "off-road-terrain",
+        "surface-materials"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "open-differential-torque-bias",
+      "node": "wheel-driveline",
+      "name": "Speed-sensitive open differential",
+      "summary": "The simulated open differential changes how drive torque is divided between its outputs.",
+      "behavior": "Use an even split when either output’s absolute speed is at or below the low-speed threshold. Above it, divide one speed magnitude by the combined speed magnitudes and use the resulting fraction and its complement for the two outputs. Clamp the fractions to preserve a share of input torque on both sides.",
+      "constants": [
+        {
+          "name": "Low-speed cutoff",
+          "value": 1,
+          "unit": "m/s of differential input linear wheel speed per 0.5 ms physics substep",
+          "source": "source/main/physics/Differentials.cpp:87"
+        },
+        {
+          "name": "Low-speed split per output",
+          "value": 0.5,
+          "unit": "dimensionless fraction of input torque per 0.5 ms physics substep",
+          "source": "source/main/physics/Differentials.cpp:87"
+        },
+        {
+          "name": "Minimum output share",
+          "value": 0.1,
+          "unit": "dimensionless fraction of input torque per 0.5 ms physics substep",
+          "source": "source/main/physics/Differentials.cpp:94"
+        },
+        {
+          "name": "Maximum output share",
+          "value": 0.9,
+          "unit": "dimensionless fraction of input torque per 0.5 ms physics substep",
+          "source": "source/main/physics/Differentials.cpp:94"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 287
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 288
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 297
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 316
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 319
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 323
+        },
+        {
+          "path": "source/main/physics/Differentials.cpp",
+          "line": 78
+        },
+        {
+          "path": "source/main/physics/Differentials.cpp",
+          "line": 81
+        },
+        {
+          "path": "source/main/physics/Differentials.cpp",
+          "line": 84
+        },
+        {
+          "path": "source/main/physics/Differentials.cpp",
+          "line": 87
+        },
+        {
+          "path": "source/main/physics/Differentials.cpp",
+          "line": 94
+        },
+        {
+          "path": "source/main/physics/Differentials.cpp",
+          "line": 95
+        }
+      ],
+      "capabilities": [
+        "differential",
+        "drive-torque"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "wheel-node-drive-force",
+      "node": "wheel-driveline",
+      "name": "Torque applied to deformable wheel nodes",
+      "summary": "Driving torque acts on the wheel’s current shape.",
+      "behavior": "Divide requested torque over the wheel nodes. For each outer node, determine a radial vector from its corresponding axle endpoint and use the axle cross product to get a tangential direction. Scale the force by inverse radius and apply it to the node. Average projected node velocities relative to their axle endpoints to recover wheel speed.",
+      "constants": [
+        {
+          "name": "Initial wheel speed accumulator",
+          "value": 0,
+          "unit": "m/s before node velocity accumulation per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:449"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 445
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 446
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 449
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 456
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 457
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 459
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 460
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 467
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 468
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 469
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 492
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 493
+        }
+      ],
+      "capabilities": [
+        "wheel-torque",
+        "soft-body-physics"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "wheelspin-traction-control",
+      "node": "wheel-driveline",
+      "name": "Pulsed traction control",
+      "summary": "Traction control cuts drive torque when the wheel outruns the vehicle.",
+      "behavior": "Compare wheel speed with chassis velocity along the vehicle’s forward axis. When the wheel is faster in magnitude and slip exceeds the configured threshold under torque, update the reduction coefficient during the active pulse phase. Use the ratio of chassis speed to wheel speed, raised by the configured response, and soften the resulting cut at low wheel speeds.",
+      "constants": [
+        {
+          "name": "Minimum speed denominator in slip ratio",
+          "value": 1,
+          "unit": "m/s per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:372"
+        },
+        {
+          "name": "Wheel speed at full reduction exponent",
+          "value": 5,
+          "unit": "m/s per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:382"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 335
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 343
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 346
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 370
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 372
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 375
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 377
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 379
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 380
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 382
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 383
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 388
+        }
+      ],
+      "capabilities": [
+        "traction-control",
+        "wheel-slip"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "brake-slip-abs",
+      "node": "wheel-driveline",
+      "name": "Pulsed anti-lock braking",
+      "summary": "The braking aid reduces the service and steering brake request when a wheel slows too far.",
+      "behavior": "Compare the wheel speed magnitude with chassis speed. With ABS enabled, require chassis speed above its minimum, enough slip, and a positive foot or directional brake request. During the active pulse phase, calculate a reduction from wheel speed relative to chassis speed. Apply it to the combined foot and directional requests before adding handbrake and constraining torque to oppose rotation.",
+      "constants": [
+        {
+          "name": "ABS slip activation threshold",
+          "value": 0.25,
+          "unit": "dimensionless relative speed difference per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:417"
+        },
+        {
+          "name": "Minimum possible configured ABS activation speed",
+          "value": 0.5,
+          "unit": "m/s set at vehicle spawn and checked per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorSpawner.cpp:5533"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 336
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 338
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 341
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 394
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 409
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 414
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 417
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 419
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 421
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 422
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 424
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 428
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 432
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 434
+        },
+        {
+          "path": "source/main/physics/ActorSpawner.cpp",
+          "line": 5532
+        },
+        {
+          "path": "source/main/physics/ActorSpawner.cpp",
+          "line": 5533
+        }
+      ],
+      "capabilities": [
+        "anti-lock-braking",
+        "wheel-slip"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    },
+    {
+      "id": "axle-torque-reaction",
+      "node": "wheel-driveline",
+      "name": "Reaction torque loads the chassis",
+      "summary": "Wheel torque can push back through the suspension attachment.",
+      "behavior": "Project the reaction arm onto the plane perpendicular to the axle. Require sufficient projected length, a small enough out-of-plane error, and sufficient wheel torque. Scale the force by torque over arm length and fade it as the projection error grows. Apply opposite forces at the arm node and the nearby attachment.",
+      "constants": [
+        {
+          "name": "Minimum projected arm length",
+          "value": 0.01,
+          "unit": "meters, strict threshold per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:513"
+        },
+        {
+          "name": "Reaction torque scaling",
+          "value": 0.5,
+          "unit": "dimensionless factor before projection-error attenuation per 0.5 ms physics substep",
+          "source": "source/main/physics/ActorForcesEuler.cpp:517"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 508
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 509
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 510
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 511
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 513
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 515
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 517
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 518
+        },
+        {
+          "path": "source/main/physics/ActorForcesEuler.cpp",
+          "line": 519
+        }
+      ],
+      "capabilities": [
+        "reaction-torque",
+        "suspension"
+      ],
+      "tags": [
+        "vehicle",
+        "physics"
+      ]
+    }
+  ]
+}
