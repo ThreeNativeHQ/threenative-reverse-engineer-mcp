@@ -1,0 +1,1187 @@
+{
+  "version": 1,
+  "id": "mariogolf64",
+  "title": "Mario Golf 64",
+  "repo": "https://github.com/monde-lointain/mariogolf64",
+  "sha": "92e1e89d7f2374b13aea5e2da36b68c8b532c753",
+  "nodes": [
+    {
+      "id": "terrain",
+      "name": "Terrain and collision queries",
+      "purpose": "Finds course triangles and the first point of contact along a ball movement segment.",
+      "paths": [
+        "src/course/collision.c",
+        "src/course/terrain.c",
+        "include/course/course_space.h"
+      ],
+      "functions": [
+        {
+          "name": "FindGroundTriangle",
+          "path": "src/course/terrain.c",
+          "lines": [
+            1843,
+            1934
+          ]
+        },
+        {
+          "name": "FindGroundHit",
+          "path": "src/course/collision.c",
+          "lines": [
+            1216,
+            1460
+          ]
+        },
+        {
+          "name": "FindHoleTriangleHit",
+          "path": "src/course/collision.c",
+          "lines": [
+            1985,
+            2197
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "launch",
+      "name": "Club, lie and shot initialization",
+      "purpose": "Combines timing, lie and club behavior into initial ball state and velocity for a stroke or trial.",
+      "paths": [
+        "src/shot/ball_simulation.c",
+        "include/shot/ball_simulation.h",
+        "include/shot/ball_physics.h",
+        "src/shot/club.c",
+        "src/camera/shot_camera.c"
+      ],
+      "functions": [
+        {
+          "name": "GetImpactTimingEntry",
+          "path": "src/shot/ball_simulation.c",
+          "lines": [
+            2221,
+            2247
+          ]
+        },
+        {
+          "name": "LaunchBallSimulation",
+          "path": "src/shot/ball_simulation.c",
+          "lines": [
+            2251,
+            2600
+          ]
+        },
+        {
+          "name": "GetPuttPower",
+          "path": "src/shot/club.c",
+          "lines": [
+            4111,
+            4229
+          ]
+        },
+        {
+          "name": "GetClubPower",
+          "path": "src/shot/club.c",
+          "lines": [
+            4231,
+            4233
+          ]
+        }
+      ],
+      "dependsOn": [
+        "terrain"
+      ]
+    },
+    {
+      "id": "ball-simulation",
+      "name": "Ball flight, bounce and roll",
+      "purpose": "Advances a shot through three-dimensional movement, material contacts, the cup and hazards.",
+      "paths": [
+        "src/shot/ball_simulation.c",
+        "include/shot/ball_simulation.h",
+        "include/shot/ball_physics.h",
+        "include/system/frame_time.h",
+        "include/course/course_space.h",
+        "src/round/turn.c"
+      ],
+      "functions": [
+        {
+          "name": "GetSurfaceTraits",
+          "path": "src/shot/ball_simulation.c",
+          "lines": [
+            190,
+            192
+          ]
+        },
+        {
+          "name": "StepBallSimulation",
+          "path": "src/shot/ball_simulation.c",
+          "lines": [
+            221,
+            2218
+          ]
+        }
+      ],
+      "dependsOn": [
+        "terrain",
+        "launch"
+      ]
+    },
+    {
+      "id": "prediction",
+      "name": "Shot prediction and preview",
+      "purpose": "Runs trial ball states for path bounds, camera framing and the short aim preview.",
+      "paths": [
+        "src/round/turn.c",
+        "src/shot/shot_simulation.c",
+        "include/shot/shot_simulation.h",
+        "src/shot/ball_simulation.c"
+      ],
+      "functions": [
+        {
+          "name": "BuildShotPreview",
+          "path": "src/round/turn.c",
+          "lines": [
+            1958,
+            2088
+          ]
+        },
+        {
+          "name": "SimulateShot",
+          "path": "src/shot/shot_simulation.c",
+          "lines": [
+            24,
+            158
+          ]
+        }
+      ],
+      "dependsOn": [
+        "ball-simulation"
+      ]
+    },
+    {
+      "id": "shot-camera",
+      "name": "Flight camera",
+      "purpose": "Uses flight progress and ball position to place the view and ease the look target.",
+      "paths": [
+        "src/camera/shot_camera.c",
+        "src/round/turn.c"
+      ],
+      "functions": [
+        {
+          "name": "EaseLookAtFlyingBall",
+          "path": "src/camera/shot_camera.c",
+          "lines": [
+            1318,
+            1336
+          ]
+        },
+        {
+          "name": "EaseLookAtBelowBall",
+          "path": "src/camera/shot_camera.c",
+          "lines": [
+            1340,
+            1358
+          ]
+        },
+        {
+          "name": "EaseLookAtPoint",
+          "path": "src/camera/shot_camera.c",
+          "lines": [
+            1362,
+            1378
+          ]
+        },
+        {
+          "name": "EaseCameraPosition",
+          "path": "src/camera/shot_camera.c",
+          "lines": [
+            1399,
+            1408
+          ]
+        },
+        {
+          "name": "UpdateFlightCamera",
+          "path": "src/camera/shot_camera.c",
+          "lines": [
+            2913,
+            3377
+          ]
+        }
+      ],
+      "dependsOn": [
+        "prediction"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "impact-timing-and-lie",
+      "node": "launch",
+      "name": "Impact timing and lie shape the launch",
+      "summary": "The same swing power produces different speed and direction depending on club, lie quality and early or late contact.",
+      "behavior": "Choose an impact-table row using the club and current lie, then index into it with signed contact timing. Severe timing errors use separate early or late results. For a non-putter, scale club speed by swing power and the contact result, then apply a lie-dependent blend between the surface's two power percentages. Timing can also change launch pitch, heading and spin.",
+      "constants": [
+        {
+          "name": "Limit for indexed impact timing",
+          "value": 5,
+          "unit": "signed impact-meter offsets from center, checked once per launch",
+          "source": "include/shot/ball_simulation.h:99"
+        },
+        {
+          "name": "Full swing power",
+          "value": 256,
+          "unit": "integer power units, evaluated once per launch",
+          "source": "include/shot/ball_simulation.h:128"
+        },
+        {
+          "name": "Impact speed change denominator",
+          "value": 128,
+          "unit": "impact-table units for one full speed fraction, used once per launch",
+          "source": "include/shot/ball_physics.h:359"
+        },
+        {
+          "name": "Minimum launch speed",
+          "value": 10,
+          "unit": "course units per nominal 30 Hz simulation frame, assigned once per launch if the calculated speed is nonpositive",
+          "source": "include/shot/ball_physics.h:364"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2338
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2348
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2361
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2381
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2392
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2445
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "timing-input"
+      ],
+      "tags": [
+        "impact",
+        "lie",
+        "mishit"
+      ]
+    },
+    {
+      "id": "slope-and-strike-point",
+      "node": "launch",
+      "name": "Slope and strike-point launch adjustments",
+      "summary": "The ball's strike point and the terrain under the player affect launch loft, horizontal aim and spin.",
+      "behavior": "For a non-putter, adjust launch pitch from the vertical strike offset and the club's offset sensitivity. Adjust speed from the same offset and double that correction for woods before converting it into a multiplier. Apply aim slope to pitch and, on the divided-slope branch, to speed. Across the slope, add part of the signed slope angle to non-putter yaw and use its signed square root contribution for side spin.",
+      "constants": [
+        {
+          "name": "Vertical offset pitch step",
+          "value": 32,
+          "unit": "strike-point units per club offset-pitch increment, used once per launch",
+          "source": "include/shot/ball_physics.h:369"
+        },
+        {
+          "name": "Wood speed correction gain",
+          "value": 2,
+          "unit": "dimensionless multiplier, applied once per launch",
+          "source": "include/shot/ball_physics.h:372"
+        },
+        {
+          "name": "Divided aim-slope scale",
+          "value": 4,
+          "unit": "angle divisor applied once per launch outside the full-slope putt branch",
+          "source": "include/shot/ball_physics.h:376"
+        },
+        {
+          "name": "Cross-slope yaw divisor",
+          "value": 2,
+          "unit": "angle divisor applied once per non-putter launch",
+          "source": "include/shot/ball_physics.h:377"
+        },
+        {
+          "name": "Pre-root cross-slope spin factor",
+          "value": 0.25,
+          "unit": "dimensionless multiplier, applied once per launch",
+          "source": "include/shot/ball_physics.h:378"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2397
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2404
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2413
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2432
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2445
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2473
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "terrain-query"
+      ],
+      "tags": [
+        "slope",
+        "aim",
+        "strike-point"
+      ]
+    },
+    {
+      "id": "putter-distance-control",
+      "node": "launch",
+      "name": "Putt power uses a distance-calibrated lookup",
+      "summary": "A putt starts rolling and selects its initial speed from a mode-specific power curve.",
+      "behavior": "Scale input power to a discrete lookup index and clamp it to the first or last usable entry. The standard lookup comes from a table, while the optional club generation path test-fires putts and narrows the speed using undershoot and overshoot samples. On the course the putter begins in rolling state and adds a small downward velocity component for ground contact.",
+      "constants": [
+        {
+          "name": "Putter power entries per mode",
+          "value": 30,
+          "unit": "lookup entries, indexed once per putt",
+          "source": "src/shot/club.c:59"
+        },
+        {
+          "name": "Full input for power lookup",
+          "value": 256,
+          "unit": "integer power units, evaluated once per putt",
+          "source": "include/shot/ball_simulation.h:128"
+        },
+        {
+          "name": "Putt downward speed offset",
+          "value": "0x106",
+          "unit": "course units per nominal 30 Hz simulation frame, added once on putt launch",
+          "source": "include/shot/ball_simulation.h:162"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/club.c",
+          "line": 4135
+        },
+        {
+          "path": "src/shot/club.c",
+          "line": 4151
+        },
+        {
+          "path": "src/shot/club.c",
+          "line": 4165
+        },
+        {
+          "path": "src/shot/club.c",
+          "line": 4185
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2361
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2512
+        }
+      ],
+      "capabilities": [
+        "ball-physics"
+      ],
+      "tags": [
+        "putting",
+        "power",
+        "roll"
+      ]
+    },
+    {
+      "id": "air-drag-and-wind",
+      "node": "ball-simulation",
+      "name": "Wind and drag change with air speed and altitude",
+      "summary": "Flight eases the ball toward a height-dependent horizontal wind and accelerates it downward.",
+      "behavior": "Compute the three-dimensional speed relative to the stored wind to get a square-root drag coefficient. Apply that coefficient to bring horizontal velocity toward wind scaled by height above the launch point and to damp vertical velocity before adding gravity. The wind scale stays at half strength at or below launch height and increases linearly above it. Dry conditions also reduce the along-shot portion of the wind during initialization.",
+      "constants": [
+        {
+          "name": "Base air drag",
+          "value": 0.004,
+          "unit": "fraction of velocity difference per nominal 30 Hz air update",
+          "source": "include/shot/ball_physics.h:318"
+        },
+        {
+          "name": "Square-root drag factor",
+          "value": 0.0011,
+          "unit": "drag fraction per square root of scaled air speed, applied each nominal 30 Hz air update",
+          "source": "include/shot/ball_physics.h:317"
+        },
+        {
+          "name": "Wind scale at or below launch height",
+          "value": 0.5,
+          "unit": "fraction of stored wind velocity, sampled each nominal 30 Hz air update",
+          "source": "include/shot/ball_physics.h:341"
+        },
+        {
+          "name": "Dry along-shot wind reduction",
+          "value": 0.3,
+          "unit": "fraction of wind projected onto shot heading, applied once at launch",
+          "source": "include/shot/ball_physics.h:401"
+        },
+        {
+          "name": "Ball gravity",
+          "value": 262,
+          "unit": "course units per nominal 30 Hz simulation frame squared",
+          "source": "include/course/course_space.h:57"
+        },
+        {
+          "name": "Nominal game frame rate",
+          "value": 30,
+          "unit": "game frames per second, used in simulation speed units",
+          "source": "include/system/frame_time.h:9"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1978
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2054
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2067
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2533
+        },
+        {
+          "path": "include/shot/ball_simulation.h",
+          "line": 18
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 4484
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "wind"
+      ],
+      "tags": [
+        "flight",
+        "drag",
+        "gravity"
+      ]
+    },
+    {
+      "id": "spin-flight",
+      "node": "ball-simulation",
+      "name": "Side spin bends the shot and axial spin changes lift",
+      "summary": "The ball's two spin components affect different directions of flight and decay at different rates.",
+      "behavior": "Use side spin to push across the horizontal air-relative velocity. Its contribution peaks near the matching relationship between spin magnitude and horizontal air speed, drops as they diverge, and is speed-capped. Rotate the air-relative velocity around the other spin axis to choose a lift direction, then scale the result by spin and cap it relative to air speed. Apply spin decay on the corresponding flight branches.",
+      "constants": [
+        {
+          "name": "Side-spin speed mismatch falloff",
+          "value": 0.8,
+          "unit": "dimensionless factor, applied per nominal 30 Hz air update",
+          "source": "include/shot/ball_physics.h:323"
+        },
+        {
+          "name": "Curve speed cap denominator",
+          "value": 100,
+          "unit": "dimensionless denominator for horizontal air speed, checked each air update",
+          "source": "include/shot/ball_physics.h:325"
+        },
+        {
+          "name": "Lift rotation angle",
+          "value": 88,
+          "unit": "degrees, used each time the lift rotation is rebuilt",
+          "source": "include/shot/ball_physics.h:332"
+        },
+        {
+          "name": "Lift speed cap denominator",
+          "value": 80,
+          "unit": "dimensionless denominator for air speed, checked each eligible air update",
+          "source": "include/shot/ball_physics.h:333"
+        },
+        {
+          "name": "Side-spin retention",
+          "value": 0.995,
+          "unit": "spin fraction, applied per nominal 30 Hz air update",
+          "source": "include/shot/ball_physics.h:337"
+        },
+        {
+          "name": "Axial spin retention",
+          "value": 0.993,
+          "unit": "spin fraction, applied only on eligible lift updates",
+          "source": "include/shot/ball_physics.h:338"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 258
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1991
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2004
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2012
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2022
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2036
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 2051
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "spin"
+      ],
+      "tags": [
+        "curve",
+        "lift",
+        "flight"
+      ]
+    },
+    {
+      "id": "terrain-bounce",
+      "node": "ball-simulation",
+      "name": "Ground bounce uses impact angle and surface properties",
+      "summary": "A ground hit splits velocity across the contact plane and can change to rolling on a quick follow-up landing.",
+      "behavior": "Move the ball to the intersection fraction found along its movement segment. Compute the speed into the surface from its plane normal, then adjust restitution and tangent retention with the surface type and impact speed. Blend horizontal velocity toward the ball's spin velocity within a capped drift. A sufficiently light landing on the simulation step after a bounce switches the ball to rolling. An early hit can give the solver one additional pass, except during the aim preview.",
+      "constants": [
+        {
+          "name": "Early-hit fraction for an extra pass",
+          "value": 0.4,
+          "unit": "fraction, applied at contact during the simulation update",
+          "source": "include/shot/ball_physics.h:134"
+        },
+        {
+          "name": "Maximum ground restitution coefficient",
+          "value": 1.5,
+          "unit": "dimensionless upper clamp on the normal rebound coefficient, applied at ground contact",
+          "source": "include/shot/ball_physics.h:312"
+        },
+        {
+          "name": "Minimum base tangential speed retained",
+          "value": 0.1,
+          "unit": "fraction before the early-bounce modifier, applied at ground contact",
+          "source": "include/shot/ball_physics.h:181"
+        },
+        {
+          "name": "Maximum bounce spin drift fraction",
+          "value": 0.4,
+          "unit": "fraction of normal impact speed, checked at ground contact",
+          "source": "include/shot/ball_physics.h:148"
+        },
+        {
+          "name": "Roll transition speed threshold",
+          "value": 50,
+          "unit": "kilometers per hour, converted to nominal 30 Hz simulation speed units for the contact test",
+          "source": "include/shot/ball_physics.h:178"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/course/collision.c",
+          "line": 1216
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 331
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1309
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1361
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1500
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1582
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1590
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1633
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1653
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "collision"
+      ],
+      "tags": [
+        "bounce",
+        "restitution",
+        "roll-transition"
+      ]
+    },
+    {
+      "id": "surface-roll",
+      "node": "ball-simulation",
+      "name": "Surface grip and slope govern the roll",
+      "summary": "A rolling ball follows the terrain's downhill pull, loses speed according to the surface and resists stopping on strong slopes.",
+      "behavior": "Read the plane under the ball and combine slope pull with a surface-dependent fraction of horizontal velocity retained. Rain reduces this fraction. Slope handling changes for very slow movement, steep terrain or a recently submerged ball. After a minimum roll time, stop an ordinary roll only when horizontal speed and slope pull are both small enough and the terrain is not classed as steep. Leaving contact outside the cup area sends an ordinary rolling ball back into flight.",
+      "constants": [
+        {
+          "name": "Green rolling speed retention",
+          "value": 972,
+          "unit": "thousandths of horizontal speed per nominal 30 Hz rolling update, before modifiers",
+          "source": "src/shot/ball_simulation.c:56"
+        },
+        {
+          "name": "Fairway rolling speed retention",
+          "value": 960,
+          "unit": "thousandths of horizontal speed per nominal 30 Hz rolling update, before modifiers",
+          "source": "src/shot/ball_simulation.c:50"
+        },
+        {
+          "name": "Rain speed-retention factor",
+          "value": 0.993,
+          "unit": "fraction of the surface retention coefficient per nominal 30 Hz rolling update",
+          "source": "include/shot/ball_physics.h:249"
+        },
+        {
+          "name": "Slope pull gain",
+          "value": 0.4,
+          "unit": "fraction of slope-derived velocity change per nominal 30 Hz rolling update",
+          "source": "include/shot/ball_physics.h:278"
+        },
+        {
+          "name": "Minimum rolling age before normal stop",
+          "value": 16,
+          "unit": "rolling simulation frames at nominal 30 Hz, with an extra count on eligible substeps",
+          "source": "include/shot/ball_physics.h:283"
+        },
+        {
+          "name": "Normal stop speed threshold",
+          "value": 30,
+          "unit": "course units per nominal 30 Hz simulation frame, compared per rolling update",
+          "source": "include/shot/ball_physics.h:285"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1677
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1698
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1843
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1850
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1889
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1909
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1935
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "terrain-query"
+      ],
+      "tags": [
+        "rolling",
+        "slope",
+        "surface-grip"
+      ]
+    },
+    {
+      "id": "sand-burial",
+      "node": "ball-simulation",
+      "name": "Steeper bunker landings leave harder lies",
+      "summary": "A ball hitting ordinary bunker sand firmly enough stops at ground height and carries a worsened lie into the next shot.",
+      "behavior": "Check the impact speed along the terrain normal when a flying ball lands in the plain bunker surface. Meeting the higher threshold changes the lie to mostly buried, while meeting only the lower threshold changes it to partially buried. Either burial result snaps the ball to terrain height and stops the simulation. Below both thresholds this branch leaves the lie unburied.",
+      "constants": [
+        {
+          "name": "Partial burial threshold",
+          "value": 50,
+          "unit": "kilometers per hour, converted to nominal 30 Hz simulation speed units for the contact test",
+          "source": "include/shot/ball_physics.h:175"
+        },
+        {
+          "name": "Mostly buried threshold",
+          "value": 9956.353,
+          "unit": "course units per nominal 30 Hz simulation frame, checked once on bunker contact",
+          "source": "include/shot/ball_physics.h:176"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1380
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1455
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1460
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1467
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1476
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "terrain-query"
+      ],
+      "tags": [
+        "bunker",
+        "impact",
+        "lie"
+      ]
+    },
+    {
+      "id": "water-skip",
+      "node": "ball-simulation",
+      "name": "Shallow water impacts can skip",
+      "summary": "A flying ball can bounce over a water hazard if it arrives with enough horizontal speed relative to impact speed.",
+      "behavior": "For a water-surface hole triangle, enter the submerged state if already rolling, if the magnitude of the impact lies at or outside the minimum and maximum bounds, or if it is too large relative to horizontal speed. Otherwise the triangle can reflect the flying ball. The sink branch clears the resolved bounce velocity. Subsequent submerged steps damp velocity and add downward acceleration until the ball reaches ground or passes the stop depth.",
+      "constants": [
+        {
+          "name": "Lower skip impact bound",
+          "value": 3,
+          "unit": "kilometers per hour, converted to nominal 30 Hz simulation speed units on contact",
+          "source": "include/shot/ball_physics.h:128"
+        },
+        {
+          "name": "Upper skip impact bound",
+          "value": 100,
+          "unit": "kilometers per hour, converted to nominal 30 Hz simulation speed units on contact",
+          "source": "include/shot/ball_physics.h:129"
+        },
+        {
+          "name": "Maximum impact-to-horizontal ratio for skip",
+          "value": 0.4,
+          "unit": "dimensionless ratio, checked at water contact",
+          "source": "include/shot/ball_physics.h:130"
+        },
+        {
+          "name": "Submerged velocity retention",
+          "value": 0.7,
+          "unit": "fraction per nominal 30 Hz submerged update",
+          "source": "include/shot/ball_physics.h:227"
+        },
+        {
+          "name": "Submerged stop depth",
+          "value": "0xB400",
+          "unit": "course units below ground-or-water height, checked per submerged update",
+          "source": "include/shot/ball_physics.h:225"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/course/collision.c",
+          "line": 1985
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 839
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1253
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1269
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 1278
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "collision"
+      ],
+      "tags": [
+        "water",
+        "skip",
+        "hazard"
+      ]
+    },
+    {
+      "id": "cup-capture",
+      "node": "ball-simulation",
+      "name": "Cup entry and settling",
+      "summary": "The ball must satisfy position and speed limits to enter the hole, then settle inside it to finish the stroke.",
+      "behavior": "Check the ball's horizontal distance to the cup and its height relative to the opening. A slow enough horizontal approach with limited upward speed enters the cup state. Inside, the radial wall reflects motion and corrects the center back into the cylinder. At the bottom, cancel horizontal speed and rebound vertically against reduced gravity. Mark the shot holed when the resulting vertical motion is downward.",
+      "constants": [
+        {
+          "name": "Cup capture radius",
+          "value": 1228.8,
+          "unit": "course units horizontally, checked each nearby simulation update",
+          "source": "include/shot/ball_physics.h:31"
+        },
+        {
+          "name": "Horizontal entry speed limit",
+          "value": 1075.2,
+          "unit": "course units per nominal 30 Hz simulation frame, checked each nearby simulation update",
+          "source": "include/shot/ball_physics.h:34"
+        },
+        {
+          "name": "Upward entry speed limit",
+          "value": 5,
+          "unit": "kilometers per hour, converted to nominal 30 Hz simulation speed units for the entry test",
+          "source": "include/shot/ball_physics.h:35"
+        },
+        {
+          "name": "Cup gravity divisor",
+          "value": 2,
+          "unit": "divisor of downward acceleration per nominal 30 Hz cup update",
+          "source": "include/shot/ball_simulation.h:30"
+        },
+        {
+          "name": "Cup bottom rebound fraction",
+          "value": 0.5,
+          "unit": "fraction of incoming vertical speed at bottom contact",
+          "source": "include/shot/ball_physics.h:88"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 670
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 676
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 879
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 886
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 934
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 967
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "scoring",
+        "collision"
+      ],
+      "tags": [
+        "cup",
+        "capture",
+        "settling"
+      ]
+    },
+    {
+      "id": "cup-rim-lip-out",
+      "node": "ball-simulation",
+      "name": "Cup-rim pull and lip-out",
+      "summary": "The rim can bend a putt inward or pop it back into the air as it rolls away.",
+      "behavior": "Within a shallow annulus near the opening, damp a rolling ball's horizontal velocity and add an inward impulse shaped by depth in the band and current direction. If a rolling ball crosses outward through the rim band's outer boundary with enough directional alignment, cut its horizontal speed by a clamped speed fraction, add upward velocity and return the ball to flight.",
+      "constants": [
+        {
+          "name": "Rim-pull inner radius",
+          "value": 1075.2,
+          "unit": "course units, checked each nearby simulation update",
+          "source": "include/shot/ball_physics.h:42"
+        },
+        {
+          "name": "Rim-pull outer radius",
+          "value": 1996.7999,
+          "unit": "course units, checked each nearby simulation update",
+          "source": "include/shot/ball_physics.h:43"
+        },
+        {
+          "name": "Rim height tolerance",
+          "value": 614.4,
+          "unit": "course units from the opening, checked each nearby simulation update",
+          "source": "include/shot/ball_physics.h:46"
+        },
+        {
+          "name": "Horizontal retention under rim pull",
+          "value": 0.93,
+          "unit": "fraction per eligible nominal 30 Hz simulation update",
+          "source": "include/shot/ball_physics.h:54"
+        },
+        {
+          "name": "Outward alignment threshold",
+          "value": 0.6,
+          "unit": "dot product of unit headings at the outward crossing",
+          "source": "include/shot/ball_physics.h:64"
+        },
+        {
+          "name": "Lip-out full-retention speed",
+          "value": 2150.4,
+          "unit": "course units per nominal 30 Hz simulation frame, evaluated at the outward crossing",
+          "source": "include/shot/ball_physics.h:67"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 694
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 716
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 739
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 758
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 783
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 798
+        },
+        {
+          "path": "src/shot/ball_simulation.c",
+          "line": 810
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "collision"
+      ],
+      "tags": [
+        "cup",
+        "rim",
+        "lip-out"
+      ]
+    },
+    {
+      "id": "trajectory-preview",
+      "node": "prediction",
+      "name": "Short aim preview and full trial trajectory",
+      "summary": "The aim guide and shot planner reuse the live ball solver with different launch purposes.",
+      "behavior": "The normal aim preview begins at the live ball position, assumes centered impact timing and steps through a limited number of points. Build a 3D guide from the resulting movement segments and end it at the first bounce. A separate trial records positions, contact flags and axis bounds until the ball stops or the safety limit is reached, retaining the finish position and outcome.",
+      "constants": [
+        {
+          "name": "Aim preview step count at initialization",
+          "value": 10,
+          "unit": "simulated steps per preview build",
+          "source": "src/round/turn.c:171"
+        },
+        {
+          "name": "Aim preview step count maximum",
+          "value": 20,
+          "unit": "simulated steps per preview build",
+          "source": "src/round/turn.c:169"
+        },
+        {
+          "name": "Full trial stored path capacity",
+          "value": 900,
+          "unit": "sampled simulation steps per trial",
+          "source": "include/shot/shot_simulation.h:14"
+        },
+        {
+          "name": "Full trial step limit",
+          "value": 1801,
+          "unit": "solver steps per trial, each using nominal 30 Hz simulation units",
+          "source": "include/shot/ball_simulation.h:61"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/round/turn.c",
+          "line": 1968
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 2009
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 2021
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 2036
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 2070
+        },
+        {
+          "path": "src/shot/shot_simulation.c",
+          "line": 69
+        },
+        {
+          "path": "src/shot/shot_simulation.c",
+          "line": 94
+        },
+        {
+          "path": "src/shot/shot_simulation.c",
+          "line": 126
+        },
+        {
+          "path": "src/shot/shot_simulation.c",
+          "line": 134
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "trajectory-preview"
+      ],
+      "tags": [
+        "aim-guide",
+        "prediction",
+        "path"
+      ]
+    },
+    {
+      "id": "ball-tracking-camera",
+      "node": "shot-camera",
+      "name": "Axis-specific camera easing",
+      "summary": "The shot camera tracks changes in ball height more quickly than horizontal shifts.",
+      "behavior": "Convert the simulated ball position into render-world coordinates and ease the aim point toward that position using separate horizontal and vertical fractions. Related camera modes can aim at a vertical offset and stop that easing once landing is active. When easing the camera position, test the distance on each axis independently and leave that coordinate alone inside its dead zone.",
+      "constants": [
+        {
+          "name": "Horizontal look-at easing",
+          "value": 0.2,
+          "unit": "fraction of remaining offset per camera update, nominal 30 Hz during ordinary flight",
+          "source": "src/camera/shot_camera.c:319"
+        },
+        {
+          "name": "Vertical look-at easing",
+          "value": 0.5,
+          "unit": "fraction of remaining offset per camera update, nominal 30 Hz during ordinary flight",
+          "source": "src/camera/shot_camera.c:320"
+        },
+        {
+          "name": "Camera position dead zone",
+          "value": 1,
+          "unit": "render-world unit per axis, checked each camera position update",
+          "source": "src/camera/shot_camera.c:273"
+        },
+        {
+          "name": "Camera position easing",
+          "value": 0.2,
+          "unit": "fraction of remaining offset per eligible camera position update",
+          "source": "src/camera/shot_camera.c:274"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/camera/shot_camera.c",
+          "line": 1318
+        },
+        {
+          "path": "src/camera/shot_camera.c",
+          "line": 1324
+        },
+        {
+          "path": "src/camera/shot_camera.c",
+          "line": 1340
+        },
+        {
+          "path": "src/camera/shot_camera.c",
+          "line": 1389
+        },
+        {
+          "path": "src/camera/shot_camera.c",
+          "line": 1399
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 4484
+        },
+        {
+          "path": "src/round/turn.c",
+          "line": 4513
+        }
+      ],
+      "capabilities": [
+        "camera"
+      ],
+      "tags": [
+        "flight-camera",
+        "easing",
+        "tracking"
+      ]
+    }
+  ]
+}
