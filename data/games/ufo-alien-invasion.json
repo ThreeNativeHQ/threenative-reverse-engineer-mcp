@@ -414,7 +414,7 @@
     {
       "id": "ai",
       "name": "Enemy turn AI",
-      "purpose": "The computer-controlled team: per-actor search over reachable cells, an action score for each cell, hiding and the turn loop that hands one actor per server frame.",
+      "purpose": "The computer-controlled team: per-actor search over reachable cells, an action score for each cell, hiding and the turn loop that runs one actor every 10 server frames.",
       "paths": [
         "src/game/g_ai.cpp"
       ],
@@ -474,7 +474,7 @@
       "node": "actor-state",
       "name": "Time units per soldier per turn",
       "summary": "Each soldier gets a pool of time units at the start of the team turn. Speed raises the pool, and heavy loads and wounds cut it.",
-      "behavior": "At the start of its team turn every living actor receives a fresh time-unit pool, and unused units do not carry over. A dazed actor gets zero for that turn. The pool is a base value times an encumbrance factor, plus a bonus from the speed skill. The bonus is the speed skill times 20 divided by the skill maximum of 100, so a top speed skill adds 20 units. The encumbrance factor drops to 0.7 when the carried weight is above 20 percent of the strength-based limit, and to 0.4 above 50 percent. The result is then multiplied by the wound penalty for time units. Players can reserve units for a reaction shot, an aimed shot or a crouch. A reservation is accepted only when the pool can pay all reserved parts at once. Every action checks usable units, which are the pool minus the reserved units.",
+      "behavior": "At the start of its team turn every living actor receives a fresh time-unit pool, and unused units do not carry over. A dazed actor gets zero for that turn. The pool is a base value times an encumbrance factor, plus a bonus from the speed skill. The bonus is the speed skill times 20 divided by the skill maximum of 100, so a top speed skill adds 20 units. The encumbrance factor drops to 0.7 when the carried weight is above 20 percent of the strength-based limit, and to 0.4 above 50 percent. The result is then multiplied by the wound penalty for time units. Players can reserve units for a reaction shot, an aimed shot or a crouch. A reservation is accepted only when the pool can pay all reserved parts at once. Actions in the actor own turn check usable units, which are the pool minus the reserved units. A reaction shot checks the full remaining pool, so the units reserved for it stay available to it.",
       "constants": [
         {
           "name": "base time units",
@@ -706,7 +706,7 @@
         },
         {
           "path": "src/game/g_move.cpp",
-          "line": 370
+          "line": 367
         },
         {
           "path": "src/game/g_move.cpp",
@@ -732,8 +732,14 @@
       "node": "visibility",
       "name": "Three-ray body visibility",
       "summary": "Seeing another actor means tracing up to three rays from the viewer eye to points down the target body. The number of clear rays gives a visibility fraction.",
-      "behavior": "The viewer traces from its eye position. Smoke between the two actors blocks the view completely. The first test point is at head height on the target, shifted sideways by 7 units across the line of sight. Each next point moves 7 units back across and drops by a fixed step down the body. A standing target has head height 20 units above its origin and its feet at 24 units below. A crouched target has head height 5 units. A dead body uses one point only, 12 units below the origin. For a yes or no check, the first clear ray means visible. For a full check, the count of clear rays maps to a fraction: none gives 0, one gives 0.1, two gives 0.5 and three gives 1. The AI and reaction fire use that fraction as a quick measure of how exposed a target is, so low walls and crouching act as cover.",
+      "behavior": "The viewer traces from its eye position. Smoke between the two actors blocks the view completely, unless they are within 1.5 cells of each other. The first test point is at head height on the target, shifted sideways by 7 units across the line of sight. Each next point moves 7 units back across and drops by a fixed step down the body. A standing target has head height 20 units above its origin and its feet at 24 units below. A crouched target has head height 5 units, and its first test point is 2 units below that. A dead body uses one point only, 12 units below the origin. For a yes or no check, the first clear ray means visible. For a full check, the count of clear rays maps to a fraction: none gives 0, one gives 0.1, two gives 0.5 and three gives 1. The AI and reaction fire use that fraction as a quick measure of how exposed a target is, so low walls and crouching act as cover.",
       "constants": [
+        {
+          "name": "smoke see-through distance",
+          "value": 1.5,
+          "unit": "grid cells",
+          "source": "src/game/g_vis.cpp:69"
+        },
         {
           "name": "standing head height",
           "value": 20,
@@ -1161,7 +1167,7 @@
       "node": "reaction-fire",
       "name": "Reaction fire by time-unit race",
       "summary": "A soldier on reaction fire shoots at a visible enemy once that enemy has spent as many time units as the soldier needs for its own shot.",
-      "behavior": "When a hostile actor comes into clear view of a reaction shooter, the shooter adds it to a target list of at most 10 entries. The entry stores a trigger value: the target current time units minus the time cost of the shooter reaction shot. Clear view means inside spot range and view cone, with a visibility fraction of at least 0.1. Each time the target steps, the server checks every shooter. The shot fires when the target remaining time units drop to the trigger or below. After a reaction shot the trigger moves down by the shot cost, so a fast weapon can fire again later in the same move. Before the target fires its own shot, the server also checks whether that shot cost would pass a trigger. If so, the reaction shots happen first, so quick snap shots can beat a slow aimed shot. The shooter must have reaction fire enabled, a weapon in the reaction hand and enough unreserved time units. All target lists clear at the end of each turn.",
+      "behavior": "When a hostile actor comes into clear view of a reaction shooter, the shooter adds it to a target list of at most 10 entries. The entry stores a trigger value: the target current time units minus the time cost of the shooter reaction shot. Clear view means inside spot range and view cone, with a visibility fraction of at least 0.1. Each time the target steps, the server checks every shooter. The shot fires when the target remaining time units drop to the trigger or below. After a reaction shot the trigger moves down by the shot cost, so a fast weapon can fire again later in the same move. Before the target fires its own shot, the server also checks whether that shot cost would pass a trigger. If so, the reaction shots happen first, so quick snap shots can beat a slow aimed shot. The shooter must have reaction fire enabled, a weapon in the reaction hand and enough remaining time units for the shot, counting the units reserved for reaction fire. Turning reaction fire on reserves the cost of one reaction shot. All target lists clear at the end of each turn.",
       "constants": [
         {
           "name": "maximum targets per shooter",
@@ -1218,13 +1224,19 @@
       "node": "turn-flow",
       "name": "Team turn cycle and turn-start bookkeeping",
       "summary": "Teams act one after another. Ending a turn bleeds wounds, passes control to the next team with living actors and refills that team time units.",
-      "behavior": "Only the active team can act. When a human ends the turn, a short guard of 20 server frames blocks a second end request. In team play every player on the team must end the turn first. At turn end the server clears reaction fire, bleeds the wounds of the team that just acted and drops sight of enemies it no longer sees. It then searches the next team index, wrapping over at most 8 teams, and picks the first one with living actors. The round counter goes up after the last team acts. At the start of the new turn the server updates stun states, gives the team full time units, updates carried weight, resets reaction fire and applies morale. In multiplayer an optional round time limit forces the turn end and sends warnings at fixed times left, starting at 240 seconds.",
+      "behavior": "Only the active team can act. When a human ends the turn, a short guard of 20 server frames, 2 seconds at the 10 Hz server rate, blocks a second end request. In team play every player on the team must end the turn first. At turn end the server clears reaction fire, bleeds the wounds of the team that just acted and drops sight of enemies it no longer sees. It then searches the next team index, wrapping over at most 8 teams, and picks the first one with living actors. The round counter goes up after the last team acts. At the start of the new turn the server updates stun states, gives the team full time units, updates carried weight, clears the shaken state and applies morale. In multiplayer an optional round time limit forces the turn end and sends warnings at fixed times left, starting at 240 seconds.",
       "constants": [
         {
           "name": "end-turn guard",
           "value": 20,
-          "unit": "server frames",
+          "unit": "server frames at 10 Hz, 2 seconds",
           "source": "src/game/g_round.cpp:197"
+        },
+        {
+          "name": "server frame length",
+          "value": 0.1,
+          "unit": "seconds per server frame",
+          "source": "src/game/g_local.h:55"
         },
         {
           "name": "team slots",
@@ -1269,7 +1281,7 @@
       "node": "turn-flow",
       "name": "Morale, shaken, panic and rage",
       "summary": "Seeing hits and deaths lowers morale. At its own turn start a low-morale soldier can be shaken, panic and drop weapons, or rage.",
-      "behavior": "Shots, wounds and deaths lower the morale of nearby actors. The effect halves for every 120 world units of distance from the victim or the attacker, and a random factor of plus or minus 30 percent applies. At the start of its team turn each human-type actor checks its morale. At 30 or below it either panics or rages. The ratio of morale to that threshold is compared with a random draw times a rage factor of 0.6. A higher ratio means panic and a lower one means rage. A panicked actor that is also insane drops the items in its hands and stops reaction fire. Between 30 and 50 the actor is shaken and is forced onto reaction fire. Panic and rage can end on later turns. Each turn morale regains about 15 points, with the same random factor, up to a cap of 100 plus 150 times the mind skill over 100, and never above 255.",
+      "behavior": "Shots, wounds and deaths lower the morale of nearby actors. The effect halves for every 120 world units of distance from the victim or the attacker, and a random factor of plus or minus 30 percent applies. At the start of its team turn each one-cell actor that is not a robot checks its morale, aliens included. At 30 or below it either panics or rages. The ratio of morale to that threshold is compared with a random draw times a rage factor of 0.6. A higher ratio means panic and a lower one means rage. A panicked actor that is also insane drops the items in its hands and stops reaction fire. Between 30 and 50 the actor is shaken and is forced onto reaction fire. Panic and rage can end on later turns. Each turn morale regains about 15 points, with the same random factor, up to a cap of 100 plus 150 times the mind skill over 100, and never above 255.",
       "constants": [
         {
           "name": "panic threshold",
@@ -1388,7 +1400,7 @@
       "node": "actor-state",
       "name": "Inventory moves and reloads cost time units",
       "summary": "Moving an item between containers costs the out cost of the source plus the in cost of the target. Reloading costs a weapon-specific amount.",
-      "behavior": "Each inventory container has an in cost and an out cost in time units. Hands cost 1 to put into and 0 to take out of. The backpack costs 5 each way. The belt and the holster cost 2 in and 1 out. The floor costs 1 in and 2 out, so picking up an item is slow and dropping it is quick. Armour and implants cost 200, which blocks changes during battle. A move is refused when the actor lacks the usable time units. Reloading charges the weapon reload cost, for example 12 for the assault rifle. The AI adds the move cost of drawing a grenade to its attack plan.",
+      "behavior": "Each inventory container has an in cost and an out cost in time units. Hands cost 1 to put into and 0 to take out of. The backpack costs 5 each way. The belt and the holster cost 2 in and 1 out. The floor costs 1 in and 2 out, so picking up an item is slow and dropping it is quick. Armour and implants cost 200, which blocks changes during battle. A move is refused when the actor lacks the usable time units. Reloading takes the ammo from the container with the lowest out cost. It charges that out cost, the in cost of the weapon hand and the weapon reload time, for example 12 for the assault rifle. A move inside one container costs half, and a move on the floor is free. The AI adds the move cost of drawing a grenade to its attack plan.",
       "constants": [
         {
           "name": "hand in cost",
@@ -1453,6 +1465,14 @@
         {
           "path": "src/game/g_actor.cpp",
           "line": 714
+        },
+        {
+          "path": "src/game/inventory.cpp",
+          "line": 250
+        },
+        {
+          "path": "src/game/inventory.cpp",
+          "line": 358
         }
       ],
       "capabilities": [
@@ -1471,8 +1491,20 @@
       "node": "ai",
       "name": "Enemy turn: score every reachable cell",
       "summary": "Each computer actor scores every cell it can reach this turn for damage, hiding and closing in, then moves to the best cell and acts there.",
-      "behavior": "The AI team acts one actor per server frame, in a fixed order, until no actor spends time units. Then it ends its turn. For each actor it searches cells within a radius of its time units plus one, divided by the straight step cost. For each cell it subtracts the walk cost from the usable units. It then finds the best fire mode against each visible hostile and estimates damage with mock shots. The score adds expected damage. A cell where no enemy can see the actor adds 60 for hiding, plus 20 and 20 more when it also has a target. Otherwise the AI rewards short walks to a firing spot and looks for a hiding cell to retreat to after the shot. A target adds up to 20 for being close, falling off linearly to zero at 1200 world units. Without a target the actor wanders with a random bonus of up to 10. Each team mate within 128 units costs 100, so the group spreads out. Dangerous cells such as fire cost 500. A raging actor drops hiding and scores 40 per shot. The AI looks for cover when an enemy can see it or has a line of fire on it, and either its morale is not above 85 or that enemy weapon could deal a third of its hit points.",
+      "behavior": "The AI runs once every 10 server frames, which is once per second at the 10 Hz server rate. Each run handles one actor, in a fixed order, until no actor spends time units. Then it ends its turn. For each actor it searches cells within a radius of its time units plus one, divided by the straight step cost. For each cell it subtracts the walk cost from the usable units. It then finds the best fire mode against each visible hostile and estimates damage with mock shots. The score adds expected damage. A cell where no enemy can see the actor adds 60 for hiding, plus 20 and 20 more when it also has a target. Otherwise the AI rewards short walks to a firing spot and looks for a hiding cell to retreat to after the shot. A target adds up to 20 for being close, falling off linearly to zero at 1200 world units. Without a target the actor wanders with a random bonus of up to 10. Each team mate within 128 units costs 100, so the group spreads out. Dangerous cells such as fire cost 500. A raging actor drops hiding and scores 40 per shot. The AI looks for cover when an enemy can see it or has a line of fire on it, and either its morale is not above 85 or that enemy weapon could deal a third of its hit points.",
       "constants": [
+        {
+          "name": "AI run interval",
+          "value": 10,
+          "unit": "server frames at 10 Hz",
+          "source": "src/game/g_ai.cpp:1716"
+        },
+        {
+          "name": "server frame length",
+          "value": 0.1,
+          "unit": "seconds per server frame",
+          "source": "src/game/g_local.h:55"
+        },
         {
           "name": "hiding bonus",
           "value": 60,
