@@ -1,0 +1,1060 @@
+{
+  "version": 1,
+  "id": "gameplayfootball",
+  "title": "Gameplay Football",
+  "repo": "https://github.com/BazkieBumpercar/GameplayFootball",
+  "sha": "2387eae9ccef1ad1f2144e1acce01893d273aeb6",
+  "nodes": [
+    {
+      "id": "ball",
+      "name": "Ball simulation",
+      "purpose": "Advance the match ball in three dimensions and produce future positions for player decisions.",
+      "paths": [
+        "src/onthepitch/ball.cpp",
+        "src/onthepitch/ball.hpp",
+        "src/gamedefines.hpp"
+      ],
+      "functions": [
+        {
+          "name": "CalculatePrediction",
+          "path": "src/onthepitch/ball.cpp",
+          "lines": [
+            137,
+            531
+          ]
+        },
+        {
+          "name": "Process",
+          "path": "src/onthepitch/ball.cpp",
+          "lines": [
+            556,
+            579
+          ]
+        },
+        {
+          "name": "GetAveragePosition",
+          "path": "src/onthepitch/ball.cpp",
+          "lines": [
+            533,
+            545
+          ]
+        },
+        {
+          "name": "Predict",
+          "path": "src/onthepitch/ball.hpp",
+          "lines": [
+            38,
+            44
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "shape",
+      "name": "Team shape and marking",
+      "purpose": "Reposition the formation and allocate defensive coverage as possession and field position change.",
+      "paths": [
+        "src/onthepitch/team.cpp",
+        "src/onthepitch/teamAIcontroller.cpp"
+      ],
+      "functions": [
+        {
+          "name": "GetAdaptedFormationPosition",
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "lines": [
+            277,
+            411
+          ]
+        },
+        {
+          "name": "CalculateDynamicRoles",
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "lines": [
+            413,
+            510
+          ]
+        },
+        {
+          "name": "CalculateMarkingQuality",
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "lines": [
+            512,
+            568
+          ]
+        },
+        {
+          "name": "CalculateManMarking",
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "lines": [
+            570,
+            623
+          ]
+        },
+        {
+          "name": "ApplyOffsideTrap",
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "lines": [
+            625,
+            651
+          ]
+        }
+      ],
+      "dependsOn": [
+        "ball"
+      ]
+    },
+    {
+      "id": "passing",
+      "name": "Pass decisions and assistance",
+      "purpose": "Choose a receiver and trajectory, then blend guided and manual kick intent.",
+      "paths": [
+        "src/onthepitch/player/controller/elizacontroller.cpp",
+        "src/onthepitch/AIsupport/AIfunctions.cpp"
+      ],
+      "functions": [
+        {
+          "name": "GetOnTheBallCommands",
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "lines": [
+            796,
+            960
+          ]
+        },
+        {
+          "name": "_GetPassingOdds",
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "lines": [
+            1008,
+            1018
+          ]
+        },
+        {
+          "name": "_GetPassingOdds",
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "lines": [
+            1020,
+            1060
+          ]
+        },
+        {
+          "name": "AI_GetPass",
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "lines": [
+            1076,
+            1205
+          ]
+        }
+      ],
+      "dependsOn": [
+        "ball",
+        "shape"
+      ]
+    },
+    {
+      "id": "tackling",
+      "name": "Slide decisions and ball contact",
+      "purpose": "Select slide challenges and produce the resulting animated ball deflection.",
+      "paths": [
+        "src/onthepitch/player/controller/playercontroller.cpp",
+        "src/onthepitch/player/humanoid/humanoid.cpp"
+      ],
+      "functions": [
+        {
+          "name": "_SlidingCommand",
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "lines": [
+            377,
+            402
+          ]
+        },
+        {
+          "name": "Process",
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "lines": [
+            79,
+            756
+          ]
+        }
+      ],
+      "dependsOn": [
+        "ball",
+        "shape"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "ball-flight",
+      "node": "ball",
+      "name": "Gravity and quadratic air drag",
+      "summary": "Integrate a free ball and sample its future path on the same fixed time grid.",
+      "behavior": "The predictor applies gravity to vertical velocity, subtracts a speed-squared term along the full three-dimensional velocity, then advances the ball. It evaluates a rolling array of future positions, while the live simulation commits the first future position and the corresponding momentum and orientation. Callers can look up intervening times at the lower sample index.",
+      "constants": [
+        {
+          "name": "Prediction step",
+          "value": 0.01,
+          "unit": "seconds per simulation step",
+          "source": "src/onthepitch/ball.cpp:159"
+        },
+        {
+          "name": "Prediction array span",
+          "value": 3000,
+          "unit": "milliseconds in the sample buffer at a 10 ms step",
+          "source": "src/gamedefines.hpp:56"
+        },
+        {
+          "name": "Gravity",
+          "value": -9.81,
+          "unit": "metres per second squared at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:28"
+        },
+        {
+          "name": "Quadratic drag",
+          "value": 0.015,
+          "unit": "inverse metres at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:25"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 159
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 175
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 181
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 500
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 521
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 565
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 569
+        },
+        {
+          "path": "src/onthepitch/ball.hpp",
+          "line": 41
+        }
+      ],
+      "capabilities": [
+        "ball prediction",
+        "projectile physics"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "ball"
+      ]
+    },
+    {
+      "id": "turf-contact",
+      "node": "ball",
+      "name": "Turf rebound and rolling drag",
+      "summary": "Use a velocity-dependent rebound and a shallow contact zone above the ground.",
+      "behavior": "If the center sinks below the ball radius, clamp its height and reverse a downward vertical velocity. Scale the rebound then subtract a fixed speed decrement so low bounces can settle. In the grass band above that height, fade both the quadratic and linear parts of horizontal drag by ball clearance.",
+      "constants": [
+        {
+          "name": "Ball radius at ground contact",
+          "value": 0.11,
+          "unit": "metres at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:194"
+        },
+        {
+          "name": "Rebound velocity multiplier",
+          "value": 0.62,
+          "unit": "ratio applied once per downward impact at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:23"
+        },
+        {
+          "name": "Extra rebound speed loss",
+          "value": 0.06,
+          "unit": "metres per second removed once per downward impact at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:24"
+        },
+        {
+          "name": "Grass contact thickness",
+          "value": 0.025,
+          "unit": "metres at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:29"
+        },
+        {
+          "name": "Quadratic turf drag",
+          "value": 0.04,
+          "unit": "inverse metres at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:26"
+        },
+        {
+          "name": "Linear turf deceleration",
+          "value": 1.6,
+          "unit": "metres per second squared at full grass influence at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:27"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 185
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 194
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 197
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 207
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 215
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 218
+        }
+      ],
+      "capabilities": [
+        "ball physics",
+        "ground contact"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "bounce"
+      ]
+    },
+    {
+      "id": "ball-spin",
+      "node": "ball",
+      "name": "Spin transfer and airborne swerve",
+      "summary": "Make turf contact trade forward motion for spin and make spin bend the trajectory.",
+      "behavior": "Near the grass, the simulation steers spin toward the rotation of a rolling sphere and blends horizontal ball velocity toward the surface velocity implied by existing spin. A stronger ground impact increases that blend for the impact step. Swerve adds a cross-product acceleration whose magnitude varies with a sine-shaped curve in ball speed.",
+      "constants": [
+        {
+          "name": "Base spin-to-translation blend",
+          "value": 0.01,
+          "unit": "ratio per 10 ms prediction step at full grass influence",
+          "source": "src/onthepitch/ball.cpp:460"
+        },
+        {
+          "name": "Additional impact blend scale",
+          "value": 0.5,
+          "unit": "ratio per unit of normalized impact factor at the 10 ms impact step",
+          "source": "src/onthepitch/ball.cpp:466"
+        },
+        {
+          "name": "Swerve curve upper speed",
+          "value": 70,
+          "unit": "metres per second at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:486"
+        },
+        {
+          "name": "Swerve curve exponent",
+          "value": 2.6,
+          "unit": "dimensionless exponent at a 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:489"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 430
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 445
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 456
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 469
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 486
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 492
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 494
+        }
+      ],
+      "capabilities": [
+        "ball spin",
+        "curved shots"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "physics"
+      ]
+    },
+    {
+      "id": "goal-frame",
+      "node": "ball",
+      "name": "Goalpost and crossbar rebound",
+      "summary": "Resolve overlap against the goal frame and shape shot deflections.",
+      "behavior": "For each sweep, goal-frame tests run on the first prediction step. A post hit pushes the ball outside the combined radii and redirects the horizontal velocity away from the post while preserving vertical speed. Crossbar contact instead resolves the length and height axes and preserves velocity across the goal mouth.",
+      "constants": [
+        {
+          "name": "Frame radius",
+          "value": 0.07,
+          "unit": "metres at the first 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:231"
+        },
+        {
+          "name": "Frame deflection speed retention",
+          "value": 0.8,
+          "unit": "ratio applied once on contact at the first 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:229"
+        },
+        {
+          "name": "Outward direction weight",
+          "value": 1.1,
+          "unit": "dimensionless direction weight on contact at the first 10 ms prediction step",
+          "source": "src/onthepitch/ball.cpp:289"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 238
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 245
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 289
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 295
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 318
+        }
+      ],
+      "capabilities": [
+        "goal frame collision",
+        "ball rebound"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "collision"
+      ]
+    },
+    {
+      "id": "formation-focus",
+      "node": "shape",
+      "name": "Possession-sensitive formation shape",
+      "summary": "Move a formation toward the ball while retaining the responsibilities of individual roles.",
+      "behavior": "Select the player’s static or dynamic role and blend attack and defense settings using possession. Team depth and width determine the available rectangle. The ball’s longitudinal and lateral position are averaged over separate history windows, both shortened for players near the designated possession player. Individual roles can also lean toward local play and the midfield.",
+      "constants": [
+        {
+          "name": "Maximum urgency distance",
+          "value": 2,
+          "unit": "metres at a formation target query",
+          "source": "src/onthepitch/teamAIcontroller.cpp:288"
+        },
+        {
+          "name": "Minimum urgency distance",
+          "value": 30,
+          "unit": "metres at a formation target query",
+          "source": "src/onthepitch/teamAIcontroller.cpp:288"
+        },
+        {
+          "name": "Base longitudinal averaging window",
+          "value": 3500,
+          "unit": "milliseconds of ball history sampled in 10 ms steps",
+          "source": "src/onthepitch/teamAIcontroller.cpp:289"
+        },
+        {
+          "name": "Base lateral averaging window",
+          "value": 4000,
+          "unit": "milliseconds of ball history sampled in 10 ms steps",
+          "source": "src/onthepitch/teamAIcontroller.cpp:290"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 284
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 288
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 313
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 356
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 376
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 405
+        },
+        {
+          "path": "src/onthepitch/ball.cpp",
+          "line": 540
+        }
+      ],
+      "capabilities": [
+        "team ai",
+        "tactical formation"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "positioning"
+      ]
+    },
+    {
+      "id": "dynamic-roles",
+      "node": "shape",
+      "name": "Dynamic formation-slot assignment",
+      "summary": "Reassign outfield responsibilities to shorten recovery runs after players move away from their original positions.",
+      "behavior": "Build a matrix of distances between projected player positions and adapted formation targets, then find a minimum-cost assignment. Try a series of distance limits so the solver prefers matchings without an especially long single assignment. The accepted result gives each player the corresponding dynamic formation entry.",
+      "constants": [
+        {
+          "name": "Role assignment interval",
+          "value": 400,
+          "unit": "milliseconds on the match simulation clock",
+          "source": "src/onthepitch/team.cpp:341"
+        },
+        {
+          "name": "Position projection",
+          "value": 0.5,
+          "unit": "seconds of movement projected per role assignment",
+          "source": "src/onthepitch/teamAIcontroller.cpp:457"
+        },
+        {
+          "name": "Over-limit assignment cost",
+          "value": 50000,
+          "unit": "integer cost units per role assignment",
+          "source": "src/onthepitch/teamAIcontroller.cpp:461"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/team.cpp",
+          "line": 338
+        },
+        {
+          "path": "src/onthepitch/team.cpp",
+          "line": 341
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 445
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 457
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 478
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 485
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 492
+        }
+      ],
+      "capabilities": [
+        "team ai",
+        "role assignment"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "formation"
+      ]
+    },
+    {
+      "id": "man-marking",
+      "node": "shape",
+      "name": "Threat-ranked man marking",
+      "summary": "Assign separate outfield defenders to the most threatening opponents.",
+      "behavior": "Clear previous assignments, then process opponents in threat order. Score each eligible teammate using the opponent’s placement against a goal-relative line, a penalty for an opponent already past that line, and ordinary distance. Remove each chosen teammate from the available pool to avoid duplicate assignments.",
+      "constants": [
+        {
+          "name": "Marking refresh interval",
+          "value": 400,
+          "unit": "milliseconds on the match simulation clock",
+          "source": "src/onthepitch/team.cpp:346"
+        },
+        {
+          "name": "Maximum marked opponents",
+          "value": 3,
+          "unit": "opponents per marking refresh",
+          "source": "src/onthepitch/teamAIcontroller.cpp:574"
+        },
+        {
+          "name": "Position projection",
+          "value": 0.1,
+          "unit": "seconds of movement projected per marking score",
+          "source": "src/onthepitch/teamAIcontroller.cpp:516"
+        },
+        {
+          "name": "Penalty multiplier for opponent past the line",
+          "value": 0.6,
+          "unit": "ratio per marking score",
+          "source": "src/onthepitch/teamAIcontroller.cpp:551"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/team.cpp",
+          "line": 346
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 522
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 546
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 555
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 583
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 602
+        },
+        {
+          "path": "src/onthepitch/teamAIcontroller.cpp",
+          "line": 617
+        }
+      ],
+      "capabilities": [
+        "team ai",
+        "man marking"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "defense"
+      ]
+    },
+    {
+      "id": "pass-selection",
+      "node": "passing",
+      "name": "Tactical pass selection",
+      "summary": "Require a receiver to improve the team’s situation and a kick variant to have a viable lane.",
+      "behavior": "Compare the ball carrier’s positioning score with each teammate’s forward progress and available space. For a teammate who improves the tactical score, test short, long and lofted passes and keep the best option. Accept a candidate only if it clears the pass-safety and total-rating gates. Both gates ease as possession extends, while a difficult first touch reduces the final score.",
+      "constants": [
+        {
+          "name": "Possession easing window",
+          "value": 5000,
+          "unit": "milliseconds of possession evaluated per decision",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:808"
+        },
+        {
+          "name": "Role-scaled tactical improvement coefficient",
+          "value": 0.06,
+          "unit": "normalized rating per decision",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:816"
+        },
+        {
+          "name": "Base total-rating floor",
+          "value": 0.1,
+          "unit": "normalized rating per decision before possession easing",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:826"
+        },
+        {
+          "name": "Goalkeeper tactical multiplier",
+          "value": 0.7,
+          "unit": "ratio per candidate evaluation",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:866"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 799
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 811
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 821
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 872
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 877
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 891
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 897
+        }
+      ],
+      "capabilities": [
+        "team ai",
+        "pass selection"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "passing"
+      ]
+    },
+    {
+      "id": "pass-interceptions",
+      "node": "passing",
+      "name": "Pass-lane interception estimate",
+      "summary": "Compare when the ball and opponents can reach useful points along a projected kick.",
+      "behavior": "Lead the receiver using current movement and project each defender onto the line from the anticipated start to the receiver. For each relevant defender, compare a sprint-based arrival estimate with ball arrival, then accumulate danger. Lofted passes skip the middle corridor, incur a trapping delay near the destination and have a baseline danger cost.",
+      "constants": [
+        {
+          "name": "Receiver lead-time cap",
+          "value": 0.5,
+          "unit": "seconds of projected movement per evaluation",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:1014"
+        },
+        {
+          "name": "Minimum lofted pass distance",
+          "value": 10,
+          "unit": "metres checked per evaluation",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:1011"
+        },
+        {
+          "name": "Late lofted-ball trapping penalty",
+          "value": 2.5,
+          "unit": "seconds added to the ball arrival estimate per applicable evaluation",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:1045"
+        },
+        {
+          "name": "Lofted-pass baseline danger",
+          "value": 0.4,
+          "unit": "seconds of accumulated risk before normalization per evaluation",
+          "source": "src/onthepitch/player/controller/elizacontroller.cpp:1054"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1014
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1024
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1034
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1037
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1042
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1046
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1049
+        },
+        {
+          "path": "src/onthepitch/player/controller/elizacontroller.cpp",
+          "line": 1056
+        }
+      ],
+      "capabilities": [
+        "pass interception",
+        "team ai"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "passing"
+      ]
+    },
+    {
+      "id": "pass-assist",
+      "node": "passing",
+      "name": "Blended direction and power assistance",
+      "summary": "Guide kicks toward moving teammates while retaining separate control over aim and distance.",
+      "behavior": "Find the receiver whose projected position best matches both the angle and range of the manually indicated target. Reduce guidance when the two targets diverge and increase close-range help with power. Blend direction and distance separately before converting the target offset to the kick’s direction and power. A forced receiver gets full guidance and is led by movement.",
+      "constants": [
+        {
+          "name": "Manual range per normalized power",
+          "value": 60,
+          "unit": "metres per unit of input power at pass calculation",
+          "source": "src/onthepitch/AIsupport/AIfunctions.cpp:1100"
+        },
+        {
+          "name": "Guidance fade distance",
+          "value": 50,
+          "unit": "metres of manual and assisted target separation at pass calculation",
+          "source": "src/onthepitch/AIsupport/AIfunctions.cpp:1171"
+        },
+        {
+          "name": "Close-range bonus falloff",
+          "value": 12,
+          "unit": "metres from kicker to guided target at pass calculation",
+          "source": "src/onthepitch/AIsupport/AIfunctions.cpp:1174"
+        },
+        {
+          "name": "Long-pass forward lead",
+          "value": 0.2,
+          "unit": "ratio of blended target distance at pass calculation",
+          "source": "src/onthepitch/AIsupport/AIfunctions.cpp:1195"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1100
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1123
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1143
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1145
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1166
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1172
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1186
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1199
+        },
+        {
+          "path": "src/onthepitch/AIsupport/AIfunctions.cpp",
+          "line": 1204
+        }
+      ],
+      "capabilities": [
+        "aim assistance",
+        "passing controls"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "input"
+      ]
+    },
+    {
+      "id": "slide-timing",
+      "node": "tackling",
+      "name": "AI slide-tackle window",
+      "summary": "Let computer teams challenge a reachable predicted ball and interrupt imminent shots.",
+      "behavior": "Only fully computer-controlled teams enter this slide path. Require an unretained ball, favorable duel odds and a possession advantage for the opponent. Check projected ball distance and the opponent’s time to reach it. A currently winding-up shot permits a wider challenge window. Aim the slide using the projected ball and opponent movement.",
+      "constants": [
+        {
+          "name": "Minimum duel likelihood",
+          "value": 0.7,
+          "unit": "normalized likelihood checked per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:380"
+        },
+        {
+          "name": "Mental snapshot delay",
+          "value": 20,
+          "unit": "milliseconds of match history queried per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:384"
+        },
+        {
+          "name": "Ball projection",
+          "value": 200,
+          "unit": "milliseconds ahead of the mental snapshot per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:384"
+        },
+        {
+          "name": "Ordinary slide inner distance",
+          "value": 0.7,
+          "unit": "metres checked per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:389"
+        },
+        {
+          "name": "Ordinary slide outer distance",
+          "value": 1.6,
+          "unit": "metres checked per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:389"
+        },
+        {
+          "name": "Ordinary opponent arrival threshold",
+          "value": 260,
+          "unit": "milliseconds checked per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:389"
+        },
+        {
+          "name": "Pending-shot outer distance",
+          "value": 1.8,
+          "unit": "metres checked per AI decision",
+          "source": "src/onthepitch/player/controller/playercontroller.cpp:389"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "line": 378
+        },
+        {
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "line": 382
+        },
+        {
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "line": 384
+        },
+        {
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "line": 389
+        },
+        {
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "line": 395
+        },
+        {
+          "path": "src/onthepitch/player/controller/playercontroller.cpp",
+          "line": 396
+        }
+      ],
+      "capabilities": [
+        "slide tackle",
+        "team ai"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "defense"
+      ]
+    },
+    {
+      "id": "slide-deflection",
+      "node": "tackling",
+      "name": "Animated slide deflection",
+      "summary": "Turn a successful slide contact into a lifted loose ball.",
+      "behavior": "Rotate the animation’s local touch direction by the player’s heading, scale it and subtract a portion of the current ball velocity. Add upward speed, blend the result with the current ball velocity according to contact quality, and register the touch as accidental.",
+      "constants": [
+        {
+          "name": "Animated deflection speed scale",
+          "value": 6,
+          "unit": "metres per second per unit of animated direction at the tackle contact event",
+          "source": "src/onthepitch/player/humanoid/humanoid.cpp:618"
+        },
+        {
+          "name": "Incoming velocity coefficient",
+          "value": -0.28,
+          "unit": "ratio applied at the tackle contact event",
+          "source": "src/onthepitch/player/humanoid/humanoid.cpp:618"
+        },
+        {
+          "name": "Vertical kick contribution",
+          "value": 6,
+          "unit": "metres per second added at the tackle contact event",
+          "source": "src/onthepitch/player/humanoid/humanoid.cpp:619"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "line": 616
+        },
+        {
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "line": 617
+        },
+        {
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "line": 619
+        },
+        {
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "line": 621
+        },
+        {
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "line": 624
+        },
+        {
+          "path": "src/onthepitch/player/humanoid/humanoid.cpp",
+          "line": 626
+        }
+      ],
+      "capabilities": [
+        "slide tackle",
+        "ball deflection"
+      ],
+      "tags": [
+        "sports",
+        "football",
+        "contact"
+      ]
+    }
+  ]
+}
