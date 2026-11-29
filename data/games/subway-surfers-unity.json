@@ -1,0 +1,944 @@
+{
+  "version": 1,
+  "id": "subway-surfers-unity",
+  "title": "Subway Surfers Clone (Unity)",
+  "repo": "https://github.com/btuhany/SubwaySurfersClone-Unity",
+  "sha": "f0fa61420f1585a8cac6bfb331ce8ad66460794f",
+  "nodes": [
+    {
+      "id": "lane-control",
+      "name": "Lane control and roll",
+      "purpose": "Turns input events into smoothed lane changes, a short roll with a halved collider and a grounded jump, and reacts to obstacle contacts",
+      "paths": [
+        "Scripts/PlayerController.cs",
+        "Scripts/InputReader.cs"
+      ],
+      "functions": [
+        {
+          "name": "HandleOnGoLeftEvent",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            114,
+            143
+          ]
+        },
+        {
+          "name": "HandleOnGoRightEvent",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            144,
+            174
+          ]
+        },
+        {
+          "name": "HandleOnRollEvent",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            175,
+            186
+          ]
+        },
+        {
+          "name": "HandleOnJumpEvent",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            187,
+            194
+          ]
+        },
+        {
+          "name": "HandleBumping",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            211,
+            239
+          ]
+        },
+        {
+          "name": "MoveOnRightAxis",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            269,
+            290
+          ]
+        },
+        {
+          "name": "RollCooldown",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            309,
+            316
+          ]
+        },
+        {
+          "name": "OnControllerColliderHit",
+          "path": "Scripts/PlayerController.cs",
+          "lines": [
+            323,
+            351
+          ]
+        }
+      ],
+      "dependsOn": [
+        "run-physics",
+        "run-state"
+      ]
+    },
+    {
+      "id": "run-physics",
+      "name": "Run physics",
+      "purpose": "Applies gravity with separate fall and air-roll scales, a velocity-based jump and the constant forward run speed",
+      "paths": [
+        "Scripts/ForceReceiver.cs"
+      ],
+      "functions": [
+        {
+          "name": "Update",
+          "path": "Scripts/ForceReceiver.cs",
+          "lines": [
+            46,
+            90
+          ]
+        },
+        {
+          "name": "Jump",
+          "path": "Scripts/ForceReceiver.cs",
+          "lines": [
+            96,
+            100
+          ]
+        },
+        {
+          "name": "ChangeRunSpeed",
+          "path": "Scripts/ForceReceiver.cs",
+          "lines": [
+            101,
+            105
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "run-state",
+      "name": "Run state and lives",
+      "purpose": "Holds the two-life buffer, the regeneration timer, crash events and the end-of-run flag",
+      "paths": [
+        "Scripts/GameManager.cs"
+      ],
+      "functions": [
+        {
+          "name": "ChangingSideCrash",
+          "path": "Scripts/GameManager.cs",
+          "lines": [
+            38,
+            50
+          ]
+        },
+        {
+          "name": "EndGame",
+          "path": "Scripts/GameManager.cs",
+          "lines": [
+            51,
+            65
+          ]
+        },
+        {
+          "name": "StartIntro",
+          "path": "Scripts/GameManager.cs",
+          "lines": [
+            66,
+            73
+          ]
+        },
+        {
+          "name": "LifeRegen",
+          "path": "Scripts/GameManager.cs",
+          "lines": [
+            83,
+            100
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "pacing",
+      "name": "Speed ramp and chunk streaming",
+      "purpose": "Raises run speed in steps on a stretching timer and streams random track chunks ahead of the player",
+      "paths": [
+        "Scripts/GameDifficultyManager.cs",
+        "Scripts/ChunkSpawnerManager.cs"
+      ],
+      "functions": [
+        {
+          "name": "Update",
+          "path": "Scripts/GameDifficultyManager.cs",
+          "lines": [
+            28,
+            43
+          ]
+        },
+        {
+          "name": "Update",
+          "path": "Scripts/ChunkSpawnerManager.cs",
+          "lines": [
+            20,
+            26
+          ]
+        },
+        {
+          "name": "PoolChunks",
+          "path": "Scripts/ChunkSpawnerManager.cs",
+          "lines": [
+            27,
+            40
+          ]
+        },
+        {
+          "name": "SpawnRandomChunk",
+          "path": "Scripts/ChunkSpawnerManager.cs",
+          "lines": [
+            41,
+            47
+          ]
+        }
+      ],
+      "dependsOn": [
+        "run-physics"
+      ]
+    },
+    {
+      "id": "pickups-score",
+      "name": "Pickups and score",
+      "purpose": "Coin trigger that adds to a counter and an elapsed-time score that accrues while the run is live",
+      "paths": [
+        "Scripts/CoinController.cs",
+        "Scripts/ScoreManager.cs"
+      ],
+      "functions": [
+        {
+          "name": "OnTriggerEnter",
+          "path": "Scripts/CoinController.cs",
+          "lines": [
+            5,
+            13
+          ]
+        },
+        {
+          "name": "Update",
+          "path": "Scripts/ScoreManager.cs",
+          "lines": [
+            28,
+            34
+          ]
+        },
+        {
+          "name": "IncreaseCoin",
+          "path": "Scripts/ScoreManager.cs",
+          "lines": [
+            35,
+            39
+          ]
+        }
+      ],
+      "dependsOn": [
+        "run-state"
+      ]
+    },
+    {
+      "id": "chaser",
+      "name": "Chaser",
+      "purpose": "A pursuer that steps closer after each bump, backs off when a life returns and closes in on capture",
+      "paths": [
+        "Scripts/EnemyController.cs"
+      ],
+      "functions": [
+        {
+          "name": "HandleOnPlayerBumped",
+          "path": "Scripts/EnemyController.cs",
+          "lines": [
+            52,
+            60
+          ]
+        },
+        {
+          "name": "HandleOnGameEnd",
+          "path": "Scripts/EnemyController.cs",
+          "lines": [
+            44,
+            51
+          ]
+        },
+        {
+          "name": "MoveForward",
+          "path": "Scripts/EnemyController.cs",
+          "lines": [
+            72,
+            85
+          ]
+        }
+      ],
+      "dependsOn": [
+        "run-state"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "lane-switch-eased-move",
+      "node": "lane-control",
+      "name": "Three lanes with eased side moves",
+      "summary": "Left and right input moves the runner one lane at a time by easing toward a lane centre on the sideways axis.",
+      "behavior": "Three lane positions exist: a middle one and two outer ones. A left or right press picks the next lane from the current side, and a coroutine blends the runner toward it every frame with a squared dash factor, so the move starts quickly and settles smoothly. The move ends when the runner is within a small tolerance of the target. A new press cancels the running move and starts another from where the runner currently is. Presses are ignored when already at the outer lane on that side. The script defaults for the two outer lanes are the same positive number, so the real lane spacing must be overridden in the scene, which this repository does not hold; treat the numbers as placeholders and measure lane spacing as roughly two units from the middle-to-right gap (derived, unverified).",
+      "constants": [
+        {
+          "name": "outer-lane-default",
+          "value": 4.6,
+          "unit": "world units, script default for the right outer lane, likely overridden in the scene",
+          "source": "Scripts/PlayerController.cs:25"
+        },
+        {
+          "name": "middle-lane-default",
+          "value": 2.64,
+          "unit": "world units, script default for the middle target",
+          "source": "Scripts/PlayerController.cs:27"
+        },
+        {
+          "name": "dash-curve-power",
+          "value": 2,
+          "unit": "exponent applied to delta time times dash speed in the blend factor, per frame",
+          "source": "Scripts/PlayerController.cs:275"
+        },
+        {
+          "name": "arrival-tolerance",
+          "value": 0.06,
+          "unit": "world units; the coroutine ends below this gap",
+          "source": "Scripts/PlayerController.cs:288"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 114
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 144
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 269
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 7
+        }
+      ],
+      "capabilities": [
+        "lane snapping with easing",
+        "cancel and retarget",
+        "tolerance finish"
+      ],
+      "tags": [
+        "movement",
+        "lanes",
+        "input",
+        "runner"
+      ]
+    },
+    {
+      "id": "lane-change-early-commit",
+      "node": "lane-control",
+      "name": "Early lane commitment while sliding",
+      "summary": "A lane counts as reached once the runner is close, so a second press can chain before the first slide ends.",
+      "behavior": "While a slide runs, the side state is an in-between value. Once the remaining gap falls under a threshold the code marks the side change as finished and stores the new lane, even though the visual slide continues to the exact point. This lets the next press already start from the new lane, so quick double flicks cross all three lanes without a dead wait. The direction memory is cleared at that moment so an animation for the next flick can play.",
+      "constants": [
+        {
+          "name": "commit-distance",
+          "value": 0.7,
+          "unit": "world units remaining at which the lane is committed",
+          "source": "Scripts/PlayerController.cs:280"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 280
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 57
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 279
+        }
+      ],
+      "capabilities": [
+        "early commit",
+        "chained flicks"
+      ],
+      "tags": [
+        "movement",
+        "lanes",
+        "input",
+        "feel"
+      ]
+    },
+    {
+      "id": "roll-slide-collider",
+      "node": "lane-control",
+      "name": "Roll with a halved collider",
+      "summary": "A roll halves the collider height for a fixed time, and cannot be restarted while it is active.",
+      "behavior": "On a roll press the collider centre is moved down by half and its height is halved at once, then a timer restores both after a fixed delay. A second press during the roll is ignored. Rolling in the air raises the downward pull so the runner drops quickly to the ground and rolls on landing. The animation cross-fades with a short fade time. A low barrier the collider now clears is the use case, although obstacle shapes live in prefabs not shown here.",
+      "constants": [
+        {
+          "name": "roll-duration",
+          "value": 0.4,
+          "unit": "seconds the collider stays halved, on a wait timer",
+          "source": "Scripts/PlayerController.cs:61"
+        },
+        {
+          "name": "collider-height-divisor",
+          "value": 2,
+          "unit": "divides collider height during the roll",
+          "source": "Scripts/PlayerController.cs:184"
+        },
+        {
+          "name": "animation-fade",
+          "value": 0.1,
+          "unit": "seconds of cross-fade for animations",
+          "source": "Scripts/PlayerController.cs:30"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 175
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 309
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 180
+        }
+      ],
+      "capabilities": [
+        "timed crouch",
+        "air roll fast drop"
+      ],
+      "tags": [
+        "movement",
+        "slide",
+        "roll",
+        "runner"
+      ]
+    },
+    {
+      "id": "jump-from-height",
+      "node": "run-physics",
+      "name": "Jump by target height",
+      "summary": "A jump sets upward speed from a desired height and gravity, and is allowed only while grounded.",
+      "behavior": "The jump press is accepted only when the ground check sphere touches the ground mask. The vertical speed is set to the square root of height times minus two times gravity, so the configured number is a height in world units. Gravity is multiplied by a scale above two on every frame, rising or falling, which shortens hang time and gives a snappier arc than plain gravity. Landing resets the vertical speed to a small downward value that keeps the character stuck to the floor. Forward speed is added to the vertical term in the same move call.",
+      "constants": [
+        {
+          "name": "jump-height",
+          "value": 10,
+          "unit": "world units of apex height from the serialized default",
+          "source": "Scripts/PlayerController.cs:28"
+        },
+        {
+          "name": "gravity-scale",
+          "value": 2.2,
+          "unit": "multiplier on gravity every frame, scaled by delta time",
+          "source": "Scripts/ForceReceiver.cs:11"
+        },
+        {
+          "name": "ground-stick-speed",
+          "value": -2,
+          "unit": "units per second of downward speed kept while grounded",
+          "source": "Scripts/ForceReceiver.cs:59"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 187
+        },
+        {
+          "path": "Scripts/ForceReceiver.cs",
+          "line": 96
+        },
+        {
+          "path": "Scripts/ForceReceiver.cs",
+          "line": 18
+        }
+      ],
+      "capabilities": [
+        "height-based jump",
+        "heavy fall",
+        "ground stick"
+      ],
+      "tags": [
+        "jump",
+        "gravity",
+        "feel",
+        "runner"
+      ]
+    },
+    {
+      "id": "air-roll-fast-fall",
+      "node": "run-physics",
+      "name": "Air roll as a fast fall",
+      "summary": "Rolling mid-air multiplies gravity so the runner slams down to roll on the ground.",
+      "behavior": "The air roll flag is set when a roll is requested while airborne. While it is set, gravity uses a much larger multiplier than the normal fall scale. It clears when the runner lands with downward speed. The combination lets a player cancel a jump to slip under a low obstacle that appears just after take-off.",
+      "constants": [
+        {
+          "name": "air-roll-gravity-scale",
+          "value": 10,
+          "unit": "multiplier on gravity per frame while the flag is set",
+          "source": "Scripts/ForceReceiver.cs:12"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/ForceReceiver.cs",
+          "line": 48
+        },
+        {
+          "path": "Scripts/ForceReceiver.cs",
+          "line": 21
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 180
+        }
+      ],
+      "capabilities": [
+        "jump cancel",
+        "fast fall"
+      ],
+      "tags": [
+        "jump",
+        "gravity",
+        "roll",
+        "runner"
+      ]
+    },
+    {
+      "id": "speed-ramp-stretching-timer",
+      "node": "pacing",
+      "name": "Step speed ramp with a stretching timer",
+      "summary": "Run speed rises in equal steps, but each wait before the next step is longer than the last, up to a cap.",
+      "behavior": "The run starts at a base speed. A timer counts live seconds, and when it passes the current interval it resets, adds a step to the speed and lengthens the next interval by a fixed amount. The speed is clamped at the maximum, and once the maximum is reached the manager stops updating. The speed is handed to the physics component, which moves the character forward every frame by that speed. Early difficulty rises quickly and later it flattens until the cap.",
+      "constants": [
+        {
+          "name": "start-speed",
+          "value": 10,
+          "unit": "world units per second at run start",
+          "source": "Scripts/GameDifficultyManager.cs:8"
+        },
+        {
+          "name": "speed-step",
+          "value": 1.5,
+          "unit": "world units per second added per step",
+          "source": "Scripts/GameDifficultyManager.cs:9"
+        },
+        {
+          "name": "first-interval",
+          "value": 10,
+          "unit": "seconds before the first step",
+          "source": "Scripts/GameDifficultyManager.cs:11"
+        },
+        {
+          "name": "interval-growth",
+          "value": 7,
+          "unit": "seconds added to the interval after each step",
+          "source": "Scripts/GameDifficultyManager.cs:12"
+        },
+        {
+          "name": "max-speed",
+          "value": 27,
+          "unit": "world units per second cap",
+          "source": "Scripts/GameDifficultyManager.cs:7"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/GameDifficultyManager.cs",
+          "line": 28
+        },
+        {
+          "path": "Scripts/GameDifficultyManager.cs",
+          "line": 41
+        },
+        {
+          "path": "Scripts/ForceReceiver.cs",
+          "line": 88
+        }
+      ],
+      "capabilities": [
+        "stepped difficulty",
+        "speed cap",
+        "stretching interval"
+      ],
+      "tags": [
+        "difficulty",
+        "speed",
+        "pacing",
+        "runner"
+      ]
+    },
+    {
+      "id": "two-life-bump-and-regen",
+      "node": "run-state",
+      "name": "Two lives with timed regeneration",
+      "summary": "Hitting an obstacle while moving sideways costs one of two lives, and a lost life returns after a fixed time.",
+      "behavior": "A side crash lowers the life count. If it reaches zero the run ends as a capture; otherwise a bump event fires and a regeneration coroutine starts. The coroutine adds one life back after the regeneration time, and keeps going while below the maximum. Two quick side crashes therefore end the run, while a lone mistake is forgiven if the player stays clean for a few seconds. A one second contact cooldown prevents one wall from draining both lives at once.",
+      "constants": [
+        {
+          "name": "max-lives",
+          "value": 2,
+          "unit": "lives at start and the regeneration cap",
+          "source": "Scripts/GameManager.cs:9"
+        },
+        {
+          "name": "regen-time",
+          "value": 4.2,
+          "unit": "seconds to regain one life, on a frame-delta timer",
+          "source": "Scripts/GameManager.cs:7"
+        },
+        {
+          "name": "bump-cooldown",
+          "value": 1,
+          "unit": "seconds between counted side hits",
+          "source": "Scripts/PlayerController.cs:62"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/GameManager.cs",
+          "line": 38
+        },
+        {
+          "path": "Scripts/GameManager.cs",
+          "line": 83
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 317
+        }
+      ],
+      "capabilities": [
+        "lives buffer",
+        "regeneration timer",
+        "hit cooldown"
+      ],
+      "tags": [
+        "health",
+        "lives",
+        "damage",
+        "runner"
+      ]
+    },
+    {
+      "id": "side-bump-versus-head-on",
+      "node": "lane-control",
+      "name": "Side bump versus head-on crash",
+      "summary": "Clipping an obstacle during a lane change bumps and bounces the runner back, while hitting one head-on ends the run.",
+      "behavior": "The contact handler branches on whether a lane change is running. During a change it ignores floors and head-on faces, honours the contact cooldown, and for an obstacle costs a life and reverses the slide to the previous lane; a signal post costs a life without a reversal. When not changing lanes, a contact whose normal faces straight back against the run direction on an obstacle ends the run at once. Thresholds on the contact normal separate a flat front face from an angled side, so grazing a side while holding a lane is safe.",
+      "constants": [
+        {
+          "name": "head-on-normal",
+          "value": -0.97,
+          "unit": "contact normal z at or below which a hit counts as head-on, checked per contact",
+          "source": "Scripts/PlayerController.cs:328"
+        },
+        {
+          "name": "floor-normal",
+          "value": 0.5,
+          "unit": "contact normal height above which a hit counts as ground",
+          "source": "Scripts/PlayerController.cs:327"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 323
+        },
+        {
+          "path": "Scripts/PlayerController.cs",
+          "line": 211
+        },
+        {
+          "path": "Scripts/GameManager.cs",
+          "line": 51
+        }
+      ],
+      "capabilities": [
+        "normal-based crash classification",
+        "bounce back to lane"
+      ],
+      "tags": [
+        "collision",
+        "crash",
+        "damage",
+        "runner"
+      ]
+    },
+    {
+      "id": "end-of-run-lock",
+      "node": "run-state",
+      "name": "End of run: freeze, lock input, no restart",
+      "summary": "A finished run stops forward motion and disables input, and the project holds no restart code.",
+      "behavior": "Ending the run raises either a caught or a crashed event, plays a matching cue and sets an ended flag. The physics component sets the run speed to zero, the input reader disables its action map, and the difficulty and score updates stop. This revision contains no restart script, so retry must be a scene reload by the surrounding project, which these scripts do not show. Copy the freeze-and-lock order, and add a restart that resets the lives, speed, score, coins and chunk queue.",
+      "constants": [
+        {
+          "name": "stop-speed",
+          "value": 0,
+          "unit": "world units per second after the end",
+          "source": "Scripts/ForceReceiver.cs:93"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/GameManager.cs",
+          "line": 51
+        },
+        {
+          "path": "Scripts/InputReader.cs",
+          "line": 28
+        },
+        {
+          "path": "Scripts/ForceReceiver.cs",
+          "line": 91
+        },
+        {
+          "path": "Scripts/ScoreManager.cs",
+          "line": 30
+        }
+      ],
+      "capabilities": [
+        "freeze on end",
+        "input lockout"
+      ],
+      "tags": [
+        "failure",
+        "game-over",
+        "restart",
+        "runner"
+      ]
+    },
+    {
+      "id": "chaser-pressure",
+      "node": "chaser",
+      "name": "Chaser that tracks mistakes",
+      "summary": "A pursuer steps closer on every bump, backs off after a life returns and catches the runner on the final hit.",
+      "behavior": "A bump event moves the pursuer forward by a stored offset with an eased blend and plays its sound. A regeneration event moves it back by the same offset and hides it. On capture it attaches to the runner and glides to a small offset in front of the runner. It starts hidden and plays a short approach and retreat when the run begins. The pursuer is a visual pressure gauge: its distance mirrors how many lives remain.",
+      "constants": [
+        {
+          "name": "catch-offset-z",
+          "value": 0.58,
+          "unit": "local units in front of the runner when caught",
+          "source": "Scripts/EnemyController.cs:94"
+        },
+        {
+          "name": "catch-blend-speed",
+          "value": 1.5,
+          "unit": "progress per second for the catch glide",
+          "source": "Scripts/EnemyController.cs:91"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/EnemyController.cs",
+          "line": 52
+        },
+        {
+          "path": "Scripts/EnemyController.cs",
+          "line": 61
+        },
+        {
+          "path": "Scripts/EnemyController.cs",
+          "line": 44
+        }
+      ],
+      "capabilities": [
+        "visual pressure meter",
+        "event-driven chaser"
+      ],
+      "tags": [
+        "ai",
+        "chaser",
+        "feedback",
+        "runner"
+      ]
+    },
+    {
+      "id": "coin-pickup-counter",
+      "node": "pickups-score",
+      "name": "Coin pickup counter",
+      "summary": "A coin is a trigger that adds one to a counter and turns itself off when the runner touches it.",
+      "behavior": "The coin script reacts to a trigger entered by the tagged runner, plays a pickup sound, adds one to the coin count and deactivates itself. The counter updates a text label. There is no multiplier or streak logic in the scripts: lines and arcs of coins are laid out in the track chunk prefabs, which are not part of the code, so the chain shape is a level design matter and the pickup rule is a plain count.",
+      "constants": [
+        {
+          "name": "coin-value",
+          "value": 1,
+          "unit": "coins added per pickup",
+          "source": "Scripts/CoinController.cs:10"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/CoinController.cs",
+          "line": 5
+        },
+        {
+          "path": "Scripts/ScoreManager.cs",
+          "line": 35
+        }
+      ],
+      "capabilities": [
+        "trigger pickup",
+        "counter"
+      ],
+      "tags": [
+        "collectible",
+        "coins",
+        "score",
+        "runner"
+      ]
+    },
+    {
+      "id": "distance-score-rate",
+      "node": "pickups-score",
+      "name": "Time-based score",
+      "summary": "Score grows with live running time at a fixed rate and stops when the run ends.",
+      "behavior": "While the run is started and not ended, a float counter grows by delta time times ten every frame, and the integer part is shown with six digits. Because speed rises over time, score per metre falls, but the score is tied to time alive, not distance. Coins are counted separately and do not add to the score here.",
+      "constants": [
+        {
+          "name": "score-rate",
+          "value": 10,
+          "unit": "points per second, from a per-frame delta accumulator",
+          "source": "Scripts/ScoreManager.cs:31"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/ScoreManager.cs",
+          "line": 28
+        },
+        {
+          "path": "Scripts/ScoreManager.cs",
+          "line": 26
+        }
+      ],
+      "capabilities": [
+        "time-alive score"
+      ],
+      "tags": [
+        "score",
+        "scoring",
+        "runner"
+      ]
+    },
+    {
+      "id": "chunk-streaming-random",
+      "node": "pacing",
+      "name": "Random chunk streaming ahead",
+      "summary": "Fixed-length track chunks are pooled per kind and one random chunk is placed whenever the runner nears the next spawn point.",
+      "behavior": "At start each chunk kind gets a queue of inactive copies. Each frame the manager checks the distance from the runner to the next spawn point, and when it is under the spawn distance it dequeues a random kind, places it at the spawn point, advances the point by one chunk length and activates it. The first spawn point lies far down the track, so the opening stretch must be placed by the scene. Chunks are never returned to a queue in this revision, so each kind can supply only the pool size before its queue empties; this is a reading of the source, not a run. A recycling step would fix that.",
+      "constants": [
+        {
+          "name": "chunk-length",
+          "value": 54,
+          "unit": "world units per chunk",
+          "source": "Scripts/ChunkSpawnerManager.cs:8"
+        },
+        {
+          "name": "spawn-distance",
+          "value": 50,
+          "unit": "world units ahead of the runner that triggers a spawn, checked per frame",
+          "source": "Scripts/ChunkSpawnerManager.cs:10"
+        },
+        {
+          "name": "first-spawn-z",
+          "value": 1237,
+          "unit": "world units along the track where the first streamed chunk goes",
+          "source": "Scripts/ChunkSpawnerManager.cs:15"
+        },
+        {
+          "name": "pool-size",
+          "value": 10,
+          "unit": "copies per chunk kind",
+          "source": "Scripts/ChunkSpawnerManager.cs:12"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/ChunkSpawnerManager.cs",
+          "line": 20
+        },
+        {
+          "path": "Scripts/ChunkSpawnerManager.cs",
+          "line": 27
+        },
+        {
+          "path": "Scripts/ChunkSpawnerManager.cs",
+          "line": 41
+        }
+      ],
+      "capabilities": [
+        "procedural chunk spawn",
+        "object pooling"
+      ],
+      "tags": [
+        "spawning",
+        "procedural",
+        "track",
+        "runner"
+      ]
+    },
+    {
+      "id": "intro-start-on-first-jump",
+      "node": "run-state",
+      "name": "Start by first jump with a short intro",
+      "summary": "The first jump press starts an intro and the run proper begins after a short delay.",
+      "behavior": "Before the run starts the jump action only calls the intro start, which plays a cue, raises an intro event and waits a fixed delay before setting the started flag and handing the starting speed to the physics component. The intro event drives the character animation and the camera hand-off. Jumps are accepted only after the started flag is set.",
+      "constants": [
+        {
+          "name": "start-delay",
+          "value": 1.2,
+          "unit": "seconds between the intro and the run start",
+          "source": "Scripts/GameManager.cs:22"
+        }
+      ],
+      "sources": [
+        {
+          "path": "Scripts/InputReader.cs",
+          "line": 56
+        },
+        {
+          "path": "Scripts/GameManager.cs",
+          "line": 66
+        },
+        {
+          "path": "Scripts/GameManager.cs",
+          "line": 101
+        }
+      ],
+      "capabilities": [
+        "intro delay",
+        "start on input"
+      ],
+      "tags": [
+        "flow",
+        "input",
+        "runner"
+      ]
+    }
+  ]
+}
