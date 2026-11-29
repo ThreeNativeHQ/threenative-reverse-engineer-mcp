@@ -462,19 +462,19 @@
         {
           "name": "fast turn scale (positive speed status)",
           "value": "0x80",
-          "unit": "fixed-point scale, 0x100 is normal (128 of 256)",
+          "unit": "fixed-point scale of 128 out of 256, so actions take half the normal time scale",
           "source": "src/dungeon/player/update_player_and_actor_turns.c:284"
         },
         {
           "name": "normal turn scale",
           "value": "0x100",
-          "unit": "fixed-point scale, 256 means one",
+          "unit": "fixed-point scale of 256 out of 256, which is the normal rate",
           "source": "src/dungeon/player/update_player_and_actor_turns.c:286"
         },
         {
           "name": "slow turn scale (negative speed status)",
           "value": "0x200",
-          "unit": "fixed-point scale, 512 of 256",
+          "unit": "fixed-point scale of 512 out of 256, double the normal time scale",
           "source": "src/dungeon/player/update_player_and_actor_turns.c:288"
         },
         {
@@ -541,13 +541,13 @@
         {
           "name": "normal luck centre",
           "value": "0x40",
-          "unit": "luck byte (64), sine swing is rsin >> 7",
+          "unit": "luck byte (64); the sine term is the engine sine divided by 128",
           "source": "src/dungeon/player/update_player_and_actor_turns.c:346"
         },
         {
           "name": "cursed luck centre",
           "value": "0x30",
-          "unit": "luck byte (48), sine swing is rsin >> 8",
+          "unit": "luck byte (48); the sine term is the engine sine divided by 256",
           "source": "src/dungeon/player/update_player_and_actor_turns.c:342"
         }
       ],
@@ -586,13 +586,13 @@
         {
           "name": "base drain per actor turn",
           "value": 4,
-          "unit": "MP fraction units per turn (256 units = 1 MP)",
+          "unit": "MP fraction units per actor turn; 256 units make 1 MP",
           "source": "src/dungeon/actor/state/update_actor_status_and_food.c:28"
         },
         {
           "name": "talent half drain",
           "value": 1,
-          "unit": "drain becomes (reduction + 1) >> 1, rounding up",
+          "unit": "added before halving, so the halved drain rounds up",
           "source": "src/dungeon/actor/spend_actor_mp.c:34"
         },
         {
@@ -656,31 +656,31 @@
       "id": "tile-step-movement",
       "node": "player-movement",
       "name": "Eight-direction tile steps with height classes",
-      "summary": "The player moves one tile per step in eight directions on a height-mapped grid. The target tile is classified as level, small step up, tall climb up, drop down or blocked.",
-      "behavior": "A tile is 64 world units wide, and positions convert to tiles with a shift by 6. The facing angle uses 4096 units per full turn, so one of eight directions is 512 units. A step first checks both diagonal side tiles, so the player cannot cut a blocked corner. A wall flag or a height at or above the blocking limit stops the step. Any actor in the target tile blocks the step, except an able ally whose own move out of that tile is already under way. The remaining height difference picks the move class: equal height is a plain walk, a rise up to 64 units is a step up, a rise of 65 units or more is a tall climb, and a lower tile is a drop. Each class plays a different animation and height update. If the player keeps pushing into a blocked tile for 21 frames, the push action starts. Holding the turn-only button changes facing without moving. Holding both turn and wait buttons together spends a turn in place. A confused player gets a random facing offset in whole 45 degree steps before the move.",
+      "summary": "The player moves one tile per step in eight directions on a height-mapped grid. The target tile is classified as level, step up, small drop, tall drop or blocked. The vertical axis is inverted: a larger height value is lower in the world.",
+      "behavior": "A tile is 64 world units wide, so a world position divided by 64 gives the tile index. The facing angle uses 4096 units per full turn, so one of eight directions is 512 units. A step first checks both diagonal side tiles, so the player cannot cut a blocked corner. Heights grow downward: gravity adds a positive vertical speed, so a smaller height value is higher in the world. The terrain query looks for the highest surface that is at most 32 units above the current feet. A ledge more than 32 units higher returns a no-surface value of 1024, and any result of 512 or more blocks the step, as does a wall flag. Any actor in the target tile blocks the step, except an able ally whose 8.8 fixed-point turn progress, its stored progress plus its rate scaled by the turn scale, has reached 256. The remaining height difference picks the move class: equal height is a plain walk, a surface up to 32 units higher is a step up, a surface 1 to 64 units lower is a small drop, and a surface 65 or more units lower is a tall drop. Each class plays a different animation and height update. If the player keeps pushing into a blocked tile for 21 frames, the push action starts. Holding the turn-only button changes facing without moving. Holding both turn and wait buttons together spends a turn in place. A confused player gets a random facing offset in whole 45 degree steps before the move.",
       "constants": [
         {
           "name": "tile size",
           "value": 6,
-          "unit": "shift: tile = world units >> 6, so 64 world units per tile",
+          "unit": "binary shift of 6, so 64 world units per tile",
           "source": "src/dungeon/level/tile.c:706"
         },
         {
-          "name": "step-up height reference",
+          "name": "maximum step-up height",
           "value": "0x20",
-          "unit": "world height units passed as the height offset (32)",
+          "unit": "world height units (32); the surface query starts this far above the feet",
           "source": "src/dungeon/player/motion/try_move_player.c:48"
         },
         {
-          "name": "tall climb threshold",
+          "name": "tall drop threshold",
           "value": "0x41",
-          "unit": "world height units (65); a rise at or above this is a climb",
+          "unit": "world height units (65); a drop of this size or more is a tall drop",
           "source": "src/dungeon/level/tile.c:758"
         },
         {
-          "name": "blocking height",
+          "name": "blocked surface limit",
           "value": "0x200",
-          "unit": "world height units (512); at or above this the tile is solid",
+          "unit": "world height units (512); a result at or above this, including the no-surface value of 1024, blocks the step",
           "source": "src/dungeon/level/tile.c:752"
         },
         {
@@ -712,7 +712,7 @@
       ],
       "capabilities": [
         "grid steps on 3D terrain",
-        "climb and drop by height difference",
+        "step up and drop by height difference",
         "no corner cutting",
         "turn in place and wait"
       ],
@@ -733,13 +733,13 @@
         {
           "name": "camera octant shift",
           "value": 9,
-          "unit": "bits; octant = (yaw >> 9) & 7",
+          "unit": "binary shift; the yaw divided by 512 and wrapped to eight octants",
           "source": "src/dungeon/player/update_player_and_actor_turns.c:253"
         },
         {
           "name": "facing turn step",
           "value": "0x200",
-          "unit": "angle units per call (512 of 4096, 45 degrees)",
+          "unit": "angle units (512 of 4096, 45 degrees) per input update, update rate unverified",
           "source": "src/dungeon/player/motion/resolve_player_input_facing.c:135"
         }
       ],
@@ -773,7 +773,7 @@
       "node": "camera",
       "name": "Orbit camera with 45 degree yaw steps and presets",
       "summary": "Shoulder buttons rotate the dungeon camera in 45 degree yaw steps. A modifier button cycles four pitch presets and four zoom depth presets. The view eases to each new target.",
-      "behavior": "The camera input runs only when no dungeon activity is pending and no transition owns the view. Without the modifier held, one shoulder button subtracts 512 angle units from the yaw target and the other adds 512, which is one eighth of a turn. With the modifier held, a face button advances a pitch index through four presets, and another advances a depth index through four zoom presets. Any change hands the target to the camera interpolator. The interpolator brings each axis of the current and target angles into a signed range, and when the gap is larger than half a turn it re-bases the target so the rotation takes the short way. It then interpolates position and rotation over a given number of steps. During the attract demo the yaw target instead drifts by 8 units per frame.",
+      "behavior": "The camera input runs only when no dungeon activity is pending and no transition owns the view. Without the modifier held, one shoulder button subtracts 512 angle units from the yaw target and the other adds 512, which is one eighth of a turn. With the modifier held, a press of one of the other shoulder buttons advances a pitch index through four presets, and a press of another advances a depth index through four zoom presets. Any change hands the target to the camera interpolator. The interpolator brings each axis of the current and target angles into a signed range, and when the gap is larger than half a turn it re-bases the target so the rotation takes the short way. It then interpolates position and rotation over a given number of steps. During the attract demo the yaw target instead drifts by 8 units per frame.",
       "constants": [
         {
           "name": "yaw step",
@@ -1019,7 +1019,7 @@
       "node": "floor-transition",
       "name": "Exit elevator places one or more exits and moves one floor up",
       "summary": "Each generated floor gets one exit tile, rarely up to four. Using it plays a short sequence, saves the inventory and familiars, and advances the floor number by one.",
-      "behavior": "After layout, the elevator placer picks random free room tiles that hold no ground item and no floor object. It lowers the chosen tile by 32 height units so the exit reads as a pad in the floor, and marks the cell. After each placement it stops unless a 1 in 64 roll passes, up to four exits. One fixed story floor skips random placement. When the player uses the exit, the transition creates a marker at the tile and attaches a teleport effect to each active familiar. It then waits 61 frames. Next it snapshots the carried items and familiar records, clears the message log, adds one to the floor number and plays the exit sound. Further phases open a screen effect, wait for the next floor resources and dispatch the scene. The tower climbs upward, so the floor number only grows during a run.",
+      "behavior": "After layout, the elevator placer picks random free room tiles that hold no ground item and no floor object. It offsets the stored height of the chosen cell by 32 units, records that height for the exit object, and marks the cell. After each placement it stops unless a 1 in 64 roll passes, up to four exits. One fixed story floor skips random placement. When the player uses the exit, the transition creates a marker at the tile and attaches a teleport effect to each active familiar. It then waits 61 frames. Next it snapshots the carried items and familiar records, clears the action log header, adds one to the floor number and plays the exit sound. Further phases open a screen effect, wait for the next floor resources and dispatch the scene. The tower climbs upward, so the floor number only grows during a run.",
       "constants": [
         {
           "name": "extra exit roll mask",
@@ -1034,9 +1034,9 @@
           "source": "src/dungeon/level/generate.c:337"
         },
         {
-          "name": "exit tile drop",
+          "name": "exit cell height offset",
           "value": "0x20",
-          "unit": "world height units (32)",
+          "unit": "world height units (32) taken from the stored cell height",
           "source": "src/dungeon/level/generate.c:319"
         },
         {
@@ -1137,7 +1137,7 @@
         {
           "name": "ball charge roll",
           "value": 4,
-          "unit": "charges; value is (random & 7) | 4",
+          "unit": "charges; a random 0 to 7 with the 4 bit forced on, so 4 to 7",
           "source": "src/dungeon/level/spawn.c:284"
         }
       ],
@@ -1171,7 +1171,7 @@
       "node": "floor-population",
       "name": "Hidden traps bought from a floor budget",
       "summary": "Traps are placed from a budget that grows with the floor number. Each trap costs more the rarer it is. New traps start hidden and reveal themselves when triggered.",
-      "behavior": "The trap slot limit is 4 plus a random 0 to 3 on a one-room floor, or half the room count plus 0 to 3 otherwise, and never more than 32. The starting budget is half the floor number plus a random 0 to 63. For each open slot, the budget gains another random 0 to 15, then a random trap ID from 1 to 19 is drawn. The rarest trap class is never drawn here. The cost is 4 plus 4 times the rarity class, and a trap that costs more than the budget is skipped. An accepted trap takes a free spawn tile and is marked hidden. A monster sets off a hidden trap only while it is in the same room as the player or within 7 tiles of the player, and only while it has MP. When a trap fires, its hidden bit clears unless the trap is protected, so the player can see it from then on. Deeper floors therefore get more and nastier traps without a per-floor table.",
+      "behavior": "The trap slot limit is 4 plus a random 0 to 3 on a one-room floor, or half the room count plus 0 to 3 otherwise, and never more than 32. The starting budget is half the floor number plus a random 0 to 63. For each open slot, the budget gains another random 0 to 15, then a random trap ID from 1 to 19 is drawn. The rarest trap class is never drawn here. The cost is 4 plus 4 times the rarity class, and a trap that costs more than the budget is skipped. An accepted trap takes a free spawn tile and is marked hidden. A monster sets off a hidden trap only while it is in the same room as the player or fewer than 7 tiles from it, so within 6 tiles, and only while it has MP. When a trap fires, its hidden bit clears unless the trap is protected, so the player can see it from then on. Deeper floors therefore get more and nastier traps without a per-floor table.",
       "constants": [
         {
           "name": "one-room trap base",
@@ -1212,7 +1212,7 @@
         {
           "name": "monster trigger range",
           "value": 7,
-          "unit": "tiles (Chebyshev) when not in the player room",
+          "unit": "tiles, Chebyshev distance; a monster outside the player room triggers only below 7, so within 6 tiles",
           "source": "src/dungeon/actor/check_actor_floor_trap.c:36"
         },
         {
@@ -1257,7 +1257,7 @@
         {
           "name": "timer reset base",
           "value": "0x20",
-          "unit": "player turns (32); value is (random & 31) | 32",
+          "unit": "player turns (32); a random 0 to 31 with the 32 bit forced on, so 32 to 63",
           "source": "src/dungeon/item/tick_monster_spawn_timer.c:22"
         },
         {
@@ -1315,7 +1315,7 @@
       "node": "combat",
       "name": "Directional melee damage with element and height",
       "summary": "An attack hits the faced tile. Damage is half the gap between attack and defense, changed by element affinity, the height difference and a critical roll, and it never falls below one.",
-      "behavior": "The attack first checks the diagonal sides so a blocked corner stops it, then finds a target in the faced tile at a matching height. A target that is not blind, asleep, paralysed or out of MP is hit only when the attacker hit value reaches 128. The attack value is twice the sum of current attack and an equipment bonus that is clamped to 0 to 99, plus a random 0 to 2. Defense is current defense plus a clamped shield bonus. Element affinity gives a modifier: a favourable pair adds one and an unfavourable pair subtracts two, and a matching protection status quarters the attack instead. An attacker standing 32 or more height units above the target subtracts one from the modifier, and one standing 32 or more below adds one. Attack then grows by its value times the modifier divided by 8. The HP change is half of defense minus attack. A critical hit adds half again. Any result at or above zero becomes minus one, so every hit does at least one damage. The critical roll succeeds when a random 0 to 127 is at most luck shifted right by 6, or by 1 while angry.",
+      "behavior": "The attack first checks the diagonal sides so a blocked corner stops it, then finds a target in the faced tile at a matching height. A target that is not blind, asleep, paralysed or out of MP is hit only when the attacker hit value reaches 128. The attack value is twice the sum of current attack and an equipment bonus that is clamped to 0 to 99, plus a random 0 to 2. Defense is current defense plus a clamped shield bonus. Element affinity gives a modifier: a favourable pair adds one and an unfavourable pair subtracts two, and a matching protection status quarters the attack instead. Height values grow downward. An attacker standing 32 or more height units above the target adds one to the modifier, and one standing 32 or more units below the target subtracts one. Attack then grows by its value times the modifier divided by 8. The HP change is half of defense minus attack. A critical hit adds half again. Any result at or above zero becomes minus one, so every hit does at least one damage. The critical roll succeeds when a random 0 to 127 is at most luck shifted right by 6, or by 1 while angry.",
       "constants": [
         {
           "name": "hit threshold",
@@ -1332,19 +1332,19 @@
         {
           "name": "height advantage",
           "value": "0x20",
-          "unit": "world height units (32)",
+          "unit": "world height units (32); the attacker height value minus the target height value, positive means the attacker is lower",
           "source": "src/dungeon/effect/screen/change.c:425"
         },
         {
           "name": "affinity scale shift",
           "value": 3,
-          "unit": "shift; attack += attack * modifier >> 3",
+          "unit": "binary shift of 3; attack gains attack times modifier divided by 8",
           "source": "src/dungeon/effect/screen/change.c:445"
         },
         {
           "name": "damage divisor",
           "value": 2,
-          "unit": "HP change = (defense - attack) / 2",
+          "unit": "divisor; the HP change is defense minus attack, divided by 2",
           "source": "src/dungeon/effect/screen/change.c:461"
         },
         {
@@ -1465,7 +1465,7 @@
         {
           "name": "egg heat base",
           "value": "0x3C",
-          "unit": "heat inputs (60); count is random % 40 + 60",
+          "unit": "heat inputs (60); the count is 60 plus a random 0 to 39",
           "source": "src/dungeon/level/spawn.c:311"
         },
         {
@@ -1477,7 +1477,7 @@
         {
           "name": "heat per input",
           "value": 1,
-          "unit": "count units; each input removes (random & 3) + 1",
+          "unit": "count units; each input removes a random 1 to 4",
           "source": "src/dungeon/effect/advance_item_interaction_and_save_creature.c:312"
         },
         {
