@@ -1,0 +1,1577 @@
+{
+  "version": 1,
+  "id": "ufo-alien-invasion",
+  "title": "UFO: Alien Invasion",
+  "repo": "https://github.com/ufoaiorg/ufoai",
+  "sha": "763173ed036ebbee32c2a7bf6aefa19748df89ff",
+  "nodes": [
+    {
+      "id": "actor-state",
+      "name": "Actor time units, turning and stance",
+      "purpose": "Server-side actor rules: the time-unit budget per turn, reservations, turning, stance changes, death and stun.",
+      "paths": [
+        "src/game/g_actor.cpp",
+        "src/game/g_client.cpp",
+        "src/game/q_shared.h",
+        "src/shared/defines.h"
+      ],
+      "functions": [
+        {
+          "name": "G_ActorUsableTUs",
+          "path": "src/game/g_actor.cpp",
+          "lines": [
+            102,
+            108
+          ]
+        },
+        {
+          "name": "G_ActorReserveTUs",
+          "path": "src/game/g_actor.cpp",
+          "lines": [
+            136,
+            145
+          ]
+        },
+        {
+          "name": "G_ActorCalculateMaxTU",
+          "path": "src/game/g_actor.cpp",
+          "lines": [
+            247,
+            254
+          ]
+        },
+        {
+          "name": "G_ActorGiveTimeUnits",
+          "path": "src/game/g_actor.cpp",
+          "lines": [
+            260,
+            265
+          ]
+        },
+        {
+          "name": "G_ClientStateChange",
+          "path": "src/game/g_client.cpp",
+          "lines": [
+            473,
+            530
+          ]
+        },
+        {
+          "name": "G_ActorReload",
+          "path": "src/game/g_actor.cpp",
+          "lines": [
+            714,
+            762
+          ]
+        },
+        {
+          "name": "G_ActorInvMove",
+          "path": "src/game/g_actor.cpp",
+          "lines": [
+            506,
+            706
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "grid-movement",
+      "name": "Grid pathing and step-by-step movement",
+      "purpose": "Routing over the 3D cell grid, the time-unit cost of each step, crouched movement, autostand and the per-step move loop that can stop when something comes into view.",
+      "paths": [
+        "src/game/g_move.cpp",
+        "src/common/grid.cpp"
+      ],
+      "functions": [
+        {
+          "name": "G_ActorFall",
+          "path": "src/game/g_move.cpp",
+          "lines": [
+            118,
+            141
+          ]
+        },
+        {
+          "name": "G_ActorShouldStopInMidMove",
+          "path": "src/game/g_move.cpp",
+          "lines": [
+            151,
+            176
+          ]
+        },
+        {
+          "name": "G_ActorMoveLength",
+          "path": "src/game/g_move.cpp",
+          "lines": [
+            270,
+            292
+          ]
+        },
+        {
+          "name": "G_ClientMove",
+          "path": "src/game/g_move.cpp",
+          "lines": [
+            307,
+            518
+          ]
+        },
+        {
+          "name": "Grid_GetTUsForDirection",
+          "path": "src/common/grid.cpp",
+          "lines": [
+            766,
+            773
+          ]
+        },
+        {
+          "name": "Grid_ShouldUseAutostand",
+          "path": "src/common/grid.cpp",
+          "lines": [
+            818,
+            823
+          ]
+        }
+      ],
+      "dependsOn": [
+        "actor-state",
+        "visibility",
+        "reaction-fire"
+      ]
+    },
+    {
+      "id": "visibility",
+      "name": "Line of sight and view range",
+      "purpose": "Which actors and items a team can see: spot distance, the forward view cone and the multi-ray body visibility test.",
+      "paths": [
+        "src/game/g_vis.cpp",
+        "src/game/g_vis.h",
+        "src/game/q_sizes.h",
+        "src/shared/mathlib.cpp"
+      ],
+      "functions": [
+        {
+          "name": "G_ActorVis",
+          "path": "src/game/g_vis.cpp",
+          "lines": [
+            100,
+            161
+          ]
+        },
+        {
+          "name": "G_VisCheckDist",
+          "path": "src/game/g_vis.cpp",
+          "lines": [
+            163,
+            172
+          ]
+        },
+        {
+          "name": "G_Vis",
+          "path": "src/game/g_vis.cpp",
+          "lines": [
+            183,
+            237
+          ]
+        },
+        {
+          "name": "FrustumVis",
+          "path": "src/shared/mathlib.cpp",
+          "lines": [
+            666,
+            683
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "combat",
+      "name": "Shooting, spread, damage and armour",
+      "purpose": "Shot resolution: effective spread from skills and stance, traced bullets, thrown grenades, armour protection and damage application.",
+      "paths": [
+        "src/game/g_combat.cpp",
+        "src/game/inv_shared.h",
+        "src/common/scripts.cpp",
+        "base/ufos/weapons_human.ufo",
+        "base/ufos/inventory.ufo"
+      ],
+      "functions": [
+        {
+          "name": "G_ApplyProtection",
+          "path": "src/game/g_combat.cpp",
+          "lines": [
+            362,
+            374
+          ]
+        },
+        {
+          "name": "G_CalcEffectiveSpread",
+          "path": "src/game/g_combat.cpp",
+          "lines": [
+            671,
+            688
+          ]
+        },
+        {
+          "name": "G_ShootGrenade",
+          "path": "src/game/g_combat.cpp",
+          "lines": [
+            707,
+            867
+          ]
+        },
+        {
+          "name": "G_ShootSingle",
+          "path": "src/game/g_combat.cpp",
+          "lines": [
+            930,
+            1119
+          ]
+        },
+        {
+          "name": "G_ClientShoot",
+          "path": "src/game/g_combat.cpp",
+          "lines": [
+            1183,
+            1438
+          ]
+        }
+      ],
+      "dependsOn": [
+        "actor-state",
+        "visibility",
+        "health"
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Wounds, bleeding and injury penalties",
+      "purpose": "Per-body-part wound tracking, bleeding at turn end and the penalties wounds apply to time units, aim, sight and movement.",
+      "paths": [
+        "src/game/g_health.cpp",
+        "src/game/chr_shared.cpp",
+        "base/ufos/team_templates.ufo"
+      ],
+      "functions": [
+        {
+          "name": "G_DamageActor",
+          "path": "src/game/g_health.cpp",
+          "lines": [
+            52,
+            72
+          ]
+        },
+        {
+          "name": "G_BleedWounds",
+          "path": "src/game/g_health.cpp",
+          "lines": [
+            130,
+            151
+          ]
+        },
+        {
+          "name": "G_ActorGetInjuryPenalty",
+          "path": "src/game/g_health.cpp",
+          "lines": [
+            177,
+            211
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "reaction-fire",
+      "name": "Reaction fire",
+      "purpose": "Interrupt shots that a watching actor takes when an enemy in view spends time units by moving or shooting.",
+      "paths": [
+        "src/game/g_reaction.cpp"
+      ],
+      "functions": [
+        {
+          "name": "ReactionFireTargets::add",
+          "path": "src/game/g_reaction.cpp",
+          "lines": [
+            293,
+            316
+          ]
+        },
+        {
+          "name": "ReactionFireTargets::hasExpired",
+          "path": "src/game/g_reaction.cpp",
+          "lines": [
+            389,
+            405
+          ]
+        },
+        {
+          "name": "ReactionFireTargets::advance",
+          "path": "src/game/g_reaction.cpp",
+          "lines": [
+            413,
+            422
+          ]
+        },
+        {
+          "name": "ReactionFire::canSee",
+          "path": "src/game/g_reaction.cpp",
+          "lines": [
+            742,
+            761
+          ]
+        },
+        {
+          "name": "ReactionFire::checkExecution",
+          "path": "src/game/g_reaction.cpp",
+          "lines": [
+            900,
+            921
+          ]
+        },
+        {
+          "name": "G_ReactionFirePreShot",
+          "path": "src/game/g_reaction.cpp",
+          "lines": [
+            994,
+            1024
+          ]
+        }
+      ],
+      "dependsOn": [
+        "visibility",
+        "actor-state",
+        "combat"
+      ]
+    },
+    {
+      "id": "turn-flow",
+      "name": "Team turns, morale and mission end",
+      "purpose": "The team turn cycle, the turn-start bookkeeping, morale panic and rage, and the check that ends a battle.",
+      "paths": [
+        "src/game/g_round.cpp",
+        "src/game/g_match.cpp",
+        "src/game/g_morale.cpp",
+        "src/game/g_main.cpp",
+        "src/game/g_local.h"
+      ],
+      "functions": [
+        {
+          "name": "G_CheckForceEndRound",
+          "path": "src/game/g_round.cpp",
+          "lines": [
+            39,
+            91
+          ]
+        },
+        {
+          "name": "G_GetNextActiveTeam",
+          "path": "src/game/g_round.cpp",
+          "lines": [
+            162,
+            179
+          ]
+        },
+        {
+          "name": "G_ClientEndRound",
+          "path": "src/game/g_round.cpp",
+          "lines": [
+            184,
+            303
+          ]
+        },
+        {
+          "name": "G_MatchEndTrigger",
+          "path": "src/game/g_match.cpp",
+          "lines": [
+            125,
+            143
+          ]
+        },
+        {
+          "name": "G_MatchEndCheck",
+          "path": "src/game/g_match.cpp",
+          "lines": [
+            280,
+            312
+          ]
+        },
+        {
+          "name": "G_MoraleBehaviour",
+          "path": "src/game/g_morale.cpp",
+          "lines": [
+            156,
+            207
+          ]
+        }
+      ],
+      "dependsOn": [
+        "actor-state",
+        "health",
+        "reaction-fire"
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "Enemy turn AI",
+      "purpose": "The computer-controlled team: per-actor search over reachable cells, an action score for each cell, hiding and the turn loop that hands one actor per server frame.",
+      "paths": [
+        "src/game/g_ai.cpp"
+      ],
+      "functions": [
+        {
+          "name": "AI_HideNeeded",
+          "path": "src/game/g_ai.cpp",
+          "lines": [
+            484,
+            514
+          ]
+        },
+        {
+          "name": "AI_CalcShotDamage",
+          "path": "src/game/g_ai.cpp",
+          "lines": [
+            811,
+            826
+          ]
+        },
+        {
+          "name": "AI_FighterCalcActionScore",
+          "path": "src/game/g_ai.cpp",
+          "lines": [
+            1089,
+            1221
+          ]
+        },
+        {
+          "name": "AI_PrepBestAction",
+          "path": "src/game/g_ai.cpp",
+          "lines": [
+            1458,
+            1535
+          ]
+        },
+        {
+          "name": "AI_PlayerRun",
+          "path": "src/game/g_ai.cpp",
+          "lines": [
+            1672,
+            1707
+          ]
+        }
+      ],
+      "dependsOn": [
+        "grid-movement",
+        "visibility",
+        "combat",
+        "turn-flow"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "time-unit-budget",
+      "node": "actor-state",
+      "name": "Time units per soldier per turn",
+      "summary": "Each soldier gets a pool of time units at the start of the team turn. Speed raises the pool, and heavy loads and wounds cut it.",
+      "behavior": "At the start of its team turn every living actor receives a fresh time-unit pool, and unused units do not carry over. A dazed actor gets zero for that turn. The pool is a base value times an encumbrance factor, plus a bonus from the speed skill. The bonus is the speed skill times 20 divided by the skill maximum of 100, so a top speed skill adds 20 units. The encumbrance factor drops to 0.7 when the carried weight is above 20 percent of the strength-based limit, and to 0.4 above 50 percent. The result is then multiplied by the wound penalty for time units. Players can reserve units for a reaction shot, an aimed shot or a crouch. A reservation is accepted only when the pool can pay all reserved parts at once. Every action checks usable units, which are the pool minus the reserved units.",
+      "constants": [
+        {
+          "name": "base time units",
+          "value": 39,
+          "unit": "time units per turn",
+          "source": "src/game/q_shared.h:280"
+        },
+        {
+          "name": "skill maximum",
+          "value": 100,
+          "unit": "skill points",
+          "source": "src/game/q_shared.h:278"
+        },
+        {
+          "name": "speed skill bonus scale",
+          "value": 20,
+          "unit": "time units at the skill maximum",
+          "source": "src/game/q_shared.h:291"
+        },
+        {
+          "name": "light load threshold",
+          "value": 0.2,
+          "unit": "fraction of the strength weight limit",
+          "source": "src/game/q_shared.h:281"
+        },
+        {
+          "name": "heavy load threshold",
+          "value": 0.5,
+          "unit": "fraction of the strength weight limit",
+          "source": "src/game/q_shared.h:282"
+        },
+        {
+          "name": "light load penalty",
+          "value": 0.3,
+          "unit": "fraction removed from the base pool",
+          "source": "src/game/q_shared.h:283"
+        },
+        {
+          "name": "heavy load penalty",
+          "value": 0.6,
+          "unit": "fraction removed from the base pool",
+          "source": "src/game/q_shared.h:284"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_actor.cpp",
+          "line": 247
+        },
+        {
+          "path": "src/game/g_actor.cpp",
+          "line": 260
+        },
+        {
+          "path": "src/game/g_actor.cpp",
+          "line": 136
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "line": 291
+        }
+      ],
+      "capabilities": [
+        "per-turn action point pool",
+        "speed skill scaling",
+        "encumbrance penalty",
+        "time-unit reservations"
+      ],
+      "tags": [
+        "tactics",
+        "turn-based",
+        "action-points"
+      ]
+    },
+    {
+      "id": "step-costs",
+      "node": "grid-movement",
+      "name": "Time-unit cost of each grid step",
+      "summary": "Movement spends time units per cell: straight steps are cheaper than diagonals, ladders cost the most and falling is free. Crouching multiplies the cost.",
+      "behavior": "The battlefield is a grid of cells on several height levels. The path finder spreads out from the actor and records the cheapest time-unit cost to each reachable cell. A step to an orthogonal neighbour costs 2 units and a diagonal step costs 3. A vertical climb costs 4 units and a fall costs nothing. While crouched, a horizontal step costs 1.5 times its normal cost, rounded down to whole units. Turning to face a new direction costs 1 unit no matter how far the actor turns. Opening or closing a door costs 1 unit. The move loop pays for each step in turn and stops before a step it can no longer afford. A move order to an unreachable cell is ignored. Wounded legs add a movement penalty to every step.",
+      "constants": [
+        {
+          "name": "straight step",
+          "value": 2,
+          "unit": "time units per cell",
+          "source": "src/shared/defines.h:74"
+        },
+        {
+          "name": "diagonal step",
+          "value": 3,
+          "unit": "time units per cell",
+          "source": "src/shared/defines.h:75"
+        },
+        {
+          "name": "ladder climb",
+          "value": 4,
+          "unit": "time units per level",
+          "source": "src/shared/defines.h:76"
+        },
+        {
+          "name": "fall",
+          "value": 0,
+          "unit": "time units per level",
+          "source": "src/shared/defines.h:77"
+        },
+        {
+          "name": "crouched move factor",
+          "value": 1.5,
+          "unit": "multiplier on horizontal step cost",
+          "source": "src/shared/defines.h:79"
+        },
+        {
+          "name": "turn",
+          "value": 1,
+          "unit": "time units per turn action",
+          "source": "src/shared/defines.h:73"
+        },
+        {
+          "name": "door use",
+          "value": 1,
+          "unit": "time units per door action",
+          "source": "src/shared/defines.h:78"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/common/grid.cpp",
+          "line": 41
+        },
+        {
+          "path": "src/common/grid.cpp",
+          "line": 766
+        },
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 270
+        },
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 307
+        }
+      ],
+      "capabilities": [
+        "grid movement with action costs",
+        "diagonal cost",
+        "crouched slow walk",
+        "ladders"
+      ],
+      "tags": [
+        "movement",
+        "tactics",
+        "grid"
+      ]
+    },
+    {
+      "id": "crouch-autostand",
+      "node": "grid-movement",
+      "name": "Crouch and automatic stand for long moves",
+      "summary": "Crouching costs time units each way. For a long walk the game stands the soldier up, walks upright and crouches again when that is cheaper.",
+      "behavior": "Changing stance between standing and crouched costs 3 time units. When a crouched actor gets a move order, the server compares two costs to the target cell: the crouched path cost, and the upright path cost plus two stance changes. When the upright total is smaller, the actor stands, walks upright and crouches again at the end, if the player has autostand on. The AI always uses autostand. The extra crouch at the end is cancelled when an enemy comes into view during the walk. Crouching also tightens shot spread for most weapons and lowers the body height that enemies can see.",
+      "constants": [
+        {
+          "name": "stance change",
+          "value": 3,
+          "unit": "time units per crouch or stand",
+          "source": "src/shared/defines.h:72"
+        },
+        {
+          "name": "autostand stance changes",
+          "value": 2,
+          "unit": "stance changes added to the upright path cost",
+          "source": "src/common/grid.cpp:822"
+        },
+        {
+          "name": "autostand extra cost in move length",
+          "value": 2,
+          "unit": "stance changes counted in the move preview",
+          "source": "src/game/g_move.cpp:288"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/common/grid.cpp",
+          "line": 818
+        },
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 320
+        },
+        {
+          "path": "src/game/g_client.cpp",
+          "line": 473
+        }
+      ],
+      "capabilities": [
+        "crouch stance",
+        "automatic stance optimisation"
+      ],
+      "tags": [
+        "movement",
+        "stance",
+        "tactics"
+      ]
+    },
+    {
+      "id": "stop-on-sight",
+      "node": "grid-movement",
+      "name": "Movement stops when an enemy comes into view",
+      "summary": "A soldier walks one cell at a time and halts as soon as a new enemy appears or something blocks the remaining path.",
+      "behavior": "The move loop turns the actor toward each next cell before it steps. After every turn and step the server rechecks what the team can see. When a new hostile actor becomes visible, the move stops at the current cell and the unspent time units stay with the actor. When a newly visible actor stands on a cell later in the path, the move also stops. A stop on the first step still charges the 1 unit turn when the actor really turned. Each step also gives watching enemies a chance to take reaction fire. Falling one or more levels deals damage to a breakable object or blocking actor under the landing cell, 10 points per level fallen.",
+      "constants": [
+        {
+          "name": "turn charged on a first-step stop",
+          "value": 1,
+          "unit": "time units",
+          "source": "src/shared/defines.h:73"
+        },
+        {
+          "name": "falling damage factor",
+          "value": 10,
+          "unit": "damage points per height level fallen",
+          "source": "src/game/g_move.cpp:39"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 151
+        },
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 370
+        },
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 474
+        },
+        {
+          "path": "src/game/g_move.cpp",
+          "line": 118
+        }
+      ],
+      "capabilities": [
+        "interruptible movement",
+        "spotting stops the move"
+      ],
+      "tags": [
+        "movement",
+        "visibility",
+        "tactics"
+      ]
+    },
+    {
+      "id": "line-of-sight",
+      "node": "visibility",
+      "name": "Three-ray body visibility",
+      "summary": "Seeing another actor means tracing up to three rays from the viewer eye to points down the target body. The number of clear rays gives a visibility fraction.",
+      "behavior": "The viewer traces from its eye position. Smoke between the two actors blocks the view completely. The first test point is at head height on the target, shifted sideways by 7 units across the line of sight. Each next point moves 7 units back across and drops by a fixed step down the body. A standing target has head height 20 units above its origin and its feet at 24 units below. A crouched target has head height 5 units. A dead body uses one point only, 12 units below the origin. For a yes or no check, the first clear ray means visible. For a full check, the count of clear rays maps to a fraction: none gives 0, one gives 0.1, two gives 0.5 and three gives 1. The AI and reaction fire use that fraction as a quick measure of how exposed a target is, so low walls and crouching act as cover.",
+      "constants": [
+        {
+          "name": "standing head height",
+          "value": 20,
+          "unit": "world units above the actor origin",
+          "source": "src/game/q_sizes.h:6"
+        },
+        {
+          "name": "crouched head height",
+          "value": 5,
+          "unit": "world units above the actor origin",
+          "source": "src/game/q_sizes.h:7"
+        },
+        {
+          "name": "dead body height",
+          "value": -12,
+          "unit": "world units relative to the actor origin",
+          "source": "src/game/q_sizes.h:8"
+        },
+        {
+          "name": "body bottom",
+          "value": -24,
+          "unit": "world units relative to the actor origin",
+          "source": "src/game/q_sizes.h:9"
+        },
+        {
+          "name": "sideways shift of the first point",
+          "value": -7,
+          "unit": "world units across the line of sight",
+          "source": "src/game/g_vis.cpp:127"
+        },
+        {
+          "name": "sideways shift per later point",
+          "value": 7,
+          "unit": "world units across the line of sight",
+          "source": "src/game/g_vis.cpp:146"
+        },
+        {
+          "name": "one clear ray",
+          "value": 0.1,
+          "unit": "visibility fraction",
+          "source": "src/game/g_vis.h:63"
+        },
+        {
+          "name": "two clear rays",
+          "value": 0.5,
+          "unit": "visibility fraction",
+          "source": "src/game/g_vis.h:62"
+        },
+        {
+          "name": "three clear rays",
+          "value": 1,
+          "unit": "visibility fraction",
+          "source": "src/game/g_vis.h:61"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_vis.cpp",
+          "line": 100
+        },
+        {
+          "path": "src/game/g_vis.cpp",
+          "line": 65
+        }
+      ],
+      "capabilities": [
+        "partial cover by geometry",
+        "stance-based exposure",
+        "smoke blocks sight"
+      ],
+      "tags": [
+        "visibility",
+        "cover",
+        "tactics"
+      ]
+    },
+    {
+      "id": "view-range-cone",
+      "node": "visibility",
+      "name": "Spot distance and forward view cone",
+      "summary": "An actor sees only inside a 120 degree cone in front of it and within a maximum spot distance. Team mates are always visible.",
+      "behavior": "A visibility test passes only for a living actor or an active camera as the viewer. Living team mates are always visible to their own team. The target must be within the spot distance, which is 4096 world units for actors and 768 for cameras. Head wounds scale the actor spot distance down. The target must also lie inside the view cone. The cone test projects the direction to the target onto the floor plane and compares it with the facing direction. The dot product must be at least 0.5, which gives a cone of 120 degrees. A rotating camera sees all round. Then the ray test decides. Visibility is rechecked after every turn and step, so facing matters and turning costs time units.",
+      "constants": [
+        {
+          "name": "actor spot distance",
+          "value": 4096,
+          "unit": "world units",
+          "source": "src/game/g_local.h:52"
+        },
+        {
+          "name": "camera spot distance",
+          "value": 768,
+          "unit": "world units",
+          "source": "src/game/g_local.h:51"
+        },
+        {
+          "name": "view cone dot threshold",
+          "value": 0.5,
+          "unit": "cosine of the half angle, 60 degrees",
+          "source": "src/shared/mathlib.cpp:679"
+        },
+        {
+          "name": "cell size",
+          "value": 32,
+          "unit": "world units per grid cell",
+          "source": "src/shared/defines.h:121"
+        },
+        {
+          "name": "cell height",
+          "value": 64,
+          "unit": "world units per grid level",
+          "source": "src/shared/defines.h:122"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_vis.cpp",
+          "line": 183
+        },
+        {
+          "path": "src/game/g_vis.cpp",
+          "line": 163
+        },
+        {
+          "path": "src/shared/mathlib.cpp",
+          "line": 666
+        }
+      ],
+      "capabilities": [
+        "facing-based view cone",
+        "fog of war",
+        "security cameras"
+      ],
+      "tags": [
+        "visibility",
+        "fog-of-war",
+        "tactics"
+      ]
+    },
+    {
+      "id": "shot-spread",
+      "node": "combat",
+      "name": "Hit chance as Gaussian shot spread",
+      "summary": "There is no hit-chance roll. Every bullet is a traced ray whose angle is jittered by a Gaussian spread. Skill, wounds and crouching scale the spread.",
+      "behavior": "Each fire mode has a base spread in degrees for pitch and yaw, a time cost, a shot count and a range. The shooter accuracy value combines the accuracy skill and the weapon skill, centred on a skill of 10, and adds a wound penalty. The spread multiplier is 0.5 plus 1.0 times that accuracy value, floored at zero. So a skilled soldier tightens the cone and a poor one widens it. A crouched shooter multiplies the spread again by the fire mode crouch factor, for example 0.85 for the assault rifle. Each bullet adds two Gaussian random values times the spread to the aim angles and then traces a straight ray to the end of the weapon range. Range in the item script is in cells and is multiplied by the cell size. Whatever the ray hits first takes the damage, so cover works by geometry. The AI estimates hit odds by running 10 mock shots against the target.",
+      "constants": [
+        {
+          "name": "weapon spread balance",
+          "value": 0.5,
+          "unit": "base spread multiplier",
+          "source": "src/game/inv_shared.h:43"
+        },
+        {
+          "name": "skill spread balance",
+          "value": 1,
+          "unit": "spread multiplier per accuracy unit",
+          "source": "src/game/inv_shared.h:44"
+        },
+        {
+          "name": "assault rifle snap shot spread",
+          "value": 1.2,
+          "unit": "degrees, pitch and yaw",
+          "source": "base/ufos/weapons_human.ufo:55"
+        },
+        {
+          "name": "assault rifle crouch factor",
+          "value": 0.85,
+          "unit": "spread multiplier while crouched",
+          "source": "base/ufos/weapons_human.ufo:56"
+        },
+        {
+          "name": "assault rifle range",
+          "value": 100,
+          "unit": "grid cells",
+          "source": "base/ufos/weapons_human.ufo:57"
+        },
+        {
+          "name": "assault rifle snap shot cost",
+          "value": 8,
+          "unit": "time units per shot action",
+          "source": "base/ufos/weapons_human.ufo:60"
+        },
+        {
+          "name": "assault rifle burst shots",
+          "value": 3,
+          "unit": "bullets per action",
+          "source": "base/ufos/weapons_human.ufo:81"
+        },
+        {
+          "name": "assault rifle burst cost",
+          "value": 12,
+          "unit": "time units per shot action",
+          "source": "base/ufos/weapons_human.ufo:84"
+        },
+        {
+          "name": "AI mock shot samples",
+          "value": 10,
+          "unit": "simulated shots per estimate",
+          "source": "src/game/g_ai.cpp:260"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 671
+        },
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 930
+        },
+        {
+          "path": "src/common/scripts.cpp",
+          "line": 1708
+        },
+        {
+          "path": "src/game/q_shared.h",
+          "line": 289
+        }
+      ],
+      "capabilities": [
+        "physical bullet traces",
+        "skill-scaled accuracy",
+        "crouch accuracy bonus",
+        "fire modes with time costs"
+      ],
+      "tags": [
+        "combat",
+        "shooting",
+        "tactics"
+      ]
+    },
+    {
+      "id": "friendly-cover",
+      "node": "combat",
+      "name": "Firing over crouched team mates",
+      "summary": "A soldier can shoot over an adjacent crouched friend. The first part of the ray skips that friend so a crouched front line does not block the back line.",
+      "behavior": "Before the main trace, the shot tests a short segment of 1.4 cells in front of the muzzle. When that segment hits a crouched team mate or a crouched civilian, the trace start moves past that point and the friend is ignored for the shot. Standing friends are not skipped and can be hit. Grenade arcs use the same rule near the thrower. This lets a player stack a crouched soldier behind cover in front of a standing shooter. Medikits are excluded from the rule.",
+      "constants": [
+        {
+          "name": "friendly skip distance",
+          "value": 1.4,
+          "unit": "grid cells in front of the muzzle",
+          "source": "src/game/g_combat.cpp:984"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 983
+        },
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 771
+        }
+      ],
+      "capabilities": [
+        "firing lines through own crouched units",
+        "friendly fire"
+      ],
+      "tags": [
+        "combat",
+        "cover",
+        "tactics"
+      ]
+    },
+    {
+      "id": "grenade-arc",
+      "node": "combat",
+      "name": "Thrown and launched grenade arcs",
+      "summary": "Grenades follow a simulated parabola under gravity with bounces, and stop when slow, after a time limit or on a bounce limit.",
+      "behavior": "The server computes a launch velocity toward the target cell and caps its length at the fire mode range. It then steps the projectile in time slices of 0.1 seconds under a gravity of 500 world units per second squared. Each slice traces a segment. On a hit the projectile reflects off the surface normal and keeps a fraction of its speed set by the fire mode bounce factor. The flight ends when the speed falls below 60 world units per second, when more than 4 seconds pass, when the bounce count passes the fire mode limit, or on a direct actor hit for an impact grenade. Splash damage then hits all actors within the splash radius.",
+      "constants": [
+        {
+          "name": "integration step",
+          "value": 0.1,
+          "unit": "seconds per slice",
+          "source": "src/game/g_combat.cpp:690"
+        },
+        {
+          "name": "stop speed",
+          "value": 60,
+          "unit": "world units per second",
+          "source": "src/game/g_combat.cpp:691"
+        },
+        {
+          "name": "gravity",
+          "value": 500,
+          "unit": "world units per second squared",
+          "source": "src/game/q_shared.h:276"
+        },
+        {
+          "name": "flight time limit",
+          "value": 4,
+          "unit": "seconds",
+          "source": "src/game/g_combat.cpp:807"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 707
+        },
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 735
+        }
+      ],
+      "capabilities": [
+        "ballistic grenade throw",
+        "bouncing projectiles",
+        "splash damage"
+      ],
+      "tags": [
+        "combat",
+        "physics",
+        "projectiles"
+      ]
+    },
+    {
+      "id": "armour-protection",
+      "node": "combat",
+      "name": "Armour and natural resistance",
+      "summary": "Each hit rolls damage around a mean, and armour plus race resistance subtract from it per damage type, with a floor of 1.",
+      "behavior": "A bullet rolls its damage as the fire mode mean plus a spread times a random value between minus one and one, never below zero. The assault rifle uses a mean of 42 with a spread of 5. Protection depends on the damage type. Without armour, the damage is reduced by the race natural resistance and never drops below 1. With armour, two values are compared: damage minus the armour protection floored at 0, and damage minus armour plus natural protection floored at 1. The smaller of the two applies. So a strong suit can stop a weak hit completely, while natural resistance alone can not.",
+      "constants": [
+        {
+          "name": "assault rifle damage mean",
+          "value": 42,
+          "unit": "hit points per bullet",
+          "source": "base/ufos/weapons_human.ufo:61"
+        },
+        {
+          "name": "minimum damage without armour",
+          "value": 1,
+          "unit": "hit points",
+          "source": "src/game/g_combat.cpp:371"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 362
+        },
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 981
+        }
+      ],
+      "capabilities": [
+        "damage types",
+        "armour mitigation"
+      ],
+      "tags": [
+        "combat",
+        "damage",
+        "armour"
+      ]
+    },
+    {
+      "id": "wounds-bleeding",
+      "node": "health",
+      "name": "Body-part wounds, bleeding and penalties",
+      "summary": "Direct hits wound one body part chosen by impact height and direction. Serious wounds bleed at the end of the turn and penalise time units, aim and sight.",
+      "behavior": "Damage first lowers hit points. A direct hit then adds the damage to the wound level of the body part found from the impact side and height. Splash damage spreads over all parts by their area. A part counts as seriously wounded when its wound level is above its threshold, which for the standard humanoid is 10 percent of maximum hit points. At the end of its team turn every seriously wounded part bleeds 10 percent of its wound level as damage, and bleeding can kill. Each wounded part adds a penalty that scales with the injury size: twice the part penalty times the injury over maximum hit points. Treated wounds count at half weight. Torso and arm wounds raise shot time costs, arm and head wounds hurt accuracy, head wounds shorten sight, and leg wounds raise movement costs. Robots do not bleed.",
+      "constants": [
+        {
+          "name": "humanoid torso bleeding rate",
+          "value": 10,
+          "unit": "percent of wound level per turn",
+          "source": "base/ufos/team_templates.ufo:243"
+        },
+        {
+          "name": "humanoid torso wound threshold",
+          "value": 10,
+          "unit": "percent of maximum hit points",
+          "source": "base/ufos/team_templates.ufo:244"
+        },
+        {
+          "name": "percent to fraction scale",
+          "value": 0.01,
+          "unit": "fraction per percent",
+          "source": "src/game/chr_shared.cpp:381"
+        },
+        {
+          "name": "treated wound weight",
+          "value": 0.5,
+          "unit": "fraction of the treatment level counted as injury",
+          "source": "src/game/g_health.cpp:184"
+        },
+        {
+          "name": "penalty scale",
+          "value": 2,
+          "unit": "multiplier on the part penalty",
+          "source": "src/game/g_health.cpp:186"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_health.cpp",
+          "line": 52
+        },
+        {
+          "path": "src/game/g_health.cpp",
+          "line": 130
+        },
+        {
+          "path": "src/game/g_health.cpp",
+          "line": 177
+        }
+      ],
+      "capabilities": [
+        "locational damage",
+        "bleeding over turns",
+        "wound penalties",
+        "medikit treatment"
+      ],
+      "tags": [
+        "health",
+        "damage",
+        "tactics"
+      ]
+    },
+    {
+      "id": "reaction-fire",
+      "node": "reaction-fire",
+      "name": "Reaction fire by time-unit race",
+      "summary": "A soldier on reaction fire shoots at a visible enemy once that enemy has spent as many time units as the soldier needs for its own shot.",
+      "behavior": "When a hostile actor comes into clear view of a reaction shooter, the shooter adds it to a target list of at most 10 entries. The entry stores a trigger value: the target current time units minus the time cost of the shooter reaction shot. Clear view means inside spot range and view cone, with a visibility fraction of at least 0.1. Each time the target steps, the server checks every shooter. The shot fires when the target remaining time units drop to the trigger or below. After a reaction shot the trigger moves down by the shot cost, so a fast weapon can fire again later in the same move. Before the target fires its own shot, the server also checks whether that shot cost would pass a trigger. If so, the reaction shots happen first, so quick snap shots can beat a slow aimed shot. The shooter must have reaction fire enabled, a weapon in the reaction hand and enough unreserved time units. All target lists clear at the end of each turn.",
+      "constants": [
+        {
+          "name": "maximum targets per shooter",
+          "value": 10,
+          "unit": "targets",
+          "source": "src/game/g_reaction.cpp:82"
+        },
+        {
+          "name": "minimum visibility to react",
+          "value": 0.1,
+          "unit": "visibility fraction",
+          "source": "src/game/g_vis.h:63"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_reaction.cpp",
+          "line": 293
+        },
+        {
+          "path": "src/game/g_reaction.cpp",
+          "line": 389
+        },
+        {
+          "path": "src/game/g_reaction.cpp",
+          "line": 413
+        },
+        {
+          "path": "src/game/g_reaction.cpp",
+          "line": 900
+        },
+        {
+          "path": "src/game/g_reaction.cpp",
+          "line": 994
+        },
+        {
+          "path": "src/game/g_actor.cpp",
+          "line": 116
+        }
+      ],
+      "capabilities": [
+        "overwatch",
+        "interrupt shots during enemy movement",
+        "snap shot beats aimed shot"
+      ],
+      "tags": [
+        "combat",
+        "overwatch",
+        "tactics"
+      ]
+    },
+    {
+      "id": "team-turns",
+      "node": "turn-flow",
+      "name": "Team turn cycle and turn-start bookkeeping",
+      "summary": "Teams act one after another. Ending a turn bleeds wounds, passes control to the next team with living actors and refills that team time units.",
+      "behavior": "Only the active team can act. When a human ends the turn, a short guard of 20 server frames blocks a second end request. In team play every player on the team must end the turn first. At turn end the server clears reaction fire, bleeds the wounds of the team that just acted and drops sight of enemies it no longer sees. It then searches the next team index, wrapping over at most 8 teams, and picks the first one with living actors. The round counter goes up after the last team acts. At the start of the new turn the server updates stun states, gives the team full time units, updates carried weight, resets reaction fire and applies morale. In multiplayer an optional round time limit forces the turn end and sends warnings at fixed times left, starting at 240 seconds.",
+      "constants": [
+        {
+          "name": "end-turn guard",
+          "value": 20,
+          "unit": "server frames",
+          "source": "src/game/g_round.cpp:197"
+        },
+        {
+          "name": "team slots",
+          "value": 8,
+          "unit": "teams",
+          "source": "src/shared/defines.h:98"
+        },
+        {
+          "name": "first forced-end warning",
+          "value": 240,
+          "unit": "seconds left in the turn",
+          "source": "src/game/g_round.cpp:53"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_round.cpp",
+          "line": 184
+        },
+        {
+          "path": "src/game/g_round.cpp",
+          "line": 162
+        },
+        {
+          "path": "src/game/g_round.cpp",
+          "line": 39
+        }
+      ],
+      "capabilities": [
+        "alternating team turns",
+        "turn timers for multiplayer",
+        "end-of-turn effects"
+      ],
+      "tags": [
+        "turn-based",
+        "tactics",
+        "flow"
+      ]
+    },
+    {
+      "id": "morale-panic",
+      "node": "turn-flow",
+      "name": "Morale, shaken, panic and rage",
+      "summary": "Seeing hits and deaths lowers morale. At its own turn start a low-morale soldier can be shaken, panic and drop weapons, or rage.",
+      "behavior": "Shots, wounds and deaths lower the morale of nearby actors. The effect halves for every 120 world units of distance from the victim or the attacker, and a random factor of plus or minus 30 percent applies. At the start of its team turn each human-type actor checks its morale. At 30 or below it either panics or rages. The ratio of morale to that threshold is compared with a random draw times a rage factor of 0.6. A higher ratio means panic and a lower one means rage. A panicked actor that is also insane drops the items in its hands and stops reaction fire. Between 30 and 50 the actor is shaken and is forced onto reaction fire. Panic and rage can end on later turns. Each turn morale regains about 15 points, with the same random factor, up to a cap of 100 plus 150 times the mind skill over 100, and never above 255.",
+      "constants": [
+        {
+          "name": "panic threshold",
+          "value": 30,
+          "unit": "morale points",
+          "source": "src/game/g_main.cpp:224"
+        },
+        {
+          "name": "shaken threshold",
+          "value": 50,
+          "unit": "morale points",
+          "source": "src/game/g_main.cpp:223"
+        },
+        {
+          "name": "regeneration per turn",
+          "value": 15,
+          "unit": "morale points per turn",
+          "source": "src/game/g_main.cpp:222"
+        },
+        {
+          "name": "morale distance falloff",
+          "value": 120,
+          "unit": "world units per halving",
+          "source": "src/game/g_main.cpp:214"
+        },
+        {
+          "name": "rage factor",
+          "value": 0.6,
+          "unit": "scale on the random draw",
+          "source": "src/game/g_main.cpp:228"
+        },
+        {
+          "name": "random factor",
+          "value": 0.3,
+          "unit": "fraction above or below the base change",
+          "source": "src/game/g_local.h:248"
+        },
+        {
+          "name": "morale cap ceiling",
+          "value": 255,
+          "unit": "morale points",
+          "source": "src/game/q_shared.h:290"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_morale.cpp",
+          "line": 156
+        },
+        {
+          "path": "src/game/g_morale.cpp",
+          "line": 38
+        },
+        {
+          "path": "src/game/g_combat.cpp",
+          "line": 98
+        }
+      ],
+      "capabilities": [
+        "morale system",
+        "panic loses control",
+        "berserk rage"
+      ],
+      "tags": [
+        "morale",
+        "tactics",
+        "status-effects"
+      ]
+    },
+    {
+      "id": "mission-end",
+      "node": "turn-flow",
+      "name": "Battle end when one side is left",
+      "summary": "The battle ends when fewer than two teams still have an actor that is alive and not stunned. The last team standing wins.",
+      "behavior": "The server runs the end check after deaths, stuns and bleeding. It counts teams that have at least one living actor that is not stunned. Civilians are not counted. When fewer than two such teams remain, the match end is triggered. With one team left that team wins, and with none the result is a draw. The end waits a short delay so the last events can play out: 10 seconds when the alien team is active and 3 seconds otherwise. A map can instead hand the winning team a next-map trigger. Stunned actors do not count as able to fight, so knocking out the last enemy wins the battle. A match with no players also ends at once.",
+      "constants": [
+        {
+          "name": "end delay during the alien turn",
+          "value": 10,
+          "unit": "seconds",
+          "source": "src/game/g_match.cpp:309"
+        },
+        {
+          "name": "end delay otherwise",
+          "value": 3,
+          "unit": "seconds",
+          "source": "src/game/g_match.cpp:309"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_match.cpp",
+          "line": 280
+        },
+        {
+          "path": "src/game/g_match.cpp",
+          "line": 125
+        },
+        {
+          "path": "src/game/g_match.cpp",
+          "line": 253
+        }
+      ],
+      "capabilities": [
+        "elimination win condition",
+        "stun counts as defeat"
+      ],
+      "tags": [
+        "win-condition",
+        "tactics",
+        "flow"
+      ]
+    },
+    {
+      "id": "inventory-costs",
+      "node": "actor-state",
+      "name": "Inventory moves and reloads cost time units",
+      "summary": "Moving an item between containers costs the out cost of the source plus the in cost of the target. Reloading costs a weapon-specific amount.",
+      "behavior": "Each inventory container has an in cost and an out cost in time units. Hands cost 1 to put into and 0 to take out of. The backpack costs 5 each way. The belt and the holster cost 2 in and 1 out. The floor costs 1 in and 2 out, so picking up an item is slow and dropping it is quick. Armour and implants cost 200, which blocks changes during battle. A move is refused when the actor lacks the usable time units. Reloading charges the weapon reload cost, for example 12 for the assault rifle. The AI adds the move cost of drawing a grenade to its attack plan.",
+      "constants": [
+        {
+          "name": "hand in cost",
+          "value": 1,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:26"
+        },
+        {
+          "name": "backpack in cost",
+          "value": 5,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:44"
+        },
+        {
+          "name": "backpack out cost",
+          "value": 5,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:45"
+        },
+        {
+          "name": "belt in cost",
+          "value": 2,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:53"
+        },
+        {
+          "name": "belt out cost",
+          "value": 1,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:54"
+        },
+        {
+          "name": "floor in cost",
+          "value": 1,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:91"
+        },
+        {
+          "name": "floor out cost",
+          "value": 2,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:92"
+        },
+        {
+          "name": "armour change cost",
+          "value": 200,
+          "unit": "time units",
+          "source": "base/ufos/inventory.ufo:71"
+        },
+        {
+          "name": "assault rifle reload",
+          "value": 12,
+          "unit": "time units",
+          "source": "base/ufos/weapons_human.ufo:18"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_actor.cpp",
+          "line": 506
+        },
+        {
+          "path": "src/game/g_actor.cpp",
+          "line": 714
+        }
+      ],
+      "capabilities": [
+        "inventory with action costs",
+        "reloading",
+        "item pickup"
+      ],
+      "tags": [
+        "inventory",
+        "tactics",
+        "action-points"
+      ]
+    },
+    {
+      "id": "enemy-turn-ai",
+      "node": "ai",
+      "name": "Enemy turn: score every reachable cell",
+      "summary": "Each computer actor scores every cell it can reach this turn for damage, hiding and closing in, then moves to the best cell and acts there.",
+      "behavior": "The AI team acts one actor per server frame, in a fixed order, until no actor spends time units. Then it ends its turn. For each actor it searches cells within a radius of its time units plus one, divided by the straight step cost. For each cell it subtracts the walk cost from the usable units. It then finds the best fire mode against each visible hostile and estimates damage with mock shots. The score adds expected damage. A cell where no enemy can see the actor adds 60 for hiding, plus 20 and 20 more when it also has a target. Otherwise the AI rewards short walks to a firing spot and looks for a hiding cell to retreat to after the shot. A target adds up to 20 for being close, falling off linearly to zero at 1200 world units. Without a target the actor wanders with a random bonus of up to 10. Each team mate within 128 units costs 100, so the group spreads out. Dangerous cells such as fire cost 500. A raging actor drops hiding and scores 40 per shot. The AI looks for cover when an enemy can see it or has a line of fire on it, and either its morale is not above 85 or that enemy weapon could deal a third of its hit points.",
+      "constants": [
+        {
+          "name": "hiding bonus",
+          "value": 60,
+          "unit": "score points",
+          "source": "src/game/g_ai.cpp:218"
+        },
+        {
+          "name": "close-in bonus",
+          "value": 20,
+          "unit": "score points",
+          "source": "src/game/g_ai.cpp:219"
+        },
+        {
+          "name": "close-in distance",
+          "value": 1200,
+          "unit": "world units",
+          "source": "src/game/g_ai.cpp:252"
+        },
+        {
+          "name": "random wander bonus",
+          "value": 10,
+          "unit": "score points",
+          "source": "src/game/g_ai.cpp:221"
+        },
+        {
+          "name": "reaction fear bonus",
+          "value": 20,
+          "unit": "score points",
+          "source": "src/game/g_ai.cpp:223"
+        },
+        {
+          "name": "rage bonus per shot",
+          "value": 40,
+          "unit": "score points",
+          "source": "src/game/g_ai.cpp:225"
+        },
+        {
+          "name": "herding distance",
+          "value": 128,
+          "unit": "world units",
+          "source": "src/game/g_ai.cpp:237"
+        },
+        {
+          "name": "herding penalty",
+          "value": 100,
+          "unit": "score points per close team mate",
+          "source": "src/game/g_ai.cpp:238"
+        },
+        {
+          "name": "unsafe cell penalty",
+          "value": 500,
+          "unit": "score points",
+          "source": "src/game/g_ai.cpp:239"
+        },
+        {
+          "name": "bravery threshold",
+          "value": 85,
+          "unit": "morale points",
+          "source": "src/game/g_main.cpp:225"
+        },
+        {
+          "name": "dangerous damage fraction",
+          "value": 3,
+          "unit": "divisor of current hit points",
+          "source": "src/game/g_ai.cpp:506"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/g_ai.cpp",
+          "line": 1089
+        },
+        {
+          "path": "src/game/g_ai.cpp",
+          "line": 1458
+        },
+        {
+          "path": "src/game/g_ai.cpp",
+          "line": 484
+        },
+        {
+          "path": "src/game/g_ai.cpp",
+          "line": 811
+        },
+        {
+          "path": "src/game/g_ai.cpp",
+          "line": 1672
+        }
+      ],
+      "capabilities": [
+        "utility-scored enemy AI",
+        "shoot and hide",
+        "spread-out squads"
+      ],
+      "tags": [
+        "ai",
+        "enemy-turn",
+        "tactics"
+      ]
+    }
+  ]
+}
