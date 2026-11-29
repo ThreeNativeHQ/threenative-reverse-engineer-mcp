@@ -1,0 +1,897 @@
+{
+  "version": 1,
+  "id": "buffalocat-sokoban-3d",
+  "title": "Sokoban 3D",
+  "repo": "https://github.com/buffalocat/Sokoban-3D",
+  "sha": "a27b1678b02566d19287b2aee080feb3f1ae66e9",
+  "nodes": [
+    {
+      "id": "push-resolution",
+      "name": "Push resolution",
+      "purpose": "Builds the tree of blocks that a move would shove, decides whether any link is blocked and then shifts the whole batch",
+      "paths": [
+        "src/horizontalstepprocessor.cpp"
+      ],
+      "functions": [
+        {
+          "name": "run",
+          "path": "src/horizontalstepprocessor.cpp",
+          "lines": [
+            17,
+            25
+          ]
+        },
+        {
+          "name": "compute_push_component_tree",
+          "path": "src/horizontalstepprocessor.cpp",
+          "lines": [
+            30,
+            50
+          ]
+        },
+        {
+          "name": "compute_push_component",
+          "path": "src/horizontalstepprocessor.cpp",
+          "lines": [
+            54,
+            87
+          ]
+        },
+        {
+          "name": "perform_horizontal_step",
+          "path": "src/horizontalstepprocessor.cpp",
+          "lines": [
+            110,
+            135
+          ]
+        }
+      ],
+      "dependsOn": [
+        "object-flags"
+      ]
+    },
+    {
+      "id": "move-sequencer",
+      "name": "Move sequencer",
+      "purpose": "Frame-counted state machine that runs a slide, then switch checks, then a fall step, and repeats while anything changes",
+      "paths": [
+        "src/moveprocessor.cpp",
+        "include/common_constants.h",
+        "main.cpp"
+      ],
+      "functions": [
+        {
+          "name": "try_move",
+          "path": "src/moveprocessor.cpp",
+          "lines": [
+            28,
+            40
+          ]
+        },
+        {
+          "name": "update",
+          "path": "src/moveprocessor.cpp",
+          "lines": [
+            64,
+            87
+          ]
+        },
+        {
+          "name": "try_fall_step",
+          "path": "src/moveprocessor.cpp",
+          "lines": [
+            115,
+            121
+          ]
+        },
+        {
+          "name": "perform_switch_checks",
+          "path": "src/moveprocessor.cpp",
+          "lines": [
+            123,
+            132
+          ]
+        },
+        {
+          "name": "try_door_move",
+          "path": "src/moveprocessor.cpp",
+          "lines": [
+            134,
+            160
+          ]
+        }
+      ],
+      "dependsOn": [
+        "push-resolution",
+        "fall-settling",
+        "switch-logic"
+      ]
+    },
+    {
+      "id": "fall-settling",
+      "name": "Fall settling",
+      "purpose": "Collects gravity-affected stacks, lowers them layer by layer until they land and removes anything that leaves the bottom of the map",
+      "paths": [
+        "src/fallstepprocessor.cpp"
+      ],
+      "functions": [
+        {
+          "name": "run",
+          "path": "src/fallstepprocessor.cpp",
+          "lines": [
+            20,
+            77
+          ]
+        },
+        {
+          "name": "check_land_first",
+          "path": "src/fallstepprocessor.cpp",
+          "lines": [
+            88,
+            111
+          ]
+        },
+        {
+          "name": "drop_check",
+          "path": "src/fallstepprocessor.cpp",
+          "lines": [
+            114,
+            129
+          ]
+        },
+        {
+          "name": "handle_fallen_blocks",
+          "path": "src/fallstepprocessor.cpp",
+          "lines": [
+            144,
+            167
+          ]
+        }
+      ],
+      "dependsOn": [
+        "object-flags"
+      ]
+    },
+    {
+      "id": "switch-logic",
+      "name": "Plates and signals",
+      "purpose": "Pressure plates report occupancy, signalers count plates against a threshold, and switchable targets follow the result",
+      "paths": [
+        "src/pressswitch.cpp",
+        "src/switch.cpp",
+        "src/signaler.cpp",
+        "src/switchable.cpp"
+      ],
+      "functions": [
+        {
+          "name": "check_send_signal",
+          "path": "src/pressswitch.cpp",
+          "lines": [
+            32,
+            40
+          ]
+        },
+        {
+          "name": "should_toggle",
+          "path": "src/pressswitch.cpp",
+          "lines": [
+            42,
+            44
+          ]
+        },
+        {
+          "name": "setup_on_put",
+          "path": "src/pressswitch.cpp",
+          "lines": [
+            50,
+            53
+          ]
+        },
+        {
+          "name": "toggle",
+          "path": "src/switch.cpp",
+          "lines": [
+            24,
+            29
+          ]
+        },
+        {
+          "name": "check_send_signal",
+          "path": "src/signaler.cpp",
+          "lines": [
+            48,
+            56
+          ]
+        },
+        {
+          "name": "receive_signal",
+          "path": "src/switchable.cpp",
+          "lines": [
+            29,
+            39
+          ]
+        },
+        {
+          "name": "check_waiting",
+          "path": "src/switchable.cpp",
+          "lines": [
+            43,
+            50
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "gate-and-door",
+      "name": "Gates and exit doors",
+      "purpose": "Gates raise or lower a barrier body and wait while blocked, and doors carry the player to a destination cell when open",
+      "paths": [
+        "src/gate.cpp",
+        "src/door.cpp"
+      ],
+      "functions": [
+        {
+          "name": "can_set_state",
+          "path": "src/gate.cpp",
+          "lines": [
+            61,
+            63
+          ]
+        },
+        {
+          "name": "apply_state_change",
+          "path": "src/gate.cpp",
+          "lines": [
+            65,
+            76
+          ]
+        },
+        {
+          "name": "map_callback",
+          "path": "src/gate.cpp",
+          "lines": [
+            78,
+            86
+          ]
+        },
+        {
+          "name": "can_set_state",
+          "path": "src/door.cpp",
+          "lines": [
+            55,
+            57
+          ]
+        },
+        {
+          "name": "map_callback",
+          "path": "src/door.cpp",
+          "lines": [
+            59,
+            61
+          ]
+        }
+      ],
+      "dependsOn": [
+        "switch-logic",
+        "move-sequencer"
+      ]
+    },
+    {
+      "id": "input-undo",
+      "name": "Input and undo",
+      "purpose": "Reads arrows and undo, applies cooldowns, pushes one change record per move and rewinds records on demand",
+      "paths": [
+        "src/playingstate.cpp",
+        "src/delta.cpp",
+        "include/common_constants.h",
+        "main.cpp"
+      ],
+      "functions": [
+        {
+          "name": "handle_input",
+          "path": "src/playingstate.cpp",
+          "lines": [
+            82,
+            163
+          ]
+        },
+        {
+          "name": "can_use_door",
+          "path": "src/playingstate.cpp",
+          "lines": [
+            193,
+            210
+          ]
+        },
+        {
+          "name": "push",
+          "path": "src/delta.cpp",
+          "lines": [
+            50,
+            59
+          ]
+        },
+        {
+          "name": "pop",
+          "path": "src/delta.cpp",
+          "lines": [
+            65,
+            69
+          ]
+        }
+      ],
+      "dependsOn": [
+        "move-sequencer"
+      ]
+    },
+    {
+      "id": "object-flags",
+      "name": "Object flags",
+      "purpose": "Per-object pushable and gravity flags that separate walls, blocks and the player",
+      "paths": [
+        "src/wall.cpp",
+        "src/pushblock.cpp",
+        "src/player.cpp",
+        "src/gameobject.cpp"
+      ],
+      "functions": [
+        {
+          "name": "Wall",
+          "path": "src/wall.cpp",
+          "lines": [
+            5,
+            8
+          ]
+        },
+        {
+          "name": "PushBlock",
+          "path": "src/pushblock.cpp",
+          "lines": [
+            11,
+            12
+          ]
+        },
+        {
+          "name": "Player",
+          "path": "src/player.cpp",
+          "lines": [
+            11,
+            11
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "push-chain-resolution",
+      "node": "push-resolution",
+      "name": "Chain pushing with all-or-nothing blocking",
+      "summary": "A move shoves every block in the line ahead, and a single immovable link cancels the entire push.",
+      "behavior": "For the moving agent, the processor groups strongly joined blocks into one component and looks at the cell in front of each member. A pushable occupant joins the chain and is tested in turn, and any occupant that is not pushable marks the component as blocked. Blocked is sticky: every component behind it in the chain is blocked too, so partial pushes never happen. If the agent itself is free, all components in the chain move one cell together in a single batch shift, and weakly joined neighbours are pulled along. The result is the familiar rule that a row of crates moves as one or not at all.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/horizontalstepprocessor.cpp",
+          "line": 54
+        },
+        {
+          "path": "src/horizontalstepprocessor.cpp",
+          "line": 64
+        },
+        {
+          "path": "src/horizontalstepprocessor.cpp",
+          "line": 127
+        }
+      ],
+      "capabilities": [
+        "chain pushing",
+        "all-or-nothing blocking",
+        "batch move"
+      ],
+      "tags": [
+        "physics",
+        "pushing",
+        "puzzle",
+        "collision"
+      ]
+    },
+    {
+      "id": "object-flag-roles",
+      "node": "object-flags",
+      "name": "Pushable and gravity flags",
+      "summary": "Two booleans on every object decide whether it can be shoved and whether it falls, and the stock kinds use them to define the cast.",
+      "behavior": "Walls are neither pushable nor affected by gravity, so they stay put and always block a push. Ordinary blocks are created with flags chosen by the level, and the player is built as pushable and gravity-affected with no stickiness. Because the player is an agent and a block at once, it can itself be pushed by other agents and will fall when unsupported. A debug overlay draws a dark slab for immovable objects and a light slab for floating ones.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/wall.cpp",
+          "line": 5
+        },
+        {
+          "path": "src/pushblock.cpp",
+          "line": 11
+        },
+        {
+          "path": "src/player.cpp",
+          "line": 11
+        },
+        {
+          "path": "src/gameobject.cpp",
+          "line": 185
+        }
+      ],
+      "capabilities": [
+        "immovable walls",
+        "gravity opt-out",
+        "player as block"
+      ],
+      "tags": [
+        "objects",
+        "physics",
+        "puzzle"
+      ]
+    },
+    {
+      "id": "move-sequencer-timing",
+      "node": "move-sequencer",
+      "name": "Slide, check, fall, repeat",
+      "summary": "After a move the sequencer waits a fixed number of frames, runs plate and gate checks, runs a fall step, and loops until a pass changes nothing.",
+      "behavior": "A slide lasts a fixed number of frames, but switch checks fire part way through it, after the slide frame count minus a response lead has elapsed. Each check pass alerts listeners and then lets signalers compare counts. If a pass changed something, the sequencer waits a short fall delay, runs a fall step, and checks again; if nothing changed the next wait is skipped and the move ends. Player input is ignored until the sequence is done, so chain reactions such as a plate opening a gate that lets a crate drop resolve fully before the next step. The main loop sleeps toward a twenty millisecond frame, so the frame counts are about fifty hertz units.",
+      "constants": [
+        {
+          "name": "slide-frames",
+          "value": 8,
+          "unit": "update frames per cell slide, at about 50 Hz from a 20 ms frame cap",
+          "source": "include/common_constants.h:35"
+        },
+        {
+          "name": "switch-response-lead",
+          "value": 4,
+          "unit": "update frames subtracted so switches react mid-slide, at about 50 Hz",
+          "source": "include/common_constants.h:36"
+        },
+        {
+          "name": "fall-delay-frames",
+          "value": 4,
+          "unit": "update frames waited before a fall step, at about 50 Hz",
+          "source": "include/common_constants.h:39"
+        },
+        {
+          "name": "frame-cap-ms",
+          "value": 20,
+          "unit": "milliseconds per main loop pass, so about 50 passes per second",
+          "source": "main.cpp:96"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/moveprocessor.cpp",
+          "line": 28
+        },
+        {
+          "path": "src/moveprocessor.cpp",
+          "line": 64
+        },
+        {
+          "path": "src/moveprocessor.cpp",
+          "line": 123
+        },
+        {
+          "path": "src/moveprocessor.cpp",
+          "line": 38
+        }
+      ],
+      "capabilities": [
+        "frame-counted move state machine",
+        "chained reactions",
+        "input lock while resolving"
+      ],
+      "tags": [
+        "timing",
+        "puzzle",
+        "feel",
+        "sequencing"
+      ]
+    },
+    {
+      "id": "gravity-settling-and-void-drop",
+      "node": "fall-settling",
+      "name": "Layered gravity with a void",
+      "summary": "After every move, unsupported stacks descend one layer at a time until they rest, and anything that leaves the bottom of the map is destroyed.",
+      "behavior": "The processor gathers every gravity-affected object that was disturbed, plus whatever sits above it, into falling components. A component that already rests on something is dropped from the set. The rest are lifted off the map and lowered one layer per pass, and after each pass a landing test checks the cell below and any sticky neighbour. Components that reach the floor settle, and those that pass below the lowest layer are destroyed with a fall trail effect. A recorded batch motion lets undo restore a crate that fell. Support removed by a retracting gate or a pushed block therefore drops everything stacked above in the same move.",
+      "constants": [
+        {
+          "name": "void-layer",
+          "value": 0,
+          "unit": "lowest valid layer index; below it an object is destroyed",
+          "source": "src/fallstepprocessor.cpp:121"
+        },
+        {
+          "name": "fall-step",
+          "value": -1,
+          "unit": "layers moved per settle pass",
+          "source": "src/fallstepprocessor.cpp:120"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/fallstepprocessor.cpp",
+          "line": 20
+        },
+        {
+          "path": "src/fallstepprocessor.cpp",
+          "line": 88
+        },
+        {
+          "path": "src/fallstepprocessor.cpp",
+          "line": 114
+        },
+        {
+          "path": "src/fallstepprocessor.cpp",
+          "line": 144
+        }
+      ],
+      "capabilities": [
+        "layered gravity",
+        "stack support",
+        "fall destruction"
+      ],
+      "tags": [
+        "physics",
+        "gravity",
+        "puzzle",
+        "hazard"
+      ]
+    },
+    {
+      "id": "pressure-plate-occupancy",
+      "node": "switch-logic",
+      "name": "Pressure plate occupancy",
+      "summary": "A plate is active exactly while any object occupies the cell above it.",
+      "behavior": "When a plate enters the map it registers a listener on the cell above itself and asks for an immediate check, so a crate placed on it at level load counts. Whenever the occupancy of that cell changes, the plate compares occupied against its current state and, on a mismatch, records a toggle in the undo frame and flips. The test only looks for non-empty, so a crate, the player or any other body works. A persistent plate that is already active ignores further checks and stays down, which makes a one-time latch. Flipping notifies the signalers the plate is attached to.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/pressswitch.cpp",
+          "line": 32
+        },
+        {
+          "path": "src/pressswitch.cpp",
+          "line": 42
+        },
+        {
+          "path": "src/pressswitch.cpp",
+          "line": 50
+        },
+        {
+          "path": "src/switch.cpp",
+          "line": 24
+        }
+      ],
+      "capabilities": [
+        "occupancy trigger",
+        "persistent latch plate",
+        "listener on cell"
+      ],
+      "tags": [
+        "switch",
+        "puzzle",
+        "trigger",
+        "interaction"
+      ]
+    },
+    {
+      "id": "signal-threshold-and-latch",
+      "node": "switch-logic",
+      "name": "Signalers with thresholds",
+      "summary": "A signaler counts how many of its plates are down and activates its targets once the count reaches a threshold.",
+      "behavior": "Each plate adds or removes one from the count of every signaler it feeds. After the switch pass the signaler compares the count against the threshold and flips its state if that changed, unless it is persistent and already active. A flip is stored in the undo frame and is sent to every attached target. A threshold of one makes a simple plate-door link, while higher values require several crates on several plates, and a latch turns a momentary plate into a permanent unlock.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/signaler.cpp",
+          "line": 36
+        },
+        {
+          "path": "src/signaler.cpp",
+          "line": 48
+        },
+        {
+          "path": "src/signaler.cpp",
+          "line": 49
+        }
+      ],
+      "capabilities": [
+        "threshold logic",
+        "latching",
+        "many-to-many links"
+      ],
+      "tags": [
+        "switch",
+        "puzzle",
+        "logic"
+      ]
+    },
+    {
+      "id": "gate-barrier-state",
+      "node": "gate-and-door",
+      "name": "Gate barrier body",
+      "summary": "A gate owns a barrier body that is placed in the map when the gate is up and removed when it is down.",
+      "behavior": "The target flag combines a default state with the received signal, so a gate can be normally open or normally closed. When the state changes to up, the barrier body is put into its cell and an animation plays; when it changes to down the body animates and is removed once the animation ends. Anything sitting on the barrier cell when it drops is queued for a fall check, so crates stacked on a retracting gate drop. Every change is recorded for undo, and listeners follow the barrier cell so later moves re-run the check.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/gate.cpp",
+          "line": 61
+        },
+        {
+          "path": "src/gate.cpp",
+          "line": 65
+        },
+        {
+          "path": "src/gate.cpp",
+          "line": 67
+        },
+        {
+          "path": "include/common_constants.h",
+          "line": 37
+        }
+      ],
+      "capabilities": [
+        "signal-driven barrier",
+        "retract and fall",
+        "default state flag"
+      ],
+      "tags": [
+        "puzzle",
+        "door",
+        "barrier",
+        "animation"
+      ]
+    },
+    {
+      "id": "gate-blocked-wait-retry",
+      "node": "gate-and-door",
+      "name": "Gate waits while the cell is occupied",
+      "summary": "A gate told to rise cannot do so while something stands in its cell, so it waits and rises as soon as the cell is clear.",
+      "behavior": "The state check refuses to raise when the barrier cell holds an object, and the switchable stores a waiting flag instead of changing state. Each later map callback calls the waiting check, which re-tests and, once the cell is free, completes the change and records it for undo. The player can therefore stand in a gateway to hold it open, and stepping away closes it behind them. Lowering is always allowed.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/switchable.cpp",
+          "line": 29
+        },
+        {
+          "path": "src/switchable.cpp",
+          "line": 43
+        },
+        {
+          "path": "src/gate.cpp",
+          "line": 62
+        }
+      ],
+      "capabilities": [
+        "deferred state change",
+        "occupied-cell blocking"
+      ],
+      "tags": [
+        "puzzle",
+        "door",
+        "switch",
+        "timing"
+      ]
+    },
+    {
+      "id": "exit-door-goal",
+      "node": "gate-and-door",
+      "name": "Exit door as the goal",
+      "summary": "An open door sends the player to a stored destination cell, and the move is refused if the arrival space is not free.",
+      "behavior": "A door has an open flag from its signals and a stored destination room and cell. After each move, if the door is open and the player, or the player riding a carrier, stands on it, the sequencer asks the playing state whether the trip is allowed. The playing state loads the destination room on first use, offsets each traveller by its position relative to the door, and refuses if any arrival cell is occupied. The same mechanism links rooms for a whole puzzle campaign, so the last door of a room is the goal. The actual relocation code is currently disabled in a comment, so the check is the only live part in this revision.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/moveprocessor.cpp",
+          "line": 134
+        },
+        {
+          "path": "src/playingstate.cpp",
+          "line": 193
+        },
+        {
+          "path": "src/door.cpp",
+          "line": 55
+        },
+        {
+          "path": "src/playingstate.cpp",
+          "line": 175
+        }
+      ],
+      "capabilities": [
+        "door goal",
+        "destination clearance",
+        "lazy room load"
+      ],
+      "tags": [
+        "goal",
+        "puzzle",
+        "level-flow",
+        "door"
+      ]
+    },
+    {
+      "id": "undo-delta-stack",
+      "node": "input-undo",
+      "name": "Undo by change records",
+      "summary": "Every move writes a bundle of reversible changes, and one key press pops the newest bundle and reverts it.",
+      "behavior": "Each move creates a delta frame that collects motions, toggles, creations and destructions. When the move ends the frame is pushed to a bounded stack, trivial frames are dropped, and the oldest frame is discarded at the depth limit. Undo pops the newest frame and reverts it. If a move animation is still playing, undo aborts it, reverts the partial frame and resets listener state instead. Because plates, gates and falls all record into the same frame, one undo restores a whole chain reaction, which makes reckless experiments cheap.",
+      "constants": [
+        {
+          "name": "undo-depth",
+          "value": 1000,
+          "unit": "moves kept, oldest dropped past this",
+          "source": "include/common_constants.h:48"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/delta.cpp",
+          "line": 50
+        },
+        {
+          "path": "src/delta.cpp",
+          "line": 65
+        },
+        {
+          "path": "src/playingstate.cpp",
+          "line": 98
+        }
+      ],
+      "capabilities": [
+        "reversible moves",
+        "bounded history",
+        "abort mid-move"
+      ],
+      "tags": [
+        "undo",
+        "puzzle",
+        "feel",
+        "input"
+      ]
+    },
+    {
+      "id": "undo-hold-repeat",
+      "node": "input-undo",
+      "name": "Accelerating undo repeat",
+      "summary": "Holding the undo key repeats faster the longer it is held.",
+      "behavior": "The handler counts consecutive repeats. The first few use a longer cooldown, the middle ones a shorter one and the rest the shortest, so a short hold steps back slowly and a long hold rewinds quickly. Releasing the key resets the count. Movement uses its own cooldown after each accepted step.",
+      "constants": [
+        {
+          "name": "combo-first",
+          "value": 4,
+          "unit": "repeats before the second speed, counted per held key",
+          "source": "include/common_constants.h:42"
+        },
+        {
+          "name": "combo-second",
+          "value": 10,
+          "unit": "repeats before the final speed, counted per held key",
+          "source": "include/common_constants.h:43"
+        },
+        {
+          "name": "cooldown-first",
+          "value": 7,
+          "unit": "update frames between repeats at the slow stage, at about 50 Hz",
+          "source": "include/common_constants.h:44"
+        },
+        {
+          "name": "cooldown-second",
+          "value": 4,
+          "unit": "update frames between repeats at the middle stage, at about 50 Hz",
+          "source": "include/common_constants.h:45"
+        },
+        {
+          "name": "cooldown-final",
+          "value": 2,
+          "unit": "update frames between repeats at the fast stage, at about 50 Hz",
+          "source": "include/common_constants.h:46"
+        },
+        {
+          "name": "move-cooldown",
+          "value": 7,
+          "unit": "update frames after an accepted move before the next input, at about 50 Hz",
+          "source": "include/common_constants.h:40"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/playingstate.cpp",
+          "line": 82
+        },
+        {
+          "path": "src/playingstate.cpp",
+          "line": 88
+        },
+        {
+          "path": "src/playingstate.cpp",
+          "line": 147
+        }
+      ],
+      "capabilities": [
+        "hold-to-accelerate",
+        "input cooldown"
+      ],
+      "tags": [
+        "input",
+        "feel",
+        "timing",
+        "undo"
+      ]
+    },
+    {
+      "id": "fall-off-input-lock",
+      "node": "input-undo",
+      "name": "No input after the player falls out",
+      "summary": "If the player is destroyed by a fall, the game ignores movement until the player is restored with undo.",
+      "behavior": "At the start of each input pass the handler looks at the player cell and requires the player object to still be there. If a fall destroyed it, the handler returns early and no movement key does anything, so the only exit from that state is undo. There is no separate failure screen or restart flag in this revision; a comment marks a proper death state as future work.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/playingstate.cpp",
+          "line": 134
+        },
+        {
+          "path": "src/playingstate.cpp",
+          "line": 136
+        },
+        {
+          "path": "src/fallstepprocessor.cpp",
+          "line": 158
+        }
+      ],
+      "capabilities": [
+        "death by void",
+        "undo as retry"
+      ],
+      "tags": [
+        "failure",
+        "retry",
+        "puzzle",
+        "input"
+      ]
+    },
+    {
+      "id": "agents-push-in-turn",
+      "node": "push-resolution",
+      "name": "All agents try to push each move",
+      "summary": "On every accepted direction every agent tries to move that way, and only agents that are not blocked actually go.",
+      "behavior": "The processor loops over every registered agent, builds the push tree for each, and shifts the union of unblocked trees in one batch. The player is the standard agent, but the same path would let cooperating or mirrored agents move together. If no agent can move the move is dropped and costs no input cooldown.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/horizontalstepprocessor.cpp",
+          "line": 18
+        },
+        {
+          "path": "src/moveprocessor.cpp",
+          "line": 34
+        },
+        {
+          "path": "src/roommap.cpp",
+          "line": 210
+        }
+      ],
+      "capabilities": [
+        "multi-agent movement",
+        "blocked move discard"
+      ],
+      "tags": [
+        "movement",
+        "puzzle",
+        "agents"
+      ]
+    }
+  ]
+}
