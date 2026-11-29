@@ -1,0 +1,1367 @@
+{
+  "version": 1,
+  "id": "openbve",
+  "title": "OpenBVE",
+  "repo": "https://github.com/leezer3/OpenBVE",
+  "sha": "cbf7f16e17a0d347f177159e0c4f2e3acf24680d",
+  "nodes": [
+    {
+      "id": "traction-curve",
+      "name": "Traction curves",
+      "purpose": "Evaluate the acceleration available at the current rail speed.",
+      "paths": [
+        "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs"
+      ],
+      "functions": [
+        {
+          "name": "GetAccelerationOutput",
+          "path": "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs",
+          "lines": [
+            15,
+            34
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "air-brake",
+      "name": "Automatic air brake",
+      "purpose": "Translate the cab brake handle and train-line pressure into per-car braking demand.",
+      "paths": [
+        "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs"
+      ],
+      "functions": [
+        {
+          "name": "Update",
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "lines": [
+            23,
+            260
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "car-motion",
+      "name": "Car motion on rails",
+      "purpose": "Combine traction, resistance, gradient, brake demand, and axle adhesion to move each car.",
+      "paths": [
+        "source/TrainManager/Car/CarBase.cs",
+        "source/TrainManager/Car/Axle/BVEAxle.cs"
+      ],
+      "functions": [
+        {
+          "name": "GetJerkValue",
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "lines": [
+            1185,
+            1188
+          ]
+        },
+        {
+          "name": "UpdateSpeed",
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "lines": [
+            1190,
+            1537
+          ]
+        },
+        {
+          "name": "GetResistance",
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "lines": [
+            23,
+            28
+          ]
+        },
+        {
+          "name": "CriticalWheelSlipAccelerationForElectricMotor",
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "lines": [
+            30,
+            34
+          ]
+        },
+        {
+          "name": "CriticalWheelSlipAccelerationForFrictionBrake",
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "lines": [
+            36,
+            40
+          ]
+        }
+      ],
+      "dependsOn": [
+        "traction-curve",
+        "air-brake"
+      ]
+    },
+    {
+      "id": "signal-blocks",
+      "name": "Signal blocks",
+      "purpose": "Track which trains occupy the route and calculate the aspects they encounter.",
+      "paths": [
+        "source/RouteManager2/CurrentRoute.cs",
+        "source/RouteManager2/Events/SignalSection.cs",
+        "source/RouteManager2/SignalManager/Section.cs"
+      ],
+      "functions": [
+        {
+          "name": "UpdateSection",
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "lines": [
+            149,
+            156
+          ]
+        },
+        {
+          "name": "UpdateSection",
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "lines": [
+            161,
+            404
+          ]
+        },
+        {
+          "name": "Trigger",
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "lines": [
+            26,
+            66
+          ]
+        },
+        {
+          "name": "UpdateFrontForward",
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "lines": [
+            98,
+            127
+          ]
+        },
+        {
+          "name": "UpdateRearForward",
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "lines": [
+            139,
+            154
+          ]
+        },
+        {
+          "name": "GetPluginSignal",
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "lines": [
+            146,
+            222
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "train-protection",
+      "name": "Onboard train protection",
+      "purpose": "Interpret route beacons, enforce speed envelopes, and intervene on missed driver input.",
+      "paths": [
+        "source/Plugins/OpenBveAts/AtsSx.cs",
+        "source/Plugins/OpenBveAts/AtsP.cs",
+        "source/Plugins/OpenBveAts/Eb.cs"
+      ],
+      "functions": [
+        {
+          "name": "Elapse",
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "lines": [
+            112,
+            171
+          ]
+        },
+        {
+          "name": "KeyDown",
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "lines": [
+            190,
+            211
+          ]
+        },
+        {
+          "name": "SetBeacon",
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "lines": [
+            243,
+            274
+          ]
+        },
+        {
+          "name": "Perform",
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "lines": [
+            89,
+            122
+          ]
+        },
+        {
+          "name": "Elapse",
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "lines": [
+            359,
+            470
+          ]
+        },
+        {
+          "name": "KeyDown",
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "lines": [
+            489,
+            512
+          ]
+        },
+        {
+          "name": "SetBeacon",
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "lines": [
+            531,
+            596
+          ]
+        },
+        {
+          "name": "Elapse",
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "lines": [
+            77,
+            116
+          ]
+        }
+      ],
+      "dependsOn": [
+        "signal-blocks"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "notch-acceleration-curve",
+      "node": "traction-curve",
+      "name": "Staged traction curve",
+      "summary": "A motor notch has distinct launch, intermediate, and high-speed behavior.",
+      "behavior": "Start with the configured launch acceleration, then interpolate to the first breakpoint. Between the two speed breakpoints, acceleration falls in inverse proportion to speed. Above the second breakpoint, use the configured power-law exponent and scale from the transition so the curves meet.",
+      "constants": [
+        {
+          "name": "Standstill breakpoint",
+          "value": 0,
+          "unit": "m/s, evaluated per variable-duration simulation update",
+          "source": "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs:17"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs",
+          "line": 17
+        },
+        {
+          "path": "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs",
+          "line": 24
+        },
+        {
+          "path": "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs",
+          "line": 30
+        },
+        {
+          "path": "source/TrainManager/Power/BVE/BVEAccelerationCurve.cs",
+          "line": 33
+        }
+      ],
+      "capabilities": [
+        "rail-traction"
+      ],
+      "tags": [
+        "physics",
+        "train"
+      ]
+    },
+    {
+      "id": "traction-jerk",
+      "node": "car-motion",
+      "name": "Jerk-limited traction and motor braking",
+      "summary": "Throttle and motor brake changes ramp rather than switching torque instantly.",
+      "behavior": "Step the actual acceleration toward its target using the appropriate rising or falling jerk over elapsed time. While crossing from power to a braking target, use the power-down rate on the positive side and the brake-application rate once acceleration is negative. Clamp each change to the requested target.",
+      "constants": [
+        {
+          "name": "Fallback for nonpositive jerk",
+          "value": 10,
+          "unit": "m/s³, multiplied by elapsed seconds per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1187"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1187
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1321
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1325
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1329
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1339
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1359
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1366
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1370
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1380
+        }
+      ],
+      "capabilities": [
+        "acceleration-smoothing"
+      ],
+      "tags": [
+        "physics",
+        "train"
+      ]
+    },
+    {
+      "id": "rail-adhesion-slip",
+      "node": "car-motion",
+      "name": "Axle adhesion and traction loss",
+      "summary": "A low-adhesion rail section can interrupt acceleration and distort the indicated speed.",
+      "behavior": "Find each axle’s adhesion threshold using the friction coefficient, local track multiplier, and vertical component of the track normal. In the non-motor-braking traction path, demand at or above either threshold marks that axle slipping and zeroes the traction target if wheelspin accumulates. The cab speed indication follows a separate smoothed target that can rise from wheelspin or fall to zero on wheel lock.",
+      "constants": [
+        {
+          "name": "Traction target during wheelspin",
+          "value": 0,
+          "unit": "m/s² per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1300"
+        },
+        {
+          "name": "Indicated target with wheel lock",
+          "value": 0,
+          "unit": "m/s per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1472"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 30
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 32
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 33
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1233
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1273
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1283
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1300
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1470
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1480
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1484
+        }
+      ],
+      "capabilities": [
+        "wheel-slip",
+        "speed-indication"
+      ],
+      "tags": [
+        "physics",
+        "train"
+      ]
+    },
+    {
+      "id": "gradient-and-drag",
+      "node": "car-motion",
+      "name": "Rolling resistance on graded track",
+      "summary": "Coasting speed depends on rail slope, the exposed end of the train, and air drag.",
+      "behavior": "Average the axle directions to obtain the gravity component along the rail. Select exposed frontal area at the leading end for the direction of motion and otherwise use the unexposed area. Average each axle’s rolling loss and speed-squared air drag, using air density at its own elevation.",
+      "constants": [
+        {
+          "name": "Axle averaging weight",
+          "value": 0.5,
+          "unit": "dimensionless per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1214"
+        },
+        {
+          "name": "Zero-area fallback",
+          "value": 5.616,
+          "unit": "square meters per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1209"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1198
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1204
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1209
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1212
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1214
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 23
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 25
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 26
+        }
+      ],
+      "capabilities": [
+        "coasting",
+        "track-gradient"
+      ],
+      "tags": [
+        "physics",
+        "train"
+      ]
+    },
+    {
+      "id": "effective-tread-braking",
+      "node": "car-motion",
+      "name": "Tread braking under load and near a stop",
+      "summary": "Passenger load and poor adhesion can reduce the braking realized at the wheels.",
+      "behavior": "In the rolling, non-wheelspin brake path, cap near-zero-speed demand to the grade component when it is nonzero and lower than demand. Scale the effective brake contribution by empty mass divided by current mass when both are available. Test the requested deceleration against each axle’s adhesion before adding that axle’s share. An axle over its threshold produces wheel lock in place of its share of the braking term.",
+      "constants": [
+        {
+          "name": "Upper speed of near-stop band",
+          "value": 0.01,
+          "unit": "m/s per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1390"
+        },
+        {
+          "name": "Lower speed of near-stop band",
+          "value": -0.01,
+          "unit": "m/s per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1390"
+        },
+        {
+          "name": "Single gripping axle share",
+          "value": 0.5,
+          "unit": "dimensionless per variable-duration simulation update",
+          "source": "source/TrainManager/Car/CarBase.cs:1410"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1354
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1389
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1390
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1394
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1402
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1404
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1410
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1413
+        },
+        {
+          "path": "source/TrainManager/Car/CarBase.cs",
+          "line": 1419
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 36
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 38
+        },
+        {
+          "path": "source/TrainManager/Car/Axle/BVEAxle.cs",
+          "line": 39
+        }
+      ],
+      "capabilities": [
+        "friction-braking",
+        "wheel-lock"
+      ],
+      "tags": [
+        "physics",
+        "train"
+      ]
+    },
+    {
+      "id": "brake-pipe-response",
+      "node": "air-brake",
+      "name": "Brake-pipe service and emergency response",
+      "summary": "The main car applies automatic brakes by lowering equalizing and pipe pressure.",
+      "behavior": "Service bleeds the equalizing reservoir, while the emergency path also vents it on a main-brake car. A main-brake car exhausts the brake pipe when its pressure is above the equalizing reservoir by more than the tolerance, choosing the service or emergency rate and limiting the drop to the current pressure difference. During recharge, the main reservoir supplies the pipe within available pressure and the pipe’s normal limit.",
+      "constants": [
+        {
+          "name": "Base pipe exhaust rate multiplier",
+          "value": 0.5,
+          "unit": "dimensionless applied to rate times elapsed seconds per variable-duration simulation update",
+          "source": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs:99"
+        },
+        {
+          "name": "Pressure-error coefficient",
+          "value": 1.5,
+          "unit": "dimensionless weight on normalized pressure error per variable-duration simulation update",
+          "source": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs:99"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 26
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 30
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 38
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 47
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 56
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 93
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 96
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 99
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 105
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 111
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 115
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 120
+        }
+      ],
+      "capabilities": [
+        "air-brakes",
+        "pressure-propagation"
+      ],
+      "tags": [
+        "train",
+        "brakes"
+      ]
+    },
+    {
+      "id": "brake-cylinder-pressure",
+      "node": "air-brake",
+      "name": "Pressure-driven local brake cylinders",
+      "summary": "Brake-pipe pressure controls how each car’s reservoir applies or releases its cylinder.",
+      "behavior": "When pipe pressure falls below auxiliary reservoir pressure by the tolerance, the auxiliary reservoir and cylinder exchange pressure in the direction allowed by their pressure difference. Filling the cylinder is limited by its emergency maximum. When pipe pressure is above auxiliary pressure by the tolerance, it recharges that reservoir and the cylinder vents. The cylinder’s fraction of service-maximum pressure scales the available service deceleration.",
+      "constants": [
+        {
+          "name": "Cylinder charging transfer fraction",
+          "value": 0.5,
+          "unit": "dimensionless fraction of the computed pressure transfer per variable-duration simulation update",
+          "source": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs:190"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 125
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 127
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 156
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 159
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 182
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 190
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 200
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 232
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 240
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 242
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 258
+        },
+        {
+          "path": "source/TrainManager/Brake/AirBrake/AutomaticAirBrake.cs",
+          "line": 259
+        }
+      ],
+      "capabilities": [
+        "air-brakes",
+        "friction-braking"
+      ],
+      "tags": [
+        "train",
+        "brakes"
+      ]
+    },
+    {
+      "id": "train-length-occupancy",
+      "node": "signal-blocks",
+      "name": "Front and rear signal-block crossings",
+      "summary": "A long train can hold two blocks until its last axle clears the boundary.",
+      "behavior": "On a forward crossing, the front axle enters the next block, and an applicable visible section supplies the train’s aspect speed. The last axle removes the train from the previous block on its forward crossing. Recompute affected blocks after occupancy changes so a following train sees the clearance only once the consist has passed.",
+      "constants": [
+        {
+          "name": "Forward direction boundary",
+          "value": 0,
+          "unit": "dimensionless direction sign threshold per axle crossing event",
+          "source": "source/RouteManager2/Events/SignalSection.cs:44"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 34
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 44
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 49
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 54
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 105
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 124
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 125
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 144
+        },
+        {
+          "path": "source/RouteManager2/Events/SignalSection.cs",
+          "line": 145
+        }
+      ],
+      "capabilities": [
+        "block-occupancy",
+        "signal-aspects"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "signal-clearance-lookahead",
+      "node": "signal-blocks",
+      "name": "Signal aspects from clear blocks ahead",
+      "summary": "Occupancy propagates back through the block chain to change the approach aspects.",
+      "behavior": "A red block stores zero clear sections. A clear block adds itself to the next block’s count, or carries the unbounded sentinel when there is no finite count. An index-based signal selects the aspect at the resulting count, capped to the last available aspect. The update passes the previous section back to its caller for propagation.",
+      "constants": [
+        {
+          "name": "Clear sections at red",
+          "value": 0,
+          "unit": "count of blocks per signal section update, rate unverified",
+          "source": "source/RouteManager2/CurrentRoute.cs:333"
+        },
+        {
+          "name": "Unbounded clear sections",
+          "value": -1,
+          "unit": "count sentinel per signal section update, rate unverified",
+          "source": "source/RouteManager2/CurrentRoute.cs:353"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 151
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 154
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 309
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 333
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 342
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 348
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 353
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 388
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 394
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 400
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 403
+        }
+      ],
+      "capabilities": [
+        "signal-aspects",
+        "block-occupancy"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "station-departure-interlock",
+      "node": "signal-blocks",
+      "name": "Station departure signal hold",
+      "summary": "A station exit can stay red until the approaching train reaches its stop marker and is due to leave.",
+      "behavior": "Search for the train in preceding blocks and compare its front position with the selected stop marker minus its backward tolerance. The station’s departure time, adjusted for timetable offset and its lead window, can still hold the signal after the stop point is reached. With no departure time, the ordinary time check can use the stated arrival time instead.",
+      "constants": [
+        {
+          "name": "Lead window before scheduled departure",
+          "value": 15,
+          "unit": "seconds before departure, checked per signal section update, rate unverified",
+          "source": "source/RouteManager2/CurrentRoute.cs:262"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 196
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 203
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 232
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 239
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 243
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 244
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 248
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 260
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 262
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 264
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 294
+        },
+        {
+          "path": "source/RouteManager2/CurrentRoute.cs",
+          "line": 298
+        }
+      ],
+      "capabilities": [
+        "station-stops",
+        "signal-aspects"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "cab-signal-projection",
+      "node": "signal-blocks",
+      "name": "Cab signal view with self-occupancy",
+      "summary": "The onboard plugin can receive a different aspect for a block held by its own train.",
+      "behavior": "If the requesting train already occupies the block and nobody else holds it, construct a prospective aspect instead of returning its occupied aspect. For index-based sections, use the downstream clearance count with one extra block and clamp the resulting index. Return the track distance from the front of the train alongside the aspect.",
+      "constants": [
+        {
+          "name": "Lowest valid aspect index",
+          "value": 0,
+          "unit": "dimensionless aspect index per plugin signal query, rate unverified",
+          "source": "source/RouteManager2/SignalManager/Section.cs:175"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 116
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 118
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 148
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 152
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 154
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 158
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 166
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 170
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 175
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 179
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 208
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 211
+        },
+        {
+          "path": "source/RouteManager2/SignalManager/Section.cs",
+          "line": 213
+        }
+      ],
+      "capabilities": [
+        "onboard-signalling"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "ats-sx-acknowledgement",
+      "node": "train-protection",
+      "name": "Red-beacon acknowledgement window",
+      "summary": "An ATS-Sx warning demands a driver response before it escalates to emergency braking.",
+      "behavior": "A long-range beacon at a red aspect starts the alarm from normal or chime. Acknowledge from alarm with power off and the brake at or above the configured acknowledgement notch. If the countdown expires, switch to emergency and command the emergency brake on the subsequent unblocked protection update. The immediate-stop red beacon can enter emergency directly.",
+      "constants": [
+        {
+          "name": "Red-beacon alarm time",
+          "value": 5,
+          "unit": "seconds, decremented by elapsed seconds per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/AtsSx.cs:82"
+        },
+        {
+          "name": "Emergency notch offset",
+          "value": 1,
+          "unit": "notch beyond full service per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/AtsSx.cs:144"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 136
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 138
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 139
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 144
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 194
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 248
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 250
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 258
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsSx.cs",
+          "line": 260
+        }
+      ],
+      "capabilities": [
+        "train-protection",
+        "emergency-brake"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "ats-p-speed-envelope",
+      "node": "train-protection",
+      "name": "Approach speed envelope",
+      "summary": "ATS-P changes the warning and intervention speeds as a train closes on a target.",
+      "behavior": "Evaluate independent warning and brake limits from remaining distance and target speed. Project the warning earlier using a distance offset and reaction delay, while the brake limit uses a stopping-distance curve with a floor at the release speed. Compare the absolute train speed with every active pattern. Crossing the brake limit commands at least full service unless temporary release is active.",
+      "constants": [
+        {
+          "name": "Warning distance offset",
+          "value": 50,
+          "unit": "meters, evaluated per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/AtsP.cs:103"
+        },
+        {
+          "name": "Warning reaction delay",
+          "value": 5.5,
+          "unit": "seconds, evaluated per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/AtsP.cs:244"
+        },
+        {
+          "name": "Brake-pattern floor before conversion",
+          "value": 15,
+          "unit": "km/h, converted to m/s and evaluated per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/AtsP.cs:247"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 97
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 98
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 103
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 107
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 114
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 116
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 387
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 398
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 400
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 403
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 407
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 420
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 422
+        }
+      ],
+      "capabilities": [
+        "train-protection",
+        "speed-envelope"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "ats-p-beacon-position",
+      "node": "train-protection",
+      "name": "Beacon correction and immediate intervention",
+      "summary": "A track beacon reanchors the onboard position and can impose an emergency stop.",
+      "behavior": "Pattern and immediate-stop beacons reset the odometry origin from the reported train location. Form a target position from the signal distance and accept it if there is no existing target or it is within the permitted backward tolerance. A red immediate-stop target sufficiently close to the train enters emergency if temporary brake release is inactive.",
+      "constants": [
+        {
+          "name": "Accepted backward target tolerance",
+          "value": 30,
+          "unit": "meters per qualifying beacon crossing",
+          "source": "source/Plugins/OpenBveAts/AtsP.cs:556"
+        },
+        {
+          "name": "Immediate-stop distance threshold",
+          "value": 50,
+          "unit": "meters per qualifying beacon crossing",
+          "source": "source/Plugins/OpenBveAts/AtsP.cs:562"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 543
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 546
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 552
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 554
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 556
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 560
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 562
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 563
+        }
+      ],
+      "capabilities": [
+        "train-protection",
+        "beacon-events"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    },
+    {
+      "id": "ats-p-brake-release",
+      "node": "train-protection",
+      "name": "Timed ATS-P brake release",
+      "summary": "The driver can temporarily inhibit automatic pattern braking from normal or warning operation.",
+      "behavior": "Allow the release input only in normal or pattern-warning state and when release is available and not already active. Start the countdown and sound the bell. While it runs, suppress new pattern brake requests while keeping the warning comparison active. Restore intervention and sound the bell when the timer expires.",
+      "constants": [
+        {
+          "name": "Release duration",
+          "value": 60,
+          "unit": "seconds, decremented by elapsed time per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/AtsP.cs:238"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 379
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 380
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 381
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 383
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 400
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 407
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 408
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 505
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 507
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/AtsP.cs",
+          "line": 508
+        }
+      ],
+      "capabilities": [
+        "train-protection",
+        "manual-override"
+      ],
+      "tags": [
+        "train",
+        "brakes"
+      ]
+    },
+    {
+      "id": "driver-vigilance-timeout",
+      "node": "train-protection",
+      "name": "Driver vigilance bell and intervention",
+      "summary": "Sustained inactivity produces a warning, then a brake intervention or an emergency request to ATS-Sx.",
+      "behavior": "An unblocked timer advances while speed exceeds its threshold or the warning has already latched. Ordinary lever changes reset it before the warning. After timeout, request ATS-Sx emergency when that system is available and enabled. With no ATS-Sx installed, directly command emergency braking.",
+      "constants": [
+        {
+          "name": "Vigilance alarm delay",
+          "value": 60,
+          "unit": "seconds, accumulated from elapsed time per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/Eb.cs:47"
+        },
+        {
+          "name": "Vigilance intervention delay",
+          "value": 65,
+          "unit": "seconds, accumulated from elapsed time per variable-duration protection update",
+          "source": "source/Plugins/OpenBveAts/Eb.cs:50"
+        }
+      ],
+      "sources": [
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 79
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 80
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 81
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 82
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 84
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 85
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 94
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 96
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 99
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 120
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 121
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 129
+        },
+        {
+          "path": "source/Plugins/OpenBveAts/Eb.cs",
+          "line": 137
+        }
+      ],
+      "capabilities": [
+        "driver-vigilance",
+        "emergency-brake"
+      ],
+      "tags": [
+        "train",
+        "signalling"
+      ]
+    }
+  ]
+}
