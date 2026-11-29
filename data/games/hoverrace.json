@@ -1,0 +1,801 @@
+{
+  "version": 1,
+  "id": "hoverrace",
+  "title": "HoverRace",
+  "repo": "https://github.com/HoverRace/HoverRace",
+  "sha": "8a771e5e7b8f5b6604d683e8c3c310e22fb733da",
+  "nodes": [
+    {
+      "id": "craft",
+      "name": "Craft controller",
+      "purpose": "Integrates hovercraft thrust, vertical motion and contact response against the track.",
+      "paths": [
+        "engine/MainCharacter/MainCharacter.cpp",
+        "engine/Util/WorldCoordinates.h",
+        "engine/Model/PhysicalCollision.cpp",
+        "engine/Model/Track.h"
+      ],
+      "functions": [
+        {
+          "name": "SetEngineState",
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "lines": [
+            424,
+            432
+          ]
+        },
+        {
+          "name": "SetJump",
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "lines": [
+            457,
+            470
+          ]
+        },
+        {
+          "name": "Simulate",
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "lines": [
+            504,
+            623
+          ]
+        },
+        {
+          "name": "InternalSimulate",
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "lines": [
+            625,
+            811
+          ]
+        },
+        {
+          "name": "ApplyEffect",
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "lines": [
+            821,
+            976
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "race-items",
+      "name": "Race items",
+      "purpose": "Defines the projectile lifecycle and deployable hazards that interact with the craft.",
+      "paths": [
+        "engine/ObjFac1/Missile.cpp",
+        "engine/ObjFac1/Mine.cpp",
+        "engine/MainCharacter/MainCharacter.cpp"
+      ],
+      "functions": [
+        {
+          "name": "GetEffectList",
+          "path": "engine/ObjFac1/Missile.cpp",
+          "lines": [
+            103,
+            117
+          ]
+        },
+        {
+          "name": "Simulate",
+          "path": "engine/ObjFac1/Missile.cpp",
+          "lines": [
+            120,
+            167
+          ]
+        },
+        {
+          "name": "InternalSimulate",
+          "path": "engine/ObjFac1/Missile.cpp",
+          "lines": [
+            169,
+            260
+          ]
+        },
+        {
+          "name": "ApplyEffect",
+          "path": "engine/ObjFac1/Missile.cpp",
+          "lines": [
+            262,
+            291
+          ]
+        },
+        {
+          "name": "GetEffectList",
+          "path": "engine/ObjFac1/Mine.cpp",
+          "lines": [
+            97,
+            105
+          ]
+        },
+        {
+          "name": "Simulate",
+          "path": "engine/ObjFac1/Mine.cpp",
+          "lines": [
+            119,
+            149
+          ]
+        }
+      ],
+      "dependsOn": [
+        "craft"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "projected-thrust",
+      "node": "craft",
+      "name": "Thrust from forward speed",
+      "summary": "Cabin heading sets the direction of the motor, while existing velocity can point elsewhere.",
+      "behavior": "Project horizontal velocity onto the cabin heading before evaluating thrust. Below the normal speed threshold, the motor adds acceleration in the cabin direction with a bounded drive factor that tapers as forward speed rises. Crossing the threshold suppresses drive rather than clamping the velocity vector.",
+      "constants": [
+        {
+          "name": "Normal drive threshold relative to craft speed",
+          "value": 1.3,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:687"
+        },
+        {
+          "name": "Drive factor upper bound before motor scaling",
+          "value": 0.8,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:697"
+        },
+        {
+          "name": "Normal motor scaling",
+          "value": 1.8,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:703"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 683
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 692
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 705
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "thrust",
+        "drift"
+      ]
+    },
+    {
+      "id": "speed-dependent-drag",
+      "node": "craft",
+      "name": "Speed-dependent coasting drag",
+      "summary": "A speed band changes how quickly a craft sheds horizontal momentum.",
+      "behavior": "While in control, drag removes speed along the existing horizontal motion. The low-speed band weakens drag, the moderately overspeed band computes a separate capped factor, and sufficiently slow motion can come to a complete stop in one slice. The loss-of-control state bypasses this drag.",
+      "constants": [
+        {
+          "name": "Low-speed drag factor",
+          "value": 0.4,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:642"
+        },
+        {
+          "name": "Moderate overspeed drag-factor cap",
+          "value": 1.7,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:644"
+        },
+        {
+          "name": "Maximum local physics slice",
+          "value": 5,
+          "unit": "simulation milliseconds",
+          "source": "engine/MainCharacter/MainCharacter.cpp:66"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 633
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 641
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 646
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "drag",
+        "coasting"
+      ]
+    },
+    {
+      "id": "grounded-hop",
+      "node": "craft",
+      "name": "Grounded hovercraft hop",
+      "summary": "A grounded craft can launch upward before track gravity pulls it back down.",
+      "behavior": "The hop requires floor contact and assigns upward velocity from the selected craft’s vertical speed parameter. Subsequent integration applies the track gravity factor and limits downward velocity to the craft-specific cap. Horizontal movement continues throughout the hop.",
+      "constants": [
+        {
+          "name": "Hop speed relative to craft vertical cap",
+          "value": 1.1,
+          "unit": "dimensionless multiplier per accepted hop",
+          "source": "engine/MainCharacter/MainCharacter.cpp:461"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 457
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 460
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 653
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 655
+        },
+        {
+          "path": "engine/Util/WorldCoordinates.h",
+          "line": 44
+        },
+        {
+          "path": "engine/Util/WorldCoordinates.h",
+          "line": 106
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "jump",
+        "gravity"
+      ]
+    },
+    {
+      "id": "cylinder-floor-contact",
+      "node": "craft",
+      "name": "Floor-aware cylindrical movement",
+      "summary": "Track geometry can redirect a craft’s attempted displacement vertically.",
+      "behavior": "Test the proposed three-axis displacement using a cylinder. If translation rounds to zero vertically, include a small downward probe. When an upward clearance test permits a floor correction within the descent tolerance, test the corrected position and mark the craft grounded with zero vertical speed after acceptance.",
+      "constants": [
+        {
+          "name": "Movement cylinder radius",
+          "value": 1100,
+          "unit": "millimeters, fixed collision geometry",
+          "source": "engine/MainCharacter/MainCharacter.cpp:69"
+        },
+        {
+          "name": "Craft cylinder height",
+          "value": 1500,
+          "unit": "millimeters, fixed collision geometry",
+          "source": "engine/MainCharacter/MainCharacter.cpp:71"
+        },
+        {
+          "name": "Zero-displacement downward probe",
+          "value": -1,
+          "unit": "millimeters per physics slice when displacement truncates to zero",
+          "source": "engine/MainCharacter/MainCharacter.cpp:721"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 714
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 717
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 720
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 736
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 746
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 755
+        },
+        {
+          "path": "engine/Util/WorldCoordinates.h",
+          "line": 44
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "collision"
+      ],
+      "tags": [
+        "track",
+        "grounding"
+      ]
+    },
+    {
+      "id": "racing-contact",
+      "node": "craft",
+      "name": "Craft contact momentum",
+      "summary": "Horizontal impacts exchange normal-axis momentum while keeping the tangential component.",
+      "behavior": "Project the craft and obstacle velocities onto the contact direction. Resolve approaching motion using their weights and reconstruct horizontal velocity with the craft’s original tangential component. The craft stores this result after converting from the impact solver’s fixed velocity scale.",
+      "constants": [
+        {
+          "name": "Horizontal impact velocity conversion scale",
+          "value": 256,
+          "unit": "fixed-point scale factor per contact",
+          "source": "engine/MainCharacter/MainCharacter.cpp:855"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 854
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 859
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 863
+        },
+        {
+          "path": "engine/Model/PhysicalCollision.cpp",
+          "line": 36
+        },
+        {
+          "path": "engine/Model/PhysicalCollision.cpp",
+          "line": 46
+        },
+        {
+          "path": "engine/Model/PhysicalCollision.cpp",
+          "line": 52
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "collision"
+      ],
+      "tags": [
+        "impact",
+        "momentum"
+      ]
+    },
+    {
+      "id": "cabin-counterthrust",
+      "node": "craft",
+      "name": "Velocity-relative braking heading",
+      "summary": "Braking can turn the cabin against the craft’s travel direction.",
+      "behavior": "When braking above a small speed threshold, derive cabin heading from the opposite of horizontal motion. The powered thrust routine uses that cabin heading, so an engaged motor can oppose the drift via its existing thrust path.",
+      "constants": [
+        {
+          "name": "Steady-speed divisor for braking heading threshold",
+          "value": 20,
+          "unit": "dimensionless divisor per simulation update",
+          "source": "engine/MainCharacter/MainCharacter.cpp:533"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 486
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 531
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 534
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 684
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 705
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "braking",
+        "steering"
+      ]
+    },
+    {
+      "id": "fuel-and-pits",
+      "node": "craft",
+      "name": "Fuel burn and pit recovery",
+      "summary": "Motor runtime consumes a finite supply, and pit contacts can refill it.",
+      "behavior": "While powered, deduct fuel according to elapsed time and model consumption. Running below empty cuts the local motor. A fresh attempt to engage an idle, empty motor grants a small reserve, and fuel-gain contacts add fuel proportional to contact time up to capacity.",
+      "constants": [
+        {
+          "name": "Empty restart reserve",
+          "value": 120,
+          "unit": "fuel units per eligible restart, equivalent to 120 ms at the basic model burn rate",
+          "source": "engine/MainCharacter/MainCharacter.cpp:427"
+        },
+        {
+          "name": "Basic model fuel consumption",
+          "value": 1,
+          "unit": "fuel units per simulation millisecond under thrust",
+          "source": "engine/MainCharacter/MainCharacter.cpp:147"
+        },
+        {
+          "name": "Nominal basic-model tank runtime",
+          "value": 3,
+          "unit": "minutes at basic-model continuous burn, before refills",
+          "source": "engine/MainCharacter/MainCharacter.cpp:144"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 424
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 709
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 806
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 896
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "resource-management"
+      ],
+      "tags": [
+        "fuel",
+        "pit"
+      ]
+    },
+    {
+      "id": "track-speed-pad",
+      "node": "craft",
+      "name": "Directional speed pad",
+      "summary": "A track effect replaces planar velocity using cabin heading.",
+      "behavior": "On a speed-pad contact, overwrite both horizontal components with a forward vector based on cabin orientation and the base model’s speed reference. The vertical component is left as it was, allowing the pad to redirect a sideways slide without cancelling vertical motion.",
+      "constants": [
+        {
+          "name": "Pad speed relative to base craft speed reference",
+          "value": 4,
+          "unit": "dimensionless multiplier per pad contact",
+          "source": "engine/MainCharacter/MainCharacter.cpp:892"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 878
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 892
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 893
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "boost",
+        "track"
+      ]
+    },
+    {
+      "id": "timed-thrust-can",
+      "node": "craft",
+      "name": "Fuel-scaled thrust boost",
+      "summary": "A carried can temporarily increases the thrust envelope when activated.",
+      "behavior": "With can use enabled, activation returns the carried object to the track, consumes the inventory entry and resets the boost budget. The budget decays at the selected model’s fuel consumption rate. While it remains positive the motor raises its directional threshold and applies stronger acceleration.",
+      "constants": [
+        {
+          "name": "Starting boost budget",
+          "value": 5000,
+          "unit": "boost time units, depleted each simulation update at the selected model burn rate",
+          "source": "engine/MainCharacter/MainCharacter.cpp:76"
+        },
+        {
+          "name": "Boosted drive threshold relative to craft speed",
+          "value": 1.9,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:690"
+        },
+        {
+          "name": "Boosted motor scaling",
+          "value": 3.2,
+          "unit": "dimensionless multiplier per physics evaluation",
+          "source": "engine/MainCharacter/MainCharacter.cpp:701"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 568
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 607
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 615
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 689
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 700
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "power-ups"
+      ],
+      "tags": [
+        "boost",
+        "inventory"
+      ]
+    },
+    {
+      "id": "ordered-checkpoints",
+      "node": "craft",
+      "name": "Ordered lap gates",
+      "summary": "A lap is credited only after both intermediate checkpoints have been visited in order.",
+      "behavior": "The first gate sets progress once, and the second gate requires that earlier progress. The finish gate consumes both flags and records elapsed time since the previous completion. Passing the finish early does not reset or credit a lap.",
+      "constants": [
+        {
+          "name": "Second checkpoint signal index",
+          "value": 2,
+          "unit": "checkpoint index per accepted crossing",
+          "source": "engine/MainCharacter/MainCharacter.cpp:946"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 934
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 936
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 943
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 950
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 960
+        }
+      ],
+      "capabilities": [
+        "race-rules"
+      ],
+      "tags": [
+        "lap",
+        "checkpoints"
+      ]
+    },
+    {
+      "id": "missile-launch",
+      "node": "race-items",
+      "name": "Cabin-directed missile launch",
+      "summary": "A craft fires a projectile from above its position with an elapsed-time refill.",
+      "behavior": "A launch request for the selected missile requires a clear refill timer and enabled weapons. The projectile starts above the craft at its cabin heading. The same timer counts down by elapsed simulation time after firing.",
+      "constants": [
+        {
+          "name": "Refill interval",
+          "value": 10000,
+          "unit": "simulation milliseconds",
+          "source": "engine/MainCharacter/MainCharacter.cpp:75"
+        },
+        {
+          "name": "Projectile launch height above craft origin",
+          "value": 1100,
+          "unit": "millimeters per launch",
+          "source": "engine/MainCharacter/MainCharacter.cpp:587"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 563
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 575
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 584
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 590
+        },
+        {
+          "path": "engine/Util/WorldCoordinates.h",
+          "line": 44
+        }
+      ],
+      "capabilities": [
+        "projectiles",
+        "race-combat"
+      ],
+      "tags": [
+        "cooldown",
+        "launch"
+      ]
+    },
+    {
+      "id": "ricochet-projectile",
+      "node": "race-items",
+      "name": "Arming and ricochet",
+      "summary": "The missile can reflect from solid scenery and becomes dangerous after its ignition delay.",
+      "behavior": "Contact effects are withheld until the projectile age exceeds the ignition delay. A qualifying solid-surface contact can reflect its heading. Contact against a finite-mass object at or beyond the ignition threshold can terminate the missile, and surviving missiles stop after their flight timer before cleanup.",
+      "constants": [
+        {
+          "name": "Ignition delay",
+          "value": 175,
+          "unit": "simulation milliseconds",
+          "source": "engine/ObjFac1/Missile.cpp:46"
+        },
+        {
+          "name": "Flight lifetime before stop state",
+          "value": 7500,
+          "unit": "simulation milliseconds",
+          "source": "engine/ObjFac1/Missile.cpp:44"
+        },
+        {
+          "name": "Additional stop interval before removal",
+          "value": 1200,
+          "unit": "simulation milliseconds",
+          "source": "engine/ObjFac1/Missile.cpp:45"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/ObjFac1/Missile.cpp",
+          "line": 103
+        },
+        {
+          "path": "engine/ObjFac1/Missile.cpp",
+          "line": 137
+        },
+        {
+          "path": "engine/ObjFac1/Missile.cpp",
+          "line": 162
+        },
+        {
+          "path": "engine/ObjFac1/Missile.cpp",
+          "line": 176
+        },
+        {
+          "path": "engine/ObjFac1/Missile.cpp",
+          "line": 274
+        },
+        {
+          "path": "engine/ObjFac1/Missile.cpp",
+          "line": 283
+        }
+      ],
+      "capabilities": [
+        "projectiles",
+        "collision"
+      ],
+      "tags": [
+        "ricochet",
+        "arming"
+      ]
+    },
+    {
+      "id": "mine-disruption",
+      "node": "race-items",
+      "name": "Grounded mine disruption",
+      "summary": "A deployable mine can disrupt a craft once it reaches the track surface.",
+      "behavior": "Deploying a carried mine returns that permanent track object above the craft. It drops until track contact and only exposes its disruptive effect on the ground. A mine hit launches the receiving craft upward and imposes temporary involuntary steering, with ordinary drag disabled during the disruption.",
+      "constants": [
+        {
+          "name": "Mine deployment height above craft origin",
+          "value": 800,
+          "unit": "millimeters per placement",
+          "source": "engine/MainCharacter/MainCharacter.cpp:602"
+        },
+        {
+          "name": "Mine descent rate",
+          "value": 0.6,
+          "unit": "millimeters per simulation millisecond before integer truncation",
+          "source": "engine/ObjFac1/Mine.cpp:129"
+        },
+        {
+          "name": "Craft disruption interval",
+          "value": 2000,
+          "unit": "simulation milliseconds",
+          "source": "engine/MainCharacter/MainCharacter.cpp:908"
+        }
+      ],
+      "sources": [
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 599
+        },
+        {
+          "path": "engine/ObjFac1/Mine.cpp",
+          "line": 97
+        },
+        {
+          "path": "engine/ObjFac1/Mine.cpp",
+          "line": 129
+        },
+        {
+          "path": "engine/ObjFac1/Mine.cpp",
+          "line": 138
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 904
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 915
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 633
+        },
+        {
+          "path": "engine/MainCharacter/MainCharacter.cpp",
+          "line": 659
+        }
+      ],
+      "capabilities": [
+        "race-combat",
+        "collision"
+      ],
+      "tags": [
+        "mine",
+        "loss-of-control"
+      ]
+    }
+  ]
+}

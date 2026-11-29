@@ -1,0 +1,1314 @@
+{
+  "version": 1,
+  "id": "rocketsim",
+  "title": "RocketSim",
+  "repo": "https://github.com/ZealanL/RocketSim",
+  "sha": "c2baacb8f4b441dd8505e63c2aeb5a1679b60b02",
+  "nodes": [
+    {
+      "id": "rules",
+      "name": "Simulation defaults",
+      "purpose": "Shared car and ball tuning, with mode-specific defaults and configurable match modifiers.",
+      "paths": [
+        "src/RLConst.h",
+        "src/Sim/MutatorConfig/MutatorConfig.cpp",
+        "src/Sim/MutatorConfig/MutatorConfig.h"
+      ],
+      "functions": [
+        {
+          "name": "MutatorConfig::MutatorConfig",
+          "path": "src/Sim/MutatorConfig/MutatorConfig.cpp",
+          "lines": [
+            5,
+            41
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "vehicle",
+      "name": "Ground driving and boost",
+      "purpose": "Wheel contact, assisted wall grip, steering and boost management.",
+      "paths": [
+        "src/Sim/Car/Car.cpp",
+        "src/RLConst.h",
+        "src/Sim/MutatorConfig/MutatorConfig.h"
+      ],
+      "functions": [
+        {
+          "name": "Car::_PreTickUpdate",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            71,
+            144
+          ]
+        },
+        {
+          "name": "Car::_UpdateWheels",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            352,
+            497
+          ]
+        },
+        {
+          "name": "Car::_UpdateBoost",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            499,
+            546
+          ]
+        }
+      ],
+      "dependsOn": [
+        "rules"
+      ]
+    },
+    {
+      "id": "aerial",
+      "name": "Jumps, flips and orientation",
+      "purpose": "Jump impulses, dodge direction, sustained jump force, airborne orientation and recovery.",
+      "paths": [
+        "src/Sim/Car/Car.cpp",
+        "src/RLConst.h",
+        "src/Sim/Car/CarConfig/CarConfig.h",
+        "src/Sim/MutatorConfig/MutatorConfig.h"
+      ],
+      "functions": [
+        {
+          "name": "Car::_UpdateJump",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            548,
+            595
+          ]
+        },
+        {
+          "name": "Car::_UpdateAirTorque",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            597,
+            682
+          ]
+        },
+        {
+          "name": "Car::_UpdateDoubleJumpOrFlip",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            684,
+            796
+          ]
+        },
+        {
+          "name": "Car::_UpdateAutoFlip",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            798,
+            832
+          ]
+        }
+      ],
+      "dependsOn": [
+        "vehicle"
+      ]
+    },
+    {
+      "id": "ball",
+      "name": "Ball motion and contact",
+      "purpose": "Extra collision response, sport-specific ball guidance and limits on linear and angular speeds.",
+      "paths": [
+        "src/Sim/Ball/Ball.cpp",
+        "src/RLConst.h",
+        "src/Sim/MutatorConfig/MutatorConfig.cpp",
+        "src/Sim/MutatorConfig/MutatorConfig.h"
+      ],
+      "functions": [
+        {
+          "name": "Ball::_FinishPhysicsTick",
+          "path": "src/Sim/Ball/Ball.cpp",
+          "lines": [
+            117,
+            143
+          ]
+        },
+        {
+          "name": "Ball::_PreTickUpdate",
+          "path": "src/Sim/Ball/Ball.cpp",
+          "lines": [
+            161,
+            235
+          ]
+        },
+        {
+          "name": "Ball::_OnHit",
+          "path": "src/Sim/Ball/Ball.cpp",
+          "lines": [
+            237,
+            324
+          ]
+        }
+      ],
+      "dependsOn": [
+        "rules"
+      ]
+    },
+    {
+      "id": "arena",
+      "name": "Arena tick, bumps and scoring",
+      "purpose": "Contact callbacks, car bump eligibility, update order and mode-specific tests for a goal.",
+      "paths": [
+        "src/Sim/Arena/Arena.cpp",
+        "src/Sim/Arena/Arena.h",
+        "src/Sim/Car/Car.cpp",
+        "src/RLConst.h",
+        "src/Sim/MutatorConfig/MutatorConfig.cpp",
+        "src/Sim/MutatorConfig/MutatorConfig.h"
+      ],
+      "functions": [
+        {
+          "name": "Car::_PostTickUpdate",
+          "path": "src/Sim/Car/Car.cpp",
+          "lines": [
+            146,
+            176
+          ]
+        },
+        {
+          "name": "Arena::_BtCallback_OnCarCarCollision",
+          "path": "src/Sim/Arena/Arena.cpp",
+          "lines": [
+            323,
+            405
+          ]
+        },
+        {
+          "name": "Arena::Step",
+          "path": "src/Sim/Arena/Arena.cpp",
+          "lines": [
+            689,
+            756
+          ]
+        },
+        {
+          "name": "Arena::IsBallScored",
+          "path": "src/Sim/Arena/Arena.cpp",
+          "lines": [
+            893,
+            927
+          ]
+        }
+      ],
+      "dependsOn": [
+        "vehicle",
+        "aerial",
+        "ball",
+        "pads"
+      ]
+    },
+    {
+      "id": "pads",
+      "name": "Boost pickups",
+      "purpose": "Three-dimensional pickup tests, boost awards and respawn timers.",
+      "paths": [
+        "src/Sim/BoostPad/BoostPad.cpp",
+        "src/RLConst.h",
+        "src/Sim/MutatorConfig/MutatorConfig.h"
+      ],
+      "functions": [
+        {
+          "name": "BoostPad::_PreTickUpdate",
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "lines": [
+            51,
+            60
+          ]
+        },
+        {
+          "name": "BoostPad::_CheckCollide",
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "lines": [
+            62,
+            86
+          ]
+        },
+        {
+          "name": "BoostPad::_PostTickUpdate",
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "lines": [
+            88,
+            105
+          ]
+        }
+      ],
+      "dependsOn": [
+        "rules"
+      ]
+    },
+    {
+      "id": "ball-prediction",
+      "name": "Ball trajectory prediction",
+      "purpose": "Projects the ball forward with a separate arena and reuses the forecast until live state diverges.",
+      "paths": [
+        "src/Sim/BallPredTracker/BallPredTracker.cpp",
+        "src/Sim/BallPredTracker/BallPredTracker.h",
+        "src/Sim/Arena/Arena.h"
+      ],
+      "functions": [
+        {
+          "name": "BallPredTracker::BallPredTracker",
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "lines": [
+            5,
+            12
+          ]
+        },
+        {
+          "name": "BallPredTracker::UpdatePredManual",
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "lines": [
+            25,
+            61
+          ]
+        },
+        {
+          "name": "BallPredTracker::ForceUpdateAllPred",
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "lines": [
+            63,
+            71
+          ]
+        },
+        {
+          "name": "BallPredTracker::GetBallStateForTime",
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "lines": [
+            73,
+            79
+          ]
+        }
+      ],
+      "dependsOn": [
+        "arena",
+        "ball"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "forward-drive-and-braking",
+      "node": "vehicle",
+      "name": "Speed-sensitive drive and braking",
+      "summary": "A speed curve fades engine effort near cruising speed. Reversing input brakes a moving chassis first.",
+      "behavior": "Sample drive force from the absolute forward component of velocity, then reduce drive scaling when fewer than three wheels are touching. With handbrake released, opposite throttle gives full braking above the stopping threshold and suppresses engine throttle. Near-neutral input gives a light coasting brake, with full braking below the stopping threshold.",
+      "constants": [
+        {
+          "name": "Stopping speed threshold",
+          "value": 25,
+          "unit": "world units per second, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:87"
+        },
+        {
+          "name": "Coasting brake",
+          "value": 0.15,
+          "unit": "fraction of full braking per wheel, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:88"
+        },
+        {
+          "name": "Throttle deadzone",
+          "value": 0.001,
+          "unit": "input fraction, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:90"
+        },
+        {
+          "name": "Forward speed at zero drive factor",
+          "value": 1410,
+          "unit": "world units per second, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:451"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 376
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 386
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 397
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 406
+        },
+        {
+          "path": "src/RLConst.h",
+          "line": 447
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "drive",
+        "braking",
+        "wheels"
+      ]
+    },
+    {
+      "id": "powerslide-blend",
+      "node": "vehicle",
+      "name": "Powerslide steering and grip",
+      "summary": "The handbrake changes the front steering limit and the wheel grip through a state that builds and decays over time.",
+      "behavior": "Ramp a clamped powerslide amount while the button is held and let it decay more slowly when released. Blend the speed-based steering limit toward a separate slide curve before applying steering input. At grounded wheels, use contact-plane slip to look up lateral and longitudinal grip, then blend in the handbrake's grip multipliers.",
+      "constants": [
+        {
+          "name": "Powerslide buildup",
+          "value": 5,
+          "unit": "powerslide fraction per second, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:81"
+        },
+        {
+          "name": "Powerslide release",
+          "value": 2,
+          "unit": "powerslide fraction per second, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:82"
+        },
+        {
+          "name": "Four-wheel stationary steering limit",
+          "value": 0.53356,
+          "unit": "radians, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:420"
+        },
+        {
+          "name": "Stationary slide steering limit",
+          "value": 0.39235,
+          "unit": "radians, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:440"
+        },
+        {
+          "name": "Slip calculation threshold",
+          "value": 5,
+          "unit": "lateral world units per second, checked each tick at the default 120 Hz",
+          "source": "src/Sim/Car/Car.cpp:453"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 361
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 418
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 446
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 459
+        },
+        {
+          "path": "src/RLConst.h",
+          "line": 438
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics"
+      ],
+      "tags": [
+        "powerslide",
+        "steering",
+        "traction"
+      ]
+    },
+    {
+      "id": "wall-grip",
+      "node": "vehicle",
+      "name": "Wall and ceiling adhesion",
+      "summary": "A contact-normal force helps keep the wheels against sloped arena surfaces during driving.",
+      "behavior": "Average the wheel-contact direction when at least one wheel touches the world. Multiply that upward direction by the negative gravity constant, vehicle mass and a stick factor to press the chassis back into the surface. Throttle or sufficient forward speed adds more adhesion on surfaces whose normals lie away from vertical. Coasting with no throttle also scales down wheel grip using the contact normal's vertical component.",
+      "constants": [
+        {
+          "name": "Four-wheel baseline stick factor",
+          "value": 0.5,
+          "unit": "fraction of reference gravity force, applied each tick at the default 120 Hz",
+          "source": "src/Sim/Car/Car.cpp:491"
+        },
+        {
+          "name": "Adhesion reference gravity",
+          "value": -650,
+          "unit": "world units per second squared, used each tick at the default 120 Hz",
+          "source": "src/RLConst.h:12"
+        },
+        {
+          "name": "Speed threshold for additional adhesion",
+          "value": 25,
+          "unit": "world units per second, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:87"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 468
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 485
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 495
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "collision"
+      ],
+      "tags": [
+        "walls",
+        "adhesion",
+        "traction"
+      ]
+    },
+    {
+      "id": "boost-burst",
+      "node": "vehicle",
+      "name": "Ground and aerial boost",
+      "summary": "Boost pushes in the chassis's forward direction and commits a short burst even after a quick release.",
+      "behavior": "Begin a boost burst with a nonempty tank. Continue while held or while the minimum burst time is still running, stopping when fuel is exhausted. Burn fuel by elapsed simulation time and apply a stronger forward acceleration in the air. An optional mode rule permits replenishment after boost has been idle.",
+      "constants": [
+        {
+          "name": "Minimum burst",
+          "value": 0.1,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:58"
+        },
+        {
+          "name": "Ground acceleration formula",
+          "value": "2975/3.f",
+          "unit": "world units per second squared, applied each tick at the default 120 Hz",
+          "source": "src/RLConst.h:59"
+        },
+        {
+          "name": "Air acceleration formula",
+          "value": "3175/3.f",
+          "unit": "world units per second squared, applied each tick at the default 120 Hz",
+          "source": "src/RLConst.h:60"
+        },
+        {
+          "name": "Tank capacity",
+          "value": 100,
+          "unit": "boost points, clamped each tick at the default 120 Hz",
+          "source": "src/RLConst.h:56"
+        },
+        {
+          "name": "Optional recharge delay",
+          "value": 0.25,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:64"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 502
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 528
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 539
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.h",
+          "line": 42
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.cpp",
+          "line": 32
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "resource-management"
+      ],
+      "tags": [
+        "boost",
+        "fuel",
+        "acceleration"
+      ]
+    },
+    {
+      "id": "held-jump",
+      "node": "aerial",
+      "name": "Impulse and variable-height jump",
+      "summary": "A jump starts with an impulse along chassis up, with a short acceleration window that extends while jump is held.",
+      "behavior": "Use a new press while at least three wheels have contact to start jumping. Apply an immediate velocity change and then a smaller fraction of sustained acceleration during the mandatory minimum. Continue applying sustained force beyond that minimum while the input stays held, up to the maximum. Allow a short landing-reset grace period so residual wheel contact during takeoff does not clear jump history.",
+      "constants": [
+        {
+          "name": "Initial velocity change formula",
+          "value": "875.f / 3.f",
+          "unit": "world units per second along chassis up, once on takeoff at the default 120 Hz",
+          "source": "src/RLConst.h:95"
+        },
+        {
+          "name": "Sustained acceleration formula",
+          "value": "4375.f / 3.f",
+          "unit": "world units per second squared along chassis up, applied each tick at the default 120 Hz",
+          "source": "src/RLConst.h:94"
+        },
+        {
+          "name": "Minimum force window",
+          "value": 0.025,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:96"
+        },
+        {
+          "name": "Maximum force window",
+          "value": 0.2,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:98"
+        },
+        {
+          "name": "Early jump force factor",
+          "value": 0.62,
+          "unit": "fraction of sustained acceleration during each early tick at the default 120 Hz",
+          "source": "src/Sim/Car/Car.cpp:585"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 107
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 117
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 550
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 569
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 580
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.h",
+          "line": 39
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "jump"
+      ],
+      "tags": [
+        "takeoff",
+        "jump-height",
+        "input"
+      ]
+    },
+    {
+      "id": "air-dodge",
+      "node": "aerial",
+      "name": "Double jump or directional dodge",
+      "summary": "A follow-up jump press can add an up impulse or commit the car to a directional flip.",
+      "behavior": "Choose a dodge when the sum of absolute pitch, yaw and roll inputs reaches the configured deadzone. Build local dodge direction from pitch and combined yaw and roll, then resolve the impulse in the horizontal plane of the arena. The dodge starts a separate torque phase and modifies vertical velocity during selected portions of that phase. A small input instead uses the up-axis double-jump impulse. Landing resets both uses, while optional match modifiers permit repeated uses.",
+      "constants": [
+        {
+          "name": "Follow-up delay after jump force ends",
+          "value": 1.25,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:99"
+        },
+        {
+          "name": "Dodge input deadzone",
+          "value": 0.5,
+          "unit": "sum of input fractions, checked on the press tick at the default 120 Hz",
+          "source": "src/Sim/Car/CarConfig/CarConfig.h:37"
+        },
+        {
+          "name": "Base dodge velocity scale",
+          "value": 500,
+          "unit": "world units per second, sampled on the press tick at the default 120 Hz",
+          "source": "src/RLConst.h:109"
+        },
+        {
+          "name": "Dodge torque duration",
+          "value": 0.65,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:105"
+        },
+        {
+          "name": "Vertical damping fraction at reference rate",
+          "value": 0.35,
+          "unit": "fraction of vertical velocity per reference tick, scaled exponentially for other rates at the default 120 Hz",
+          "source": "src/RLConst.h:102"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 689
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 704
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 729
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 753
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 773
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 784
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "jump"
+      ],
+      "tags": [
+        "dodge",
+        "flip",
+        "double-jump"
+      ]
+    },
+    {
+      "id": "aerial-orientation",
+      "node": "aerial",
+      "name": "Air control with directional damping",
+      "summary": "Pitch, yaw and roll use chassis-relative axes and distinct angular damping, with special handling during a dodge.",
+      "behavior": "Permit normal orientation control when the wheels are off the ground and automatic recovery is inactive. Resolve player input and angular velocity along the car's current local axes. Pitch and yaw damping ease with matching input, while roll damping remains active. A pitch input with the matching local dodge-torque sign can scale down the dodge torque but ordinary pitch authority stays locked during the flip and briefly afterward.",
+      "constants": [
+        {
+          "name": "Pitch damping coefficient",
+          "value": 30,
+          "unit": "internal angular damping coefficient before the shared torque scale, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:151"
+        },
+        {
+          "name": "Yaw damping coefficient",
+          "value": 20,
+          "unit": "internal angular damping coefficient before the shared torque scale, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:151"
+        },
+        {
+          "name": "Roll damping coefficient",
+          "value": 50,
+          "unit": "internal angular damping coefficient before the shared torque scale, sampled each tick at the default 120 Hz",
+          "source": "src/RLConst.h:151"
+        },
+        {
+          "name": "Additional pitch lock",
+          "value": 0.3,
+          "unit": "seconds after the flip torque window, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:108"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 124
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 600
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 614
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 640
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 649
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 665
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "air-control"
+      ],
+      "tags": [
+        "air-roll",
+        "angular-damping",
+        "flip-cancel"
+      ]
+    },
+    {
+      "id": "self-righting",
+      "node": "aerial",
+      "name": "Contact-triggered self-righting",
+      "summary": "A new jump press can kick a near-inverted car away from the ground and roll it toward upright.",
+      "behavior": "When recent chassis contact has a sufficiently upward-facing normal, check absolute roll. An eligible press applies a velocity impulse along negative car up and starts a roll around car forward, with sign selected from the current roll. The roll duration scales with the fraction of a half-turn between upright and the current roll, and angular velocity changes on each active tick.",
+      "constants": [
+        {
+          "name": "Roll eligibility threshold",
+          "value": 2.8,
+          "unit": "radians, checked on the press tick at the default 120 Hz",
+          "source": "src/RLConst.h:130"
+        },
+        {
+          "name": "Recovery impulse magnitude",
+          "value": 200,
+          "unit": "world units per second of velocity change, applied on the press tick at the default 120 Hz",
+          "source": "src/RLConst.h:126"
+        },
+        {
+          "name": "Recovery duration at a half-turn",
+          "value": 0.4,
+          "unit": "seconds, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:128"
+        },
+        {
+          "name": "Recovery roll acceleration",
+          "value": 50,
+          "unit": "radians per second squared, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:127"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 803
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 812
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 822
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "air-control"
+      ],
+      "tags": [
+        "recovery",
+        "roll",
+        "collision"
+      ]
+    },
+    {
+      "id": "boost-pad-pickup",
+      "node": "pads",
+      "name": "Boost pickup contact and cooldown",
+      "summary": "Floor pads replenish a capped resource and stay unavailable for a size-specific cooldown.",
+      "behavior": "Use the horizontal distance and vertical offset of the car origin for new pad contacts. A car retained from the previous tick instead overlaps the pad's box with its world-axis-aligned body bounds. Award fuel after physics, clamp the tank, and start a cooldown when an active pad is collected. A pad can become active as soon as its remaining countdown reaches zero.",
+      "constants": [
+        {
+          "name": "Small pickup amount",
+          "value": 12,
+          "unit": "boost points per collection tick at the default 120 Hz",
+          "source": "src/RLConst.h:267"
+        },
+        {
+          "name": "Large pickup amount",
+          "value": 100,
+          "unit": "boost points per collection tick, before the tank cap at the default 120 Hz",
+          "source": "src/RLConst.h:266"
+        },
+        {
+          "name": "Small pickup cooldown",
+          "value": 4,
+          "unit": "seconds, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:264"
+        },
+        {
+          "name": "Large pickup cooldown",
+          "value": 10,
+          "unit": "seconds, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:263"
+        },
+        {
+          "name": "Origin test vertical tolerance",
+          "value": 95,
+          "unit": "world units from pad origin, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:255"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "line": 51
+        },
+        {
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "line": 68
+        },
+        {
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "line": 79
+        },
+        {
+          "path": "src/Sim/BoostPad/BoostPad.cpp",
+          "line": 95
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.h",
+          "line": 49
+        }
+      ],
+      "capabilities": [
+        "collision",
+        "resource-management"
+      ],
+      "tags": [
+        "boost",
+        "pickup",
+        "cooldown"
+      ]
+    },
+    {
+      "id": "ball-strike",
+      "node": "ball",
+      "name": "Speed-shaped car-to-ball strike",
+      "summary": "A qualifying car contact adds a tuned velocity change to the ball in addition to the solver's collision response.",
+      "behavior": "Start from the direction from car center to ball center. Compress the vertical component and reduce the component along car forward, normalizing after each change. Scale the result by capped relative speed and a piecewise response curve. Cache the extra velocity until the end of the tick, with a per-car interval that prevents repeating it on the next tick.",
+      "constants": [
+        {
+          "name": "Relative speed cap for extra strike",
+          "value": 4600,
+          "unit": "world units per second, sampled on each eligible contact at the default 120 Hz",
+          "source": "src/RLConst.h:138"
+        },
+        {
+          "name": "Baseline vertical direction factor",
+          "value": 0.35,
+          "unit": "dimensionless multiplier, sampled on each eligible contact at the default 120 Hz",
+          "source": "src/RLConst.h:135"
+        },
+        {
+          "name": "Forward projection retention",
+          "value": 0.65,
+          "unit": "dimensionless multiplier before renormalization, sampled on each eligible contact at the default 120 Hz",
+          "source": "src/RLConst.h:137"
+        },
+        {
+          "name": "Extra strike curve factor at the cap",
+          "value": 0.3,
+          "unit": "dimensionless multiplier, sampled on each eligible contact at the default 120 Hz",
+          "source": "src/RLConst.h:501"
+        },
+        {
+          "name": "Immediately following ineligible interval",
+          "value": 1,
+          "unit": "tick after the previous extra impulse at the default 120 Hz",
+          "source": "src/Sim/Ball/Ball.cpp:262"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 247
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 261
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 266
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 277
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 283
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 120
+        },
+        {
+          "path": "src/RLConst.h",
+          "line": 496
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "collision"
+      ],
+      "tags": [
+        "strike",
+        "impulse",
+        "relative-velocity"
+      ]
+    },
+    {
+      "id": "heatseeker-guidance",
+      "node": "ball",
+      "name": "Goal-seeking ball guidance",
+      "summary": "In the homing mode, a touch chooses a target goal and the ball turns toward it as it flies.",
+      "behavior": "Convert current velocity and the line to the target into angles. Each tick, move yaw and pitch toward those target angles proportional to current speed and elapsed time, with different gains. Clamp pitch before rounding angles, and move speed a fixed fraction toward target speed each tick. Switching the target after the speed-up interval can raise the target speed.",
+      "constants": [
+        {
+          "name": "Horizontal turn gain",
+          "value": 1.45,
+          "unit": "inverse seconds before speed-ratio scaling at the default 120 Hz",
+          "source": "src/RLConst.h:175"
+        },
+        {
+          "name": "Vertical turn gain",
+          "value": 0.78,
+          "unit": "inverse seconds before speed-ratio scaling at the default 120 Hz",
+          "source": "src/RLConst.h:176"
+        },
+        {
+          "name": "Speed correction",
+          "value": 0.3,
+          "unit": "fraction of speed error per tick at the default 120 Hz",
+          "source": "src/RLConst.h:177"
+        },
+        {
+          "name": "Target-speed increment",
+          "value": 85,
+          "unit": "world units per second added on an eligible touch tick at the default 120 Hz",
+          "source": "src/RLConst.h:171"
+        },
+        {
+          "name": "Speed-up interval boundary",
+          "value": 1,
+          "unit": "second, checked on each contact tick at the default 120 Hz",
+          "source": "src/RLConst.h:172"
+        },
+        {
+          "name": "Maximum target speed",
+          "value": 4600,
+          "unit": "world units per second, checked on each eligible touch at the default 120 Hz",
+          "source": "src/RLConst.h:179"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 161
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 171
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 184
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 189
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 196
+        },
+        {
+          "path": "src/Sim/Ball/Ball.cpp",
+          "line": 291
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "steering"
+      ],
+      "tags": [
+        "homing",
+        "ball",
+        "trajectory"
+      ]
+    },
+    {
+      "id": "supersonic-bumps",
+      "node": "arena",
+      "name": "Closing-speed bumps and demolitions",
+      "summary": "A closing bumper hit can launch another car or demolish it if the attacker has sufficient speed status.",
+      "behavior": "Evaluate a collision from each car's perspective. Require the attacker to be moving toward its opponent and closing on it, with contact sufficiently far forward in the attacker's local space. Under default rules, a supersonic hit against the opposing team demolishes the target. Otherwise, sample a speed curve for the target's ground state and add an upward kick. Keep a brief per-attacker cooldown for the last car hit. The lower supersonic threshold applies only early in one continuous supersonic run.",
+      "constants": [
+        {
+          "name": "Supersonic entry speed",
+          "value": 2200,
+          "unit": "world units per second, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:69"
+        },
+        {
+          "name": "Temporary threshold reduction",
+          "value": 100,
+          "unit": "world units per second below entry speed, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:73"
+        },
+        {
+          "name": "Time window for reduced threshold",
+          "value": 1,
+          "unit": "second since supersonic state began, evaluated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:76"
+        },
+        {
+          "name": "Forward bumper offset threshold",
+          "value": 64.5,
+          "unit": "world units in local forward, checked on each contact tick at the default 120 Hz",
+          "source": "src/RLConst.h:145"
+        },
+        {
+          "name": "Default contact cooldown",
+          "value": 0.25,
+          "unit": "seconds, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:144"
+        },
+        {
+          "name": "Default demolition respawn time",
+          "value": 3,
+          "unit": "seconds, integrated each tick at the default 120 Hz",
+          "source": "src/RLConst.h:146"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 330
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 344
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 356
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 362
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 374
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 380
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 153
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 171
+        },
+        {
+          "path": "src/Sim/Car/Car.cpp",
+          "line": 81
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.h",
+          "line": 46
+        }
+      ],
+      "capabilities": [
+        "vehicle-physics",
+        "collision",
+        "respawn"
+      ],
+      "tags": [
+        "bumps",
+        "demolition",
+        "supersonic"
+      ]
+    },
+    {
+      "id": "goal-volume-tests",
+      "node": "arena",
+      "name": "Mode-specific goal checks",
+      "summary": "End goals, hoops and floor goals use different tests for when a projectile is far enough inside to score.",
+      "behavior": "Soccar, the homing mode and puck mode check whether the ball center is farther beyond the end-line threshold than the configured projectile radius. Hoops checks height first, then tests the projected center against an elliptical area using the scaled longitudinal coordinate. The floor-scoring mode checks the center depth below zero against a multiple of the configured ball radius. The arena runs scoring after completed physics updates.",
+      "constants": [
+        {
+          "name": "Default end-goal base threshold",
+          "value": 5124.25,
+          "unit": "world units along either longitudinal direction, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:121"
+        },
+        {
+          "name": "Default Soccar ball radius",
+          "value": 91.25,
+          "unit": "world units, applied to the goal threshold each tick at the default 120 Hz",
+          "source": "src/RLConst.h:117"
+        },
+        {
+          "name": "Hoops height limit",
+          "value": 270,
+          "unit": "world units vertically, checked each tick at the default 120 Hz",
+          "source": "src/RLConst.h:122"
+        },
+        {
+          "name": "Under-floor depth factor",
+          "value": 1.75,
+          "unit": "projectile radii, checked each tick at the default 120 Hz",
+          "source": "src/Sim/Arena/Arena.cpp:918"
+        },
+        {
+          "name": "Default simulation frequency",
+          "value": 120,
+          "unit": "simulation ticks per second, configurable at the default 120 Hz",
+          "source": "src/Sim/Arena/Arena.h:111"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 748
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 760
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 893
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 899
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 904
+        },
+        {
+          "path": "src/Sim/Arena/Arena.cpp",
+          "line": 918
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.cpp",
+          "line": 18
+        },
+        {
+          "path": "src/Sim/MutatorConfig/MutatorConfig.h",
+          "line": 73
+        }
+      ],
+      "capabilities": [
+        "scoring",
+        "ball-physics"
+      ],
+      "tags": [
+        "goals",
+        "volumes",
+        "fixed-timestep"
+      ]
+    },
+    {
+      "id": "reusable-ball-forecast",
+      "node": "ball-prediction",
+      "name": "Reusable ball trajectory forecast",
+      "summary": "A separate simulation forecasts the ball without introducing car interventions.",
+      "behavior": "Create an empty prediction arena with the live mode, configuration and tick rate. Seed it from the live ball and advance one tick at a time to fill the requested horizon. When the live state still matches the forecast at the elapsed tick, drop stale samples and extend the remaining tail. A mismatch or elapsed time outside the cached span rebuilds the forecast. Time queries convert to a clamped sample index.",
+      "constants": [
+        {
+          "name": "Default arena physics frequency",
+          "value": 120,
+          "unit": "ticks per second at the default arena configuration",
+          "source": "src/Sim/Arena/Arena.h:111"
+        },
+        {
+          "name": "Tail extension step size",
+          "value": 1,
+          "unit": "inherited arena physics tick per appended sample",
+          "source": "src/Sim/BallPredTracker/BallPredTracker.cpp:41"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 5
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 7
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 19
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 28
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 30
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 36
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 39
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 41
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 55
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 64
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 66
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 68
+        },
+        {
+          "path": "src/Sim/BallPredTracker/BallPredTracker.cpp",
+          "line": 77
+        }
+      ],
+      "capabilities": [
+        "ball-physics",
+        "trajectory-prediction"
+      ],
+      "tags": [
+        "prediction",
+        "physics-ticks",
+        "forecast-cache"
+      ]
+    }
+  ]
+}
