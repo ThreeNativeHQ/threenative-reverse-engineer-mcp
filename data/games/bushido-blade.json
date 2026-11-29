@@ -440,7 +440,7 @@
         {
           "name": "turn step divisor",
           "value": "0x6000",
-          "unit": "Q12 animation speed times remaining turn over this divisor, angle units per frame at 30 Hz (one sixth at full speed)",
+          "unit": "remaining turn times the Q12 animation speed, divided by this value, in angle units per frame at 30 Hz (one sixth at full speed)",
           "source": "src/fighter.c:1638"
         },
         {
@@ -514,7 +514,7 @@
       "node": "fighter-frame",
       "name": "Maximum separation tether",
       "summary": "In most standing actions a fighter cannot move farther than a fixed distance from the opponent, which keeps a free-roaming 3D duel inside the camera frame.",
-      "behavior": "The bout setup squares a fixed maximum distance once. During ground movement the tether checks the proposed horizontal destination against the opponent position. It acts only when the current action is in a fixed set: neutral, attack, guard, crouch, jump, downed, special, pickup, throw and blend. Runs, falls, climbs and hit reactions are not tethered. When the proposed point is beyond the limit and also farther than the current point, the horizontal move is cancelled and the fighter stays where it was. A move that brings the fighter closer is always allowed. The first-person view and the story approach cutscene skip the tether. Implement it as a post-move check on the horizontal plane only, so jumps and falls keep their vertical motion.",
+      "behavior": "The bout setup squares a fixed maximum distance once. During ground movement the tether checks the proposed horizontal destination against the opponent position. It acts only when the current action is in a fixed set: neutral, attack, guard, crouch, jump, downed, special, pickup, throw and blend. A run is a neutral-action clip with a run flag, so runs are tethered too. Falls, climbs and hit reactions are not tethered. When the proposed point is beyond the limit and also farther than the current point, the horizontal move is cancelled and the fighter stays where it was. A move that brings the fighter closer is always allowed. The first-person view and the story approach cutscene skip the tether. Implement it as a post-move check on the horizontal plane only, so jumps and falls keep their vertical motion.",
       "constants": [
         {
           "name": "maximum fighter separation",
@@ -552,7 +552,7 @@
       "node": "fighter-frame",
       "name": "Sidestep and run steering off the axis",
       "summary": "The d-pad is read relative to the opponent: right is toward, left is away, up and down are the two sides. Double taps sidestep, and a run steers around the opponent with speed lost in turns.",
-      "behavior": "Where the code reads the d-pad itself, a fixed three by three table turns the pressed direction into an offset from the heading to the opponent. Straight sides are a quarter turn, diagonals an eighth or three eighths, and straight back is half a turn. During a run clip the fighter aims at the opponent heading plus that offset. Run speed grows by the stature scale over 16 each frame, drops by the size of the last turn step (at most a quarter turn), and caps at 25/32 of the stature scale. The anchor then moves along the heading by the run speed times the animation speed. So a tight circle around the opponent is slower than a straight charge. Sidesteps, backsteps and dashes are motion clips reached by double taps: the computer opponent presses a direction for one frame, releases it for one frame and presses it again. Inside a blade lock, holding up or down pushes the fighter sideways at a stature-scaled speed instead. Keep the input relative to the opponent so the same buttons work from any angle in the 3D arena.",
+      "behavior": "Where the code reads the d-pad itself, a fixed three by three table turns the pressed direction into an offset from the heading to the opponent. Straight sides are a quarter turn, diagonals an eighth or three eighths, and straight back is half a turn. During a run clip the fighter aims at the opponent heading plus that offset. Run speed is stored in sixteenths of a world unit per frame. It grows by the stature scale over 16 each frame, drops by the size of the last turn step in angle units (at most a quarter turn, 1024), and caps at 25/32 of the stature scale. At a stature scale of 4096 the cap is 3200 sixteenths, or 200 world units per frame. The anchor then moves along the heading by the run speed times the Q12 animation speed, divided by 16 to give world units per frame. So a tight circle around the opponent is slower than a straight charge. Sidesteps, backsteps and dashes are motion clips reached by double taps: the computer opponent presses a direction for one frame, releases it for one frame and presses it again. Inside a blade lock, holding up or down pushes the fighter sideways at a stature-scaled speed instead. Keep the input relative to the opponent so the same buttons work from any angle in the 3D arena.",
       "constants": [
         {
           "name": "side offset in the d-pad table",
@@ -569,13 +569,13 @@
         {
           "name": "run acceleration divisor",
           "value": 16,
-          "unit": "stature scale over this value, run speed added per frame at 30 Hz",
+          "unit": "stature scale divided by this value, added to run speed each frame at 30 Hz; run speed is in sixteenths of a world unit per frame",
           "source": "src/fighter.c:801"
         },
         {
           "name": "run cap numerator",
           "value": 25,
-          "unit": "stature scale times 25 over 32, maximum run speed per frame",
+          "unit": "stature scale times 25 over 32, maximum run speed in sixteenths of a world unit per frame at 30 Hz",
           "source": "src/fighter.c:802"
         },
         {
@@ -673,7 +673,7 @@
       "node": "combat-resolution",
       "name": "Guard that parries or breaks by clash power",
       "summary": "A guard stops any blade from the front half. Clash power then decides whether the guard parries the attacker or breaks and leaves the defender open.",
-      "behavior": "A guarding fighter is protected only when the impact angle is above a quarter turn, which means the attacker struck from the front half. A gunshot is never guarded. Against a blade on the body, the defender breaks guard when its clash power is lower than the attacker's, and parries otherwise. Against a blade on the blade, the parry needs strictly greater clash power, so a tie breaks the guard. A parry plays the reaction for the attacker's stance. A guard break plays the break reaction for the defender's own stance, offset by three in the reaction table. Thrown items of two kinds are parried. The other kinds always break the guard. Nothing is hurt in either case. Clash power comes from a per-character, per-weapon table near 4096, so heavy weapons tend to win guard contests. Use an angle test plus one strength comparison to make guarding positional and weapon-dependent.",
+      "behavior": "A guarding fighter is protected only when the impact angle is above a quarter turn, which means the attacker struck from the front half. A gunshot is never guarded. Against a blade on the body, the defender breaks guard when its clash power is lower than the attacker's, and parries otherwise. Against a blade on the blade, the parry needs strictly greater clash power, so a tie breaks the guard. A parry plays the reaction for the attacker's stance. A guard break plays the break reaction for the defender's own stance, offset by three in the reaction table. Carried throwing items of two kinds are parried, and the other carried kinds always break the guard. Nothing is hurt in either case. Thrown ground debris is not a guardable hit: it skips the guard test completely. Clash power comes from a per-character, per-weapon table near 4096, so heavy weapons tend to win guard contests. Use an angle test plus one strength comparison to make guarding positional and weapon-dependent.",
       "constants": [
         {
           "name": "front-half impact threshold",
@@ -688,15 +688,21 @@
           "source": "include/fighter.h:123"
         },
         {
-          "name": "sub-weapon kinds that are parried",
-          "value": "(1 << 1) | (1 << 3)",
-          "unit": "bit mask of thrown item ids",
+          "name": "first parried sub-weapon id",
+          "value": 1,
+          "unit": "thrown item id",
+          "source": "src/subweapon.c:44"
+        },
+        {
+          "name": "second parried sub-weapon id",
+          "value": 3,
+          "unit": "thrown item id",
           "source": "src/subweapon.c:44"
         },
         {
           "name": "katana clash power, first character",
           "value": 4341,
-          "unit": "Q12 clash power (4096 is 1.0)",
+          "unit": "Q12 clash power (4096 is 1.0), fixed per bout",
           "source": "src/fighter.c:145"
         }
       ],
@@ -712,6 +718,10 @@
         {
           "path": "src/fighter.c",
           "line": 143
+        },
+        {
+          "path": "src/combat_hit.c",
+          "line": 145
         }
       ],
       "capabilities": [
@@ -778,7 +788,7 @@
         {
           "name": "sweep subdivision distance",
           "value": 2500,
-          "unit": "world units of tip travel per frame; above it four triangles are tested",
+          "unit": "world units of blade tip travel per frame at 30 Hz; above it four triangles are tested",
           "source": "src/collision.c:28"
         }
       ],
@@ -983,7 +993,7 @@
         {
           "name": "meter decay numerator",
           "value": 7,
-          "unit": "sevenths of eight kept per frame without a press at 30 Hz",
+          "unit": "eighths of the meter kept per frame without a press at 30 Hz",
           "source": "src/combat_hit.c:526"
         },
         {
@@ -1029,7 +1039,7 @@
       "node": "combat-resolution",
       "name": "Body push-apart and running collisions",
       "summary": "Each body is two spheres that push apart on overlap, biased by clash power. Two fast runners colliding head-on both stumble, and a runner hitting a standing back staggers it.",
-      "behavior": "Each fighter has a chest sphere and a sphere between the thighs. All four pairs are tested each frame outside a blade lock. For each overlap, the overlap depth is capped at 128 and split into pushes along the line between centres. The fighter with lower clash power is pushed further, by a quarter of the clash power difference per 1024. The pushes are added to velocity, not to position, so traction damps them. A fighter counts as sprinting when it is in a run clip above 3000 run speed. When both sprint and their headings differ by more than three eighths of a turn, both enter the head-on stumble and the push is skipped. When only one sprints and hits a neutral fighter from behind, with headings within an eighth of a turn, the struck fighter staggers backward. Use two spheres per body and velocity pushes for stable 3D spacing without a capsule solver.",
+      "behavior": "Each fighter has a chest sphere and a sphere between the thighs. All four pairs are tested each frame outside a blade lock. For each overlap, the overlap depth is capped at 128 and split into pushes along the line between centres. The fighter with lower clash power is pushed further, by a quarter of the clash power difference per 1024. The pushes are added to velocity, not to position, so traction damps them. A fighter counts as sprinting when it is in a run clip with a run speed above 3000 sixteenths of a world unit per frame (187.5 world units per frame). When both sprint and their headings differ by more than three eighths of a turn, both enter the head-on stumble and the push is skipped. When only one sprints and hits a neutral fighter from behind, with headings within an eighth of a turn, the struck fighter staggers backward. Use two spheres per body and velocity pushes for stable 3D spacing without a capsule solver.",
       "constants": [
         {
           "name": "chest body sphere radius",
@@ -1046,13 +1056,13 @@
         {
           "name": "overlap push cap",
           "value": 128,
-          "unit": "world units per contact per frame at 30 Hz",
+          "unit": "world units of overlap per contact, added to velocity per frame at 30 Hz",
           "source": "src/combat_hit.c:709"
         },
         {
           "name": "sprint threshold",
           "value": 3000,
-          "unit": "run speed units",
+          "unit": "run speed in sixteenths of a world unit per frame at 30 Hz",
           "source": "src/combat_hit.c:44"
         },
         {
@@ -1092,7 +1102,7 @@
       "node": "sub-weapons",
       "name": "Thrown sub-weapons, debris and pickup",
       "summary": "The only throws are projectiles. A throw clip releases a carried item or a handful of ground debris on its first active frame, the item flies under gravity and bounces, and settled items can be picked up by either fighter.",
-      "behavior": "This source has no grab throw and no throw break. A throw clip releases on its first active frame when the left arm is intact. A placement flagged for the ground throws debris whose kind depends on the floor surface. Otherwise the first carried item flies and the rest move up the list. Each kind has its own forward speed, upward speed, spin and trail width, launched along the heading. In flight, gravity adds 8 per frame. Debris uses 7 and loses a sixteenth of its horizontal speed per frame. Under water an item keeps three quarters of its speed and its fall is capped. Spin decays to seven eighths. A wall rebounds the item at an eighth of its speed, and a floor bounces it up at a quarter of its fall. Any contact makes the item harmless. A flying item tests the target's outer spheres only, so it wounds and cripples but kills only a downed fighter. On a pickup clip, and on every crouched or downed frame, settled items within 1000 across and 100 in height join the fighter's list, up to 16.",
+      "behavior": "This source has no grab throw and no throw break. A throw clip releases on its first active frame when the left arm is intact. A placement flagged for the ground throws debris whose kind depends on the floor surface. Otherwise the first carried item flies and the rest move up the list. Each kind has its own forward speed, upward speed, spin and trail width, launched along the heading. In flight, gravity adds 8 per frame. Debris uses 7 and loses a sixteenth of its horizontal speed per frame. Under water an item keeps three quarters of its speed and its fall is capped. Spin decays to seven eighths. A wall rebounds the item at an eighth of its speed, and a floor bounces it up at a quarter of its fall. Any contact makes the item harmless. A flying item tests the target's outer spheres only. A carried item makes no vital contact, so it wounds and cripples but kills only a downed fighter, and then deflects off the body. Ground debris is different: it ignores the guard, does nothing to a downed fighter or from behind, staggers the target forward when it strikes the head, chest or hips from the front, and adds its own horizontal velocity to the target. Debris never wounds, cripples or kills. On a pickup clip, and on every crouched or downed frame, settled items within 1000 across and 100 in height join the fighter's list, up to 16.",
       "constants": [
         {
           "name": "fastest item forward speed",
@@ -1169,6 +1179,14 @@
         {
           "path": "src/subweapon.c",
           "line": 575
+        },
+        {
+          "path": "src/subweapon.c",
+          "line": 802
+        },
+        {
+          "path": "src/combat_hit.c",
+          "line": 145
         }
       ],
       "capabilities": [
@@ -1280,7 +1298,7 @@
       "node": "battle-camera",
       "name": "Two-fighter framing camera",
       "summary": "The camera looks at the midpoint of the fighters from the side, square to the line between them, pulls back with their separation and looks down less from far away.",
-      "behavior": "Each frame the focus moves a quarter of the way to the midpoint of the two fighters. The goal distance is the 3D separation times the cotangent of 165 angle units, halved, plus the height difference. While a fighter runs and the goal is under 16000, 40 percent of the gap to 16000 is added, so charges get room. The distance closes a twelfth of the gap per frame and is held between 5000 and 35000, or from 3000 during a blade lock. The yaw is a quarter turn off the line between the fighters, so they stay left and right on screen. The pitch starts at 0x80 and drops as the camera pulls back, capped at 0x200 minus distance times 384 over 40000. Each stage carries camera walls. When a wall cuts the line from a fighter to the eye, the pitch rises to look over the wall top plus 64. Angles close an eighth of their gap per frame by the short way round. A bout uses a 45 degree field of view.",
+      "behavior": "Each frame the focus moves a quarter of the way to the midpoint of the two fighters. The goal distance is the 3D separation times the cotangent of 165 angle units, halved, plus the height difference. While a fighter runs and the goal is under 16000, 40 percent of the gap to 16000 is added, so charges get room. The distance closes a twelfth of the gap per frame and is held between 5000 and 35000, or from 3000 during a blade lock. The yaw is a quarter turn off the line between the fighters, so they stay left and right on screen. The pitch has a floor of 0x80, or 0x40 on one stage and on the lower levels of two others, and 0x20 in the gauntlet mode. In open space the pitch stays at that floor whatever the distance. Each stage carries camera walls. When a wall cuts the line from a fighter to the eye, the required pitch rises to look over the wall top plus 64. That raised pitch is then capped at 0x200 minus the distance times 384 over 40000, so a far camera climbs less over walls. Inside the 5000 to 35000 distance range the cap stays between 176 and 464, always above the 0x80 floor. Angles close an eighth of their gap per frame by the short way round. A bout uses a 45 degree field of view.",
       "constants": [
         {
           "name": "framing angle",
@@ -1327,7 +1345,7 @@
         {
           "name": "pitch falloff",
           "value": 384,
-          "unit": "angle units removed per 40000 world units of distance",
+          "unit": "angle units removed from the 0x200 pitch cap per 40000 world units of distance; the cap limits wall-raised pitch only",
           "source": "src/camera.c:335"
         },
         {
@@ -1347,6 +1365,12 @@
           "value": 45,
           "unit": "degrees",
           "source": "include/camera.h:56"
+        },
+        {
+          "name": "open-space pitch floor",
+          "value": "0x80",
+          "unit": "angle units, 4096 per turn (11.25 degrees)",
+          "source": "src/camera.c:194"
         }
       ],
       "sources": [
@@ -1384,12 +1408,12 @@
       "node": "fighter-frame",
       "name": "Jump and homing leap attack",
       "summary": "A plain jump launches along the heading at per-character speeds. A homing leap attack solves its horizontal speed so the fighter lands on the opponent's torso.",
-      "behavior": "A jump clip, or an attack flagged as a homing jump, launches the fighter. A plain jump uses the character's horizontal and vertical launch speeds along the saved heading. A homing jump takes 70 percent of the vertical speed and solves a ballistic horizontal velocity from the fighter's torso to the opponent's torso. Gravity adds 62 per frame while airborne. When the body nears the floor, the jump velocity is damped to seven eighths. Landing on a walkable surface ends the jump. Falls use a separate rule. A fall clip that reaches its last frame holds there while 500 is added to the downward speed each frame. Before that, other clips add an amount that grows by 52 each frame. A backward fall wounds the torso on landing. Vertical speeds are negative because world Y points down.",
+      "behavior": "A jump clip, or an attack flagged as a homing jump, launches the fighter. A plain jump uses the character's horizontal and vertical launch speeds along the saved heading. The horizontal table value is in sixteenths of a world unit per frame, and the vertical value is in whole world units per frame. A homing jump takes 70 percent of the vertical speed and solves a ballistic horizontal velocity from the fighter's torso to the opponent's torso. Gravity adds 62 per frame while airborne. When the body nears the floor, the jump velocity is damped to seven eighths. Landing on a walkable surface ends the jump. Falls use a separate rule. A fall clip that reaches its last frame holds there while 500 is added to the downward speed each frame. Before that, other clips add an amount that grows by 52 each frame. A backward fall wounds the torso on landing. Vertical speeds are negative because world Y points down.",
       "constants": [
         {
           "name": "first character horizontal jump speed",
           "value": 3840,
-          "unit": "Q16 scale on the heading sine, world units per frame at 30 Hz",
+          "unit": "sixteenths of a world unit per frame at 30 Hz along the heading (240 world units per frame)",
           "source": "src/fighter.c:272"
         },
         {
@@ -1549,7 +1573,7 @@
       "node": "cpu-opponent",
       "name": "Computer guard reflex and range-scored attacks",
       "summary": "The computer plays through a virtual pad. A skill value sets its reaction delay, a range test triggers its guard, and each attack is picked by scoring preferred range against the actual distance with skill-scaled noise.",
-      "behavior": "Skill is 4096 on hard and 1024 on easy. The delay before defending or attacking is 0x2000 divided by skill plus 2, which gives 4 frames on hard and 10 on easy. Every frame a priority check runs first. When the opponent is attacking, its active frames are not over, it is within 3000 units scaled by a slowly wandering range factor, and a defence roll passes, the computer switches to defending after its delay. A roll succeeds when a random value below 4096 is under the chance times the percent over 100. Chances are per-character columns for approach, leap, attack, defence, evade and recovery, each scaled by skill. The first decision of every bout is to guard. To attack, the computer scores every move in its current stance's list. The score is the gap between the move's preferred distance in steps of 20 and the real distance, plus its penalty times 32, plus random noise that shrinks with skill. Moves suited to a downed or crippled opponent score half. The lowest score plays as a button script. A blade lock starts the lock state after 0 to 15 random frames.",
+      "behavior": "Skill is 4096 on hard and 1024 on easy. The delay before defending or attacking is 0x2000 divided by skill plus 2, which gives 4 frames on hard and 10 on easy. Every frame a priority check runs first. When the opponent is attacking, its active frames are not over, it is within 3000 units scaled by a slowly wandering range factor, and a defence roll passes, the computer switches to defending after its delay. A roll succeeds when a random value below 4096 is under the chance times the percent over 100. Chances are per-character columns for approach, leap, attack, defence, evade and recovery. Only the attack, defence and recovery chances are multiplied by skill. Approach, leap and evade use the table values as they are. The first decision of every bout is to guard. To attack, the computer scores every move in its current stance's list. The score is the gap between the move's preferred distance in steps of 20 and the real distance, plus 32 times its penalty, plus random noise that shrinks with skill. Moves suited to a downed or crippled opponent score half. The lowest score plays as a button script. A blade lock starts the lock state after 0 to 15 random frames.",
       "constants": [
         {
           "name": "hard skill",
@@ -1590,7 +1614,7 @@
         {
           "name": "attack penalty shift",
           "value": 5,
-          "unit": "left shift, penalty times 32",
+          "unit": "power of two applied to the penalty, so the penalty is multiplied by 32",
           "source": "src/fighter_ai.c:701"
         }
       ],
@@ -1614,6 +1638,10 @@
         {
           "path": "src/fighter_ai.c",
           "line": 864
+        },
+        {
+          "path": "src/fighter_ai.c",
+          "line": 434
         }
       ],
       "capabilities": [
