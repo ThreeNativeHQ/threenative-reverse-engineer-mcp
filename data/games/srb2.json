@@ -1,0 +1,938 @@
+{
+  "version": 1,
+  "id": "srb2",
+  "title": "Sonic Robo Blast 2",
+  "repo": "https://github.com/STJr/SRB2",
+  "sha": "639b58c6d718452ef343a0bc927d043bed9e40d6",
+  "nodes": [
+    {
+      "id": "momentum",
+      "name": "Player momentum",
+      "purpose": "Applies player input and launch actions to the avatar’s retained velocity.",
+      "paths": [
+        "src/p_user.c",
+        "src/doomdef.h",
+        "src/m_fixed.h"
+      ],
+      "functions": [
+        {
+          "name": "P_3dMovement",
+          "path": "src/p_user.c",
+          "lines": [
+            6028,
+            6347
+          ]
+        },
+        {
+          "name": "P_DoJump",
+          "path": "src/p_user.c",
+          "lines": [
+            4488,
+            4681
+          ]
+        },
+        {
+          "name": "P_DoSpinAbility",
+          "path": "src/p_user.c",
+          "lines": [
+            4718,
+            4952
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "terrain",
+      "name": "Terrain and gravity",
+      "purpose": "Applies slope forces, friction, gravity volumes and placed spring contacts.",
+      "paths": [
+        "src/p_slopes.c",
+        "src/p_mobj.c",
+        "src/p_map.c",
+        "src/p_spec.h"
+      ],
+      "functions": [
+        {
+          "name": "P_ButteredSlope",
+          "path": "src/p_slopes.c",
+          "lines": [
+            1106,
+            1154
+          ]
+        },
+        {
+          "name": "P_SlopeLaunch",
+          "path": "src/p_slopes.c",
+          "lines": [
+            1012,
+            1037
+          ]
+        },
+        {
+          "name": "P_QuantizeMomentumToSlope",
+          "path": "src/p_slopes.c",
+          "lines": [
+            983,
+            995
+          ]
+        },
+        {
+          "name": "P_GetMobjGravity",
+          "path": "src/p_mobj.c",
+          "lines": [
+            1290,
+            1387
+          ]
+        },
+        {
+          "name": "P_CheckGravity",
+          "path": "src/p_mobj.c",
+          "lines": [
+            1396,
+            1411
+          ]
+        },
+        {
+          "name": "P_XYFriction",
+          "path": "src/p_mobj.c",
+          "lines": [
+            1482,
+            1529
+          ]
+        },
+        {
+          "name": "P_DoSpring",
+          "path": "src/p_map.c",
+          "lines": [
+            160,
+            502
+          ]
+        }
+      ],
+      "dependsOn": [
+        "momentum"
+      ]
+    },
+    {
+      "id": "flight-trails",
+      "name": "Flight paths and trail loops",
+      "purpose": "Converts orbit positions to movement and closes the player’s flight trail into a spatial effect.",
+      "paths": [
+        "src/p_user.c",
+        "src/p_inter.c",
+        "src/p_mobj.c"
+      ],
+      "functions": [
+        {
+          "name": "P_NightsTransferPoints",
+          "path": "src/p_user.c",
+          "lines": [
+            6460,
+            6865
+          ]
+        },
+        {
+          "name": "P_TouchSpecialThing",
+          "path": "src/p_inter.c",
+          "lines": [
+            352,
+            1930
+          ]
+        }
+      ],
+      "dependsOn": [
+        "momentum"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "retained-overspeed",
+      "node": "momentum",
+      "name": "Overspeed preservation",
+      "summary": "Ground input uses a speed budget that can preserve velocity gained from another mechanic.",
+      "behavior": "Measure horizontal motion relative to the conveyor both before and after player thrust. When ordinary movement starts above its cap, only trim input that increases its magnitude. If input crosses the cap from below, normalize to the movement cap. Restore conveyor motion to the resulting vector.",
+      "constants": [
+        {
+          "name": "Simulation frequency",
+          "value": 35,
+          "unit": "ticks per second",
+          "source": "src/doomdef.h:464"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 6046
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6323
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6327
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6331
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6340
+        },
+        {
+          "path": "src/doomdef.h",
+          "line": 464
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "momentum",
+        "speed-cap"
+      ]
+    },
+    {
+      "id": "reduced-air-control",
+      "node": "momentum",
+      "name": "Reduced airborne steering",
+      "summary": "Steering adds less velocity in the air, with tighter limits while rolling.",
+      "behavior": "Build an analog thrust vector from command direction and magnitude. Ordinary air input receives a two-bit reduction. In the rolling branch, suppress input aligned with the current forward or backward travel when the matching direction is held, and suppress it during dash charging. Remaining analog roll input is attenuated further on the ground than in the air.",
+      "constants": [
+        {
+          "name": "Air steering right shift",
+          "value": 2,
+          "unit": "bit positions per eligible air input, equivalent to one quarter before rounding",
+          "source": "src/p_user.c:6253"
+        },
+        {
+          "name": "Grounded roll steering right shift",
+          "value": 4,
+          "unit": "bit positions per eligible roll input, equivalent to one sixteenth before rounding",
+          "source": "src/p_user.c:6247"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 6236
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6241
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6245
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6247
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6253
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "air-control",
+        "steering"
+      ]
+    },
+    {
+      "id": "rolling-speed-budget",
+      "node": "momentum",
+      "name": "Rolling speed budget",
+      "summary": "Grounded rolling uses prior speed to decide what movement input can retain.",
+      "behavior": "For a grounded spinning avatar with relative motion, excluding charge and the separate air-dash state, derive its speed budget from the previous relative horizontal speed and the roll retention factor. The later speed pass applies the resulting cap to the conveyor-relative vector, allowing external slope and launch forces to be handled separately.",
+      "constants": [
+        {
+          "name": "Roll retention numerator applied to baseline friction",
+          "value": 549,
+          "unit": "dimensionless factor per simulation tick at 35 Hz",
+          "source": "src/p_user.c:6151"
+        },
+        {
+          "name": "Roll retention denominator",
+          "value": 500,
+          "unit": "dimensionless factor per simulation tick at 35 Hz",
+          "source": "src/p_user.c:6151"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 6038
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6046
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6149
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6151
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6327
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6340
+        },
+        {
+          "path": "src/p_spec.h",
+          "line": 1012
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "rolling",
+        "friction"
+      ]
+    },
+    {
+      "id": "charge-and-release",
+      "node": "momentum",
+      "name": "Charged ground dash",
+      "summary": "Slow grounded movement can charge a dash that sets launch speed when released.",
+      "behavior": "A grounded spin press can enter the charge state at low speed on a standable surface. Charging starts at the avatar’s minimum, builds by one fixed-point speed unit per eligible update, and bounds the stored speed on charge updates. Releasing while still grounded consumes the charge and launches along facing if the stored value is nonzero. Race modes suppress release propulsion in the opening time window.",
+      "constants": [
+        {
+          "name": "Standing dash entry speed threshold before avatar scale",
+          "value": 5,
+          "unit": "map units per tick at 35 Hz",
+          "source": "src/p_user.c:4742"
+        },
+        {
+          "name": "Race launch lockout after level time starts",
+          "value": 4,
+          "unit": "seconds measured as simulation ticks at 35 Hz",
+          "source": "src/p_user.c:4804"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 4731
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4742
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4749
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4764
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4774
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4798
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4804
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4809
+        },
+        {
+          "path": "src/m_fixed.h",
+          "line": 26
+        },
+        {
+          "path": "src/doomdef.h",
+          "line": 464
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "spin-dash",
+        "charge"
+      ]
+    },
+    {
+      "id": "running-roll-entry",
+      "node": "momentum",
+      "name": "Rolling from a run",
+      "summary": "A faster grounded avatar can enter a roll without resetting horizontal momentum.",
+      "behavior": "For a roll-capable avatar, a spin press outside the low-speed charge case enters the rolling state when grounded and above the run-to-roll threshold or on a surface too steep for the standable test. This branch changes flags and pose without assigning new horizontal velocity.",
+      "constants": [
+        {
+          "name": "Run-to-roll threshold before avatar scale",
+          "value": 5,
+          "unit": "map units per tick at 35 Hz",
+          "source": "src/p_user.c:4789"
+        },
+        {
+          "name": "Standable slope gradient denominator",
+          "value": 2,
+          "unit": "dimensionless slope-gradient divisor at each grounded spin check",
+          "source": "src/p_user.c:4731"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 4731
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4740
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4788
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4789
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4792
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "rolling",
+        "momentum"
+      ]
+    },
+    {
+      "id": "jump-and-platform-inheritance",
+      "node": "momentum",
+      "name": "Jump and platform velocity inheritance",
+      "summary": "A jump can carry vertical velocity from a platform moving in the launch direction.",
+      "behavior": "An ordinary jump seeds upward momentum, applies the avatar’s jump factor and uses the engine’s object-relative vertical setter. The jump then adds saved platform motion only if it points away from the supporting face, with the sign reversed for ceiling-running. Clear the saved platform momentum after this handoff.",
+      "constants": [
+        {
+          "name": "Base ordinary jump momentum numerator",
+          "value": 39,
+          "unit": "map units per tick at 35 Hz before division by four and avatar modifiers",
+          "source": "src/p_user.c:4616"
+        },
+        {
+          "name": "Base ordinary jump momentum denominator",
+          "value": 4,
+          "unit": "dimensionless divisor per accepted ordinary jump",
+          "source": "src/p_user.c:4616"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 4616
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4633
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4644
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4647
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4657
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "jump",
+        "moving-platform"
+      ]
+    },
+    {
+      "id": "wall-leap",
+      "node": "momentum",
+      "name": "Climbing wall leap",
+      "summary": "Jumping from a climb turns the avatar away from the wall and kicks outward.",
+      "behavior": "On the climbing jump branch, set an upward launch seed that depends on regular, underwater or powered state, reverse the facing direction, clear climbing and replace horizontal motion with a scaled kick along the new heading. The shared jump handler still applies its later jump factors.",
+      "constants": [
+        {
+          "name": "Unscaled horizontal kick speed",
+          "value": 6,
+          "unit": "map units per tick at 35 Hz",
+          "source": "src/p_user.c:4515"
+        },
+        {
+          "name": "Underwater climbing jump vertical seed",
+          "value": 2,
+          "unit": "map units per tick at 35 Hz before later jump-factor processing",
+          "source": "src/p_user.c:4505"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 4499
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4502
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4509
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4514
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4515
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 4644
+        }
+      ],
+      "capabilities": [
+        "character-movement"
+      ],
+      "tags": [
+        "wall-jump",
+        "climbing"
+      ]
+    },
+    {
+      "id": "slope-slide",
+      "node": "terrain",
+      "name": "Downhill slope acceleration",
+      "summary": "A slope can accelerate a player according to terrain steepness and rolling direction.",
+      "behavior": "A physical slope contributes thrust along its horizontal gradient, modulated by whether the character is spinning and how its velocity aligns with the slope. Shallow slopes can leave a standing player still. The solver scales eligible thrust by gravity strength and the current surface friction relative to default friction.",
+      "constants": [
+        {
+          "name": "Shallow slope cutoff denominator outside rolling",
+          "value": 4,
+          "unit": "dimensionless divisor of the unit slope gradient per slope check",
+          "source": "src/p_slopes.c:1120"
+        },
+        {
+          "name": "Stationary slope cutoff denominator",
+          "value": 2,
+          "unit": "dimensionless divisor of the unit slope gradient per slope check",
+          "source": "src/p_slopes.c:1123"
+        },
+        {
+          "name": "Spin alignment term divisor",
+          "value": 8,
+          "unit": "dimensionless factor per simulation tick at 35 Hz",
+          "source": "src/p_slopes.c:1140"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_slopes.c",
+          "line": 1110
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1120
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1123
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1127
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1140
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1148
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1151
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "surface-physics"
+      ],
+      "tags": [
+        "slope",
+        "downhill"
+      ]
+    },
+    {
+      "id": "ramp-takeoff",
+      "node": "terrain",
+      "name": "Slope-to-air momentum handoff",
+      "summary": "Leaving a physical slope reorients retained velocity into world-space launch motion.",
+      "behavior": "Use the standing slope to rotate the motion vector on departure. Expand the vertical component before rotation and contract it again afterward, so slope-induced lift does not dominate the launch. Clear the grounded slope reference once the departure is processed.",
+      "constants": [
+        {
+          "name": "Vertical input weight before slope rotation",
+          "value": 2,
+          "unit": "dimensionless multiplier per slope departure",
+          "source": "src/p_slopes.c:1024"
+        },
+        {
+          "name": "Vertical output divisor after slope rotation",
+          "value": 2,
+          "unit": "dimensionless divisor per slope departure",
+          "source": "src/p_slopes.c:1029"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_slopes.c",
+          "line": 988
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 994
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1014
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1024
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1029
+        },
+        {
+          "path": "src/p_slopes.c",
+          "line": 1036
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "surface-physics"
+      ],
+      "tags": [
+        "slope",
+        "ramp-launch"
+      ]
+    },
+    {
+      "id": "gravity-volumes",
+      "node": "terrain",
+      "name": "Local gravity in stacked geometry",
+      "summary": "A containing volume can change gravity and the supported face.",
+      "behavior": "Scan existing non-solid 3D floors the object occupies and use the first with a nondefault gravity factor, otherwise use the sector. Some sectors can flip gravity and the avatar’s top–bottom orientation. Water, gliding, climbing and flight modes can modify or suppress the acceleration before it is applied.",
+      "constants": [
+        {
+          "name": "Ordinary underwater gravity divisor",
+          "value": 3,
+          "unit": "dimensionless factor per simulation tick at 35 Hz",
+          "source": "src/p_mobj.c:1337"
+        },
+        {
+          "name": "Active glide or flight gravity divisor",
+          "value": 3,
+          "unit": "dimensionless factor per simulation tick at 35 Hz",
+          "source": "src/p_mobj.c:1343"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_mobj.c",
+          "line": 1303
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1309
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1315
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1323
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1328
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1336
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1341
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1403
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "gravity-volumes"
+      ],
+      "tags": [
+        "gravity",
+        "vertical-flip"
+      ]
+    },
+    {
+      "id": "directed-spring",
+      "node": "terrain",
+      "name": "Directed spring launch",
+      "summary": "A placed spring can steer a player by assigning horizontal and vertical launch components.",
+      "behavior": "Reject repeat activation in the same tic. For a standard spring the configured components determine how far the object can be moved clear of the contact surface and what velocity is set. A spring-strength ability can amplify the components before the final launch scales them by the geometric mean of the two object scales.",
+      "constants": [
+        {
+          "name": "Strong spring horizontal scaling numerator",
+          "value": 4,
+          "unit": "dimensionless numerator per eligible spring contact, divided by three",
+          "source": "src/p_map.c:305"
+        },
+        {
+          "name": "Strong spring vertical scaling numerator",
+          "value": 6,
+          "unit": "dimensionless numerator per eligible spring contact, divided by five",
+          "source": "src/p_map.c:307"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_map.c",
+          "line": 162
+        },
+        {
+          "path": "src/p_map.c",
+          "line": 168
+        },
+        {
+          "path": "src/p_map.c",
+          "line": 302
+        },
+        {
+          "path": "src/p_map.c",
+          "line": 338
+        },
+        {
+          "path": "src/p_map.c",
+          "line": 344
+        },
+        {
+          "path": "src/p_map.c",
+          "line": 382
+        },
+        {
+          "path": "src/p_map.c",
+          "line": 385
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "collision"
+      ],
+      "tags": [
+        "spring",
+        "launch"
+      ]
+    },
+    {
+      "id": "surface-stop",
+      "node": "terrain",
+      "name": "Ground friction and conveyor-relative stopping",
+      "summary": "The player can stop against ground friction while retaining conveyor transport.",
+      "behavior": "When both relative velocity components are below the scaled stop threshold and there is no qualifying movement command, spin or steep physical slope, reset to conveyor motion. Otherwise the normal friction branch uses the body’s surface friction after movement and baseline friction when a move leaves position unchanged. Spring activation excludes normal drag in that branch.",
+      "constants": [
+        {
+          "name": "Baseline fixed-point friction coefficient numerator",
+          "value": "0xE8",
+          "unit": "ratio numerator expressed as 0xE8 over 256 per friction update at 35 Hz",
+          "source": "src/p_spec.h:1012"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_mobj.c",
+          "line": 1502
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1510
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1513
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1515
+        },
+        {
+          "path": "src/p_mobj.c",
+          "line": 1522
+        },
+        {
+          "path": "src/p_spec.h",
+          "line": 1012
+        },
+        {
+          "path": "src/m_fixed.h",
+          "line": 26
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "surface-physics"
+      ],
+      "tags": [
+        "friction",
+        "conveyor"
+      ]
+    },
+    {
+      "id": "axis-flight-transfer",
+      "node": "flight-trails",
+      "name": "Axis-guided flight transfer",
+      "summary": "An orbit-based flight segment can hand off to travel between axes.",
+      "behavior": "Normal orbit motion takes the difference between consecutive points on the same horizontal orbit. When transferring to the closest axis instead, set horizontal motion toward the next axis using the transfer speed divisor. Check the attempted horizontal movement before evaluating transfer point logic.",
+      "constants": [
+        {
+          "name": "Between-axis flight speed divisor",
+          "value": 10,
+          "unit": "dimensionless divisor per axis transfer update at 35 Hz",
+          "source": "src/p_user.c:6465"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 6460
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6462
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6465
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6471
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 6478
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "rail-movement"
+      ],
+      "tags": [
+        "orbit",
+        "flight"
+      ]
+    },
+    {
+      "id": "flight-trail-loop",
+      "node": "flight-trails",
+      "name": "Flight trail loop capture",
+      "summary": "Crossing an earlier point on a flight trail can sweep nearby targets and collectibles.",
+      "behavior": "Sample the flight path with a temporary helper at mid-height each tick. On eligible contact with the player’s own older helper, average relevant trail samples to find a three-dimensional center and use the distance to the touched sample as the effect radius. Loops below the minimum radius are discarded. Targets inside the remaining radius can be damaged, revealed, or drawn to the player according to their type.",
+      "constants": [
+        {
+          "name": "Minimum accepted loop radius",
+          "value": 30,
+          "unit": "map units per loop closure evaluation",
+          "source": "src/p_inter.c:1138"
+        },
+        {
+          "name": "Powered loop radius multiplier",
+          "value": 2,
+          "unit": "dimensionless multiplier per powered closure",
+          "source": "src/p_inter.c:1134"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/p_user.c",
+          "line": 7470
+        },
+        {
+          "path": "src/p_user.c",
+          "line": 7473
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1089
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1116
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1126
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1132
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1138
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1155
+        },
+        {
+          "path": "src/p_inter.c",
+          "line": 1188
+        }
+      ],
+      "capabilities": [
+        "character-movement",
+        "area-effects"
+      ],
+      "tags": [
+        "flight",
+        "loops"
+      ]
+    }
+  ]
+}
