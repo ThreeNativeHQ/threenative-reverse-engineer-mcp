@@ -1,0 +1,1379 @@
+{
+  "version": 1,
+  "id": "ac-decomp",
+  "title": "Animal Crossing",
+  "repo": "https://github.com/ACreTeam/ac-decomp",
+  "sha": "986dce2514c2d4a2ba5fefb75360fa3e4f3a04c0",
+  "nodes": [
+    {
+      "id": "calendar",
+      "name": "Town clock and seasons",
+      "purpose": "Read the hardware clock, detect save-day rollover and choose seasonal scenery for the current climate.",
+      "paths": [
+        "src/game/m_time.c"
+      ],
+      "functions": [
+        {
+          "name": "mTM_time",
+          "path": "src/game/m_time.c",
+          "lines": [
+            448,
+            522
+          ]
+        },
+        {
+          "name": "mTM_renewal_renew_time",
+          "path": "src/game/m_time.c",
+          "lines": [
+            276,
+            290
+          ]
+        },
+        {
+          "name": "mTM_get_termIdx",
+          "path": "src/game/m_time.c",
+          "lines": [
+            164,
+            182
+          ]
+        },
+        {
+          "name": "mTM_set_season_com",
+          "path": "src/game/m_time.c",
+          "lines": [
+            189,
+            196
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "weather",
+      "name": "Town weather",
+      "purpose": "Select climate by calendar interval and move the world between different precipitation profiles.",
+      "paths": [
+        "src/game/m_kankyo_weather.c_inc",
+        "src/actor/ac_weather.c"
+      ],
+      "functions": [
+        {
+          "name": "mEnv_GetWeatherChangeStep",
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "lines": [
+            16,
+            54
+          ]
+        },
+        {
+          "name": "mEnv_RandomWeather",
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "lines": [
+            67,
+            144
+          ]
+        },
+        {
+          "name": "mEnv_DecideWeather_NormalGameStart",
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "lines": [
+            488,
+            534
+          ]
+        },
+        {
+          "name": "aWeather_RequestChangeWeather",
+          "path": "src/actor/ac_weather.c",
+          "lines": [
+            87,
+            99
+          ]
+        },
+        {
+          "name": "aWeather_RenewWeatherLevel",
+          "path": "src/actor/ac_weather.c",
+          "lines": [
+            587,
+            603
+          ]
+        },
+        {
+          "name": "aWeather_ChangeWeather",
+          "path": "src/actor/ac_weather.c",
+          "lines": [
+            558,
+            579
+          ]
+        }
+      ],
+      "dependsOn": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "resident-schedules",
+      "name": "Resident schedules",
+      "purpose": "Translate the town clock into resident activity and reconcile that schedule with walking, house entry and conversations.",
+      "paths": [
+        "src/game/m_npc_schedule.c",
+        "src/actor/npc/ac_npc_schedule.c_inc",
+        "src/actor/npc/ac_npc_schedule_field.c_inc",
+        "src/actor/npc/ac_npc_schedule_in_house.c_inc",
+        "src/actor/npc/ac_npc_think_sleep.c_inc"
+      ],
+      "functions": [
+        {
+          "name": "mNPS_schedule_manager_sub",
+          "path": "src/game/m_npc_schedule.c",
+          "lines": [
+            136,
+            158
+          ]
+        },
+        {
+          "name": "mNPS_schedule_manager",
+          "path": "src/game/m_npc_schedule.c",
+          "lines": [
+            196,
+            211
+          ]
+        },
+        {
+          "name": "aNPC_field_schedule_main_proc",
+          "path": "src/actor/npc/ac_npc_schedule_field.c_inc",
+          "lines": [
+            19,
+            47
+          ]
+        },
+        {
+          "name": "aNPC_in_house_schedule_main_proc",
+          "path": "src/actor/npc/ac_npc_schedule_in_house.c_inc",
+          "lines": [
+            16,
+            56
+          ]
+        },
+        {
+          "name": "aNPC_think_sleep_set_force_schedule",
+          "path": "src/actor/npc/ac_npc_think_sleep.c_inc",
+          "lines": [
+            1,
+            11
+          ]
+        }
+      ],
+      "dependsOn": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "fish-spawns",
+      "name": "Fish availability and habitat",
+      "purpose": "Select fish populations from date, hour, water type, town quality and event status.",
+      "paths": [
+        "src/actor/ac_set_ovl_gyoei.c",
+        "include/ac_set_ovl_gyoei.h"
+      ],
+      "functions": [
+        {
+          "name": "aSOG_gyoei_chk_term_info",
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "lines": [
+            1794,
+            1871
+          ]
+        },
+        {
+          "name": "aSOG_gyoei_make_range_data",
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "lines": [
+            2092,
+            2151
+          ]
+        },
+        {
+          "name": "aSOG_gyoei_get_idx_sub",
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "lines": [
+            1339,
+            1389
+          ]
+        },
+        {
+          "name": "aSOG_gyoei_check_fishing_event",
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "lines": [
+            1888,
+            1910
+          ]
+        }
+      ],
+      "dependsOn": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "rod-and-fish",
+      "name": "Rod, bobber and fish",
+      "purpose": "Integrate the cast, let swimming fish notice the float, and coordinate bite and retrieval between actors.",
+      "paths": [
+        "src/actor/ac_uki_move.c_inc",
+        "src/actor/ac_gyo_test.c"
+      ],
+      "functions": [
+        {
+          "name": "aUKI_parabola_init",
+          "path": "src/actor/ac_uki_move.c_inc",
+          "lines": [
+            217,
+            257
+          ]
+        },
+        {
+          "name": "aUKI_cast",
+          "path": "src/actor/ac_uki_move.c_inc",
+          "lines": [
+            575,
+            588
+          ]
+        },
+        {
+          "name": "aGTT_search_Uki",
+          "path": "src/actor/ac_gyo_test.c",
+          "lines": [
+            300,
+            346
+          ]
+        },
+        {
+          "name": "aGTT_touch",
+          "path": "src/actor/ac_gyo_test.c",
+          "lines": [
+            565,
+            614
+          ]
+        },
+        {
+          "name": "aGTT_bite",
+          "path": "src/actor/ac_gyo_test.c",
+          "lines": [
+            616,
+            691
+          ]
+        },
+        {
+          "name": "aGTT_bite_init",
+          "path": "src/actor/ac_gyo_test.c",
+          "lines": [
+            807,
+            811
+          ]
+        }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "insect-spawns",
+      "name": "Insect availability and habitat",
+      "purpose": "Combine clock-dependent populations with local surfaces and placed objects before spawning insects.",
+      "paths": [
+        "src/actor/ac_set_ovl_insect.c",
+        "include/ac_set_ovl_insect.h"
+      ],
+      "functions": [
+        {
+          "name": "aSOI_ins_chk_term_info",
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "lines": [
+            1110,
+            1171
+          ]
+        },
+        {
+          "name": "aSOI_ins_make_range_data",
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "lines": [
+            1364,
+            1411
+          ]
+        },
+        {
+          "name": "aSOI_make_live_ut",
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "lines": [
+            1939,
+            1993
+          ]
+        },
+        {
+          "name": "aSOI_ins_decide_insect",
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "lines": [
+            1995,
+            2058
+          ]
+        }
+      ],
+      "dependsOn": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "insect-capture",
+      "name": "Insect reactions and net capture",
+      "purpose": "Accumulate disturbance from surrounding actors and test the animated net against eligible insects in world space.",
+      "paths": [
+        "src/actor/ac_insect_move.c_inc",
+        "include/ac_insect_h.h",
+        "src/actor/ac_ins_chou.c",
+        "src/game/m_player_main_swing_net.c_inc",
+        "src/game/m_player_common.c_inc"
+      ],
+      "functions": [
+        {
+          "name": "aINS_get_stress_sub",
+          "path": "src/actor/ac_insect_move.c_inc",
+          "lines": [
+            120,
+            157
+          ]
+        },
+        {
+          "name": "aINS_calc_patience",
+          "path": "src/actor/ac_insect_move.c_inc",
+          "lines": [
+            180,
+            195
+          ]
+        },
+        {
+          "name": "aICH_hover",
+          "path": "src/actor/ac_ins_chou.c",
+          "lines": [
+            497,
+            525
+          ]
+        },
+        {
+          "name": "aINS_get_catch_range",
+          "path": "src/actor/ac_insect_move.c_inc",
+          "lines": [
+            297,
+            330
+          ]
+        },
+        {
+          "name": "Player_actor_Item_CheckLocalCapture_forNet",
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "lines": [
+            104,
+            163
+          ]
+        },
+        {
+          "name": "Player_actor_CheckCapture_forNet",
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "lines": [
+            178,
+            235
+          ]
+        },
+        {
+          "name": "Player_actor_CatchSomethingCheck_common",
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "lines": [
+            237,
+            275
+          ]
+        }
+      ],
+      "dependsOn": []
+    }
+  ],
+  "cards": [
+    {
+      "id": "real-time-town-day",
+      "node": "calendar",
+      "name": "Clock-driven town day",
+      "summary": "An actual clock reading advances the town through its daily routine, including across play sessions.",
+      "behavior": "Read the real-time clock when it is enabled and healthy. Derive an activity timestamp as seconds since midnight for the rest of the simulation. Compare the year, month and day against the saved renewal date. A changed date updates that saved stamp and raises renewal flags that consumers such as town weather can clear independently after performing their daily work.",
+      "constants": [
+        {
+          "name": "Seconds per hour",
+          "value": 3600,
+          "unit": "seconds per clock hour",
+          "source": "src/game/m_time.c:397"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/m_time.c",
+          "line": 460
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 503
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 276
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 240
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 492
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 496
+        }
+      ],
+      "capabilities": [
+        "Real-time clock",
+        "Daily state renewal"
+      ],
+      "tags": [
+        "calendar",
+        "clock",
+        "persistence"
+      ]
+    },
+    {
+      "id": "seasonal-scenery",
+      "node": "calendar",
+      "name": "Date-selected seasonal scenery",
+      "summary": "Town scenery can change at several boundaries inside a season while an island climate keeps a fixed summer appearance.",
+      "behavior": "Walk a chronological list of inclusive month and day cutoffs and pick the first term whose end has not passed. Each term supplies a season and two selections for background objects. December 9 still uses the autumn term; the following day selects a winter term. The island climate bypasses the date lookup and uses a fixed summer term.",
+      "constants": [
+        {
+          "name": "Last day of the late-autumn term",
+          "value": 9,
+          "unit": "calendar day in December, inclusive",
+          "source": "src/game/m_time.c:138"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/m_time.c",
+          "line": 137
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 143
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 103
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 171
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 175
+        },
+        {
+          "path": "src/game/m_time.c",
+          "line": 192
+        }
+      ],
+      "capabilities": [
+        "Seasonal environment",
+        "Climate-specific scenery"
+      ],
+      "tags": [
+        "calendar",
+        "season",
+        "environment"
+      ]
+    },
+    {
+      "id": "date-weighted-weather",
+      "node": "weather",
+      "name": "Date-weighted weather",
+      "summary": "The town picks plausible weather for its date while preserving continuity if the player resumes on the same day.",
+      "behavior": "Choose the first weather period whose month and inclusive day cutoff contain the current date. Draw against cumulative weights to resolve a weather type and intensity. The period ending July 15 gives clear skies half the weight, rain three tenths and heavy rain two tenths. On a new day an active event with its own weather can override the draw. A normal load on the same day uses the saved weather, with a rain-to-clear exception during the introductory job.",
+      "constants": [
+        {
+          "name": "Wet-summer clear weight",
+          "value": 5,
+          "unit": "tenths of a weather draw",
+          "source": "src/game/m_kankyo_weather.c_inc:79"
+        },
+        {
+          "name": "Wet-summer light rain weight",
+          "value": 3,
+          "unit": "tenths of a weather draw",
+          "source": "src/game/m_kankyo_weather.c_inc:79"
+        },
+        {
+          "name": "Wet-summer heavy rain weight",
+          "value": 2,
+          "unit": "tenths of a weather draw",
+          "source": "src/game/m_kankyo_weather.c_inc:79"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 27
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 44
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 79
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 114
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 124
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 450
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 492
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 511
+        },
+        {
+          "path": "src/game/m_kankyo_weather.c_inc",
+          "line": 514
+        }
+      ],
+      "capabilities": [
+        "Weighted procedural weather",
+        "Saved daily weather",
+        "Event override"
+      ],
+      "tags": [
+        "weather",
+        "calendar",
+        "environment"
+      ]
+    },
+    {
+      "id": "precipitation-transition",
+      "node": "weather",
+      "name": "Gradual precipitation changes",
+      "summary": "Precipitation intensifies and subsides in steps and drains before the outdoor particle type is swapped.",
+      "behavior": "For a change of weather type, queue the replacement and drive the current intensity toward zero. While a level differs from its target, count weather updates and move the level one step toward the target at each threshold, updating ambience. Outdoors, switch profiles once the previous level is zero and its live particles have disappeared. Changes within the current weather type adjust its target level directly.",
+      "constants": [
+        {
+          "name": "Interval between level steps",
+          "value": 180,
+          "unit": "weather-actor updates per step while intensity differs, rate unverified",
+          "source": "src/actor/ac_weather.c:593"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_weather.c",
+          "line": 87
+        },
+        {
+          "path": "src/actor/ac_weather.c",
+          "line": 94
+        },
+        {
+          "path": "src/actor/ac_weather.c",
+          "line": 561
+        },
+        {
+          "path": "src/actor/ac_weather.c",
+          "line": 569
+        },
+        {
+          "path": "src/actor/ac_weather.c",
+          "line": 587
+        },
+        {
+          "path": "src/actor/ac_weather.c",
+          "line": 695
+        }
+      ],
+      "capabilities": [
+        "Weather transitions",
+        "Ambient audio updates"
+      ],
+      "tags": [
+        "weather",
+        "particles",
+        "audio"
+      ]
+    },
+    {
+      "id": "resident-daily-routine",
+      "node": "resident-schedules",
+      "name": "Resident daily routines",
+      "summary": "Villagers have different daily windows for sleep, staying indoors and going out.",
+      "behavior": "Assign each resident a daily timetable based on its profile. Use time since midnight to select the first activity whose end is strictly later than the current time. An activity therefore changes at the exact cutoff. For example, one routine sleeps until 05:00 and stays home until 06:00, while another sleeps until 08:00. The first job and an active holiday can set all town residents to outdoor activity while the island resident keeps its own schedule.",
+      "constants": [
+        {
+          "name": "Example early wake cutoff",
+          "value": 5,
+          "unit": "clock hour since midnight, exclusive end of sleep",
+          "source": "src/game/m_npc_schedule.c:9"
+        },
+        {
+          "name": "Example early exit cutoff",
+          "value": 6,
+          "unit": "clock hour since midnight, exclusive end of staying indoors",
+          "source": "src/game/m_npc_schedule.c:10"
+        },
+        {
+          "name": "Example later wake cutoff",
+          "value": 8,
+          "unit": "clock hour since midnight, exclusive end of sleep",
+          "source": "src/game/m_npc_schedule.c:33"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 108
+        },
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 136
+        },
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 143
+        },
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 164
+        },
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 196
+        },
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 210
+        }
+      ],
+      "capabilities": [
+        "NPC daily schedules",
+        "Town activity overrides"
+      ],
+      "tags": [
+        "npc",
+        "calendar",
+        "schedule"
+      ]
+    },
+    {
+      "id": "resident-house-transition",
+      "node": "resident-schedules",
+      "name": "Resident house entry",
+      "summary": "A new indoor schedule changes what a resident tries to do in the world before changing where the resident appears.",
+      "behavior": "An outdoor resident adopts the indoor schedule only while wandering, while in its home block and outside a conversation. The indoor schedule starts by going to the house unless the resident is already home or at its entrance. The resident enters after the homeward action, unless a pitfall interrupts the trip and sends it back to the homeward step.",
+      "constants": [],
+      "sources": [
+        {
+          "path": "src/actor/npc/ac_npc_schedule.c_inc",
+          "line": 18
+        },
+        {
+          "path": "src/actor/npc/ac_npc_schedule.c_inc",
+          "line": 29
+        },
+        {
+          "path": "src/actor/npc/ac_npc_schedule_field.c_inc",
+          "line": 35
+        },
+        {
+          "path": "src/actor/npc/ac_npc_schedule_in_house.c_inc",
+          "line": 22
+        },
+        {
+          "path": "src/actor/npc/ac_npc_schedule_in_house.c_inc",
+          "line": 58
+        }
+      ],
+      "capabilities": [
+        "Spatial NPC transitions",
+        "Interruptible routines"
+      ],
+      "tags": [
+        "npc",
+        "schedule",
+        "navigation"
+      ]
+    },
+    {
+      "id": "resident-wake-override",
+      "node": "resident-schedules",
+      "name": "Temporary wakefulness",
+      "summary": "A sleeping resident can temporarily become available after a conversation or opening an umbrella.",
+      "behavior": "When an uninterrupted sleeping resident finishes either action, force an indoor activity in its home block or an outdoor activity elsewhere. Recompute the normal scheduled activity during each manager update and count down the temporary override. Once it expires, the resident resumes the activity appropriate to the current time.",
+      "constants": [
+        {
+          "name": "Forced activity duration",
+          "value": 7200,
+          "unit": "schedule-manager updates per override, rate unverified",
+          "source": "src/actor/npc/ac_npc_think_sleep.c_inc:10"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/npc/ac_npc_think_sleep.c_inc",
+          "line": 1
+        },
+        {
+          "path": "src/actor/npc/ac_npc_think_sleep.c_inc",
+          "line": 13
+        },
+        {
+          "path": "src/actor/npc/ac_npc_think_sleep.c_inc",
+          "line": 18
+        },
+        {
+          "path": "src/game/m_npc_schedule.c",
+          "line": 150
+        }
+      ],
+      "capabilities": [
+        "Interruptible sleep",
+        "Timed NPC behavior"
+      ],
+      "tags": [
+        "npc",
+        "schedule",
+        "interaction"
+      ]
+    },
+    {
+      "id": "fish-seasonal-blend",
+      "node": "fish-spawns",
+      "name": "Seasonal fish turnover",
+      "summary": "Fish availability can overlap across neighboring parts of the calendar instead of flipping every species at once.",
+      "behavior": "Split months into two availability terms and select a separate time-of-day slot from the current hour. A saved random day offset positions the transition interval around the upcoming term boundary. During a blend the current term contribution starts at five sixths and steps down to one sixth across the table; the saved term uses the complementary weight. Major date skips can reset to the current term. The island, open ocean and fishing-event branches in this selector use a full single-term weight.",
+      "constants": [
+        {
+          "name": "Date split cutoff",
+          "value": 15,
+          "unit": "calendar days into the month, inclusive end of the first term",
+          "source": "src/actor/ac_set_ovl_gyoei.c:1811"
+        },
+        {
+          "name": "Blend length",
+          "value": 5,
+          "unit": "calendar days per transition",
+          "source": "include/ac_set_ovl_gyoei.h:12"
+        },
+        {
+          "name": "Blend weight denominator",
+          "value": 6,
+          "unit": "weight parts per date-based spawn roll",
+          "source": "src/actor/ac_set_ovl_gyoei.c:1796"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1752
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1782
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1794
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1818
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1847
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1858
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 2115
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 2142
+        }
+      ],
+      "capabilities": [
+        "Calendar-based population",
+        "Weighted spawn blending"
+      ],
+      "tags": [
+        "fishing",
+        "spawning",
+        "calendar"
+      ]
+    },
+    {
+      "id": "fish-local-habitat",
+      "node": "fish-spawns",
+      "name": "Local fish habitat",
+      "summary": "The town rating changes how readily fish appear, while local terrain controls which fish can use the selected water.",
+      "behavior": "Choose a candidate table from the water context, including sea, river and pool. Draw over the total remaining weight, then scan the weights scaled by the town environmental rank. A smaller rank factor leaves room for the draw to yield no fish. Reject candidates whose special water features are absent, and retry without a terrain-rejected candidate. A waterfall or pool specialist requires that feature in the local block.",
+      "constants": [
+        {
+          "name": "Lowest town-rank weight factor",
+          "value": 0.5,
+          "unit": "multiplier per candidate weight on each spawn attempt",
+          "source": "src/actor/ac_set_ovl_gyoei.c:1401"
+        },
+        {
+          "name": "Second town-rank weight factor",
+          "value": 0.75,
+          "unit": "multiplier per candidate weight on each spawn attempt",
+          "source": "src/actor/ac_set_ovl_gyoei.c:1402"
+        },
+        {
+          "name": "Third town-rank weight factor",
+          "value": 0.875,
+          "unit": "multiplier per candidate weight on each spawn attempt",
+          "source": "src/actor/ac_set_ovl_gyoei.c:1403"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1296
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1348
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1358
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1366
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1373
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1430
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 2115
+        }
+      ],
+      "capabilities": [
+        "Habitat constraints",
+        "Weighted population selection"
+      ],
+      "tags": [
+        "fishing",
+        "spawning",
+        "terrain"
+      ]
+    },
+    {
+      "id": "fishing-event-stock",
+      "node": "fish-spawns",
+      "name": "Event-specific fish stock",
+      "summary": "An active fishing competition can temporarily change what is available at river features.",
+      "behavior": "During either fishing competition, a river block with a pool, bridge or waterfall can use the competition population. Make one substitution roll after the first qualifying feature. If it succeeds, use the competition table without seasonal interpolation. If it fails, keep the ordinary river population selection.",
+      "constants": [
+        {
+          "name": "Competition stock roll",
+          "value": 0.75,
+          "unit": "probability per eligible table selection",
+          "source": "src/actor/ac_set_ovl_gyoei.c:1901"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1888
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1895
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 1898
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 2128
+        },
+        {
+          "path": "src/actor/ac_set_ovl_gyoei.c",
+          "line": 2144
+        }
+      ],
+      "capabilities": [
+        "Event-based spawning",
+        "Zone-specific event rules"
+      ],
+      "tags": [
+        "fishing",
+        "event",
+        "spawning"
+      ]
+    },
+    {
+      "id": "fishing-cast-and-detection",
+      "node": "rod-and-fish",
+      "name": "Cast splash and fish detection",
+      "summary": "Casting very close to a fish can scare it, while a settled float can attract a fish that is facing it.",
+      "behavior": "Build the cast from the bobber and target positions. Apply a displacement on each cast update and subtract a fixed vector from the next displacement, producing the arc. On water contact, splash and begin the floating wait. Fish that evaluate the splash inside their size-dependent escape distance turn away. Outside that reaction, fish can approach after the cast cooldown if the float is close enough in distance and height and inside the heading tolerance. The upgraded rod widens several heading tolerances without extending the distance table.",
+      "constants": [
+        {
+          "name": "Cast trajectory initialization parameter",
+          "value": 50,
+          "unit": "update-count parameter per cast trajectory, rate unverified",
+          "source": "src/actor/ac_uki_move.c_inc:842"
+        },
+        {
+          "name": "Cast detection lockout",
+          "value": 40,
+          "unit": "floating-wait countdown updates per cast, rate unverified",
+          "source": "src/actor/ac_uki_move.c_inc:843"
+        },
+        {
+          "name": "Escape radius for the smallest two size classes",
+          "value": 17,
+          "unit": "world units per splash proximity test",
+          "source": "src/actor/ac_gyo_test.c:324"
+        },
+        {
+          "name": "Escape radius for larger size classes",
+          "value": 22,
+          "unit": "world units per splash proximity test",
+          "source": "src/actor/ac_gyo_test.c:326"
+        },
+        {
+          "name": "Exclusive vertical detection limit",
+          "value": 10,
+          "unit": "world units per detection test",
+          "source": "src/actor/ac_gyo_test.c:336"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 239
+        },
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 266
+        },
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 575
+        },
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 600
+        },
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 839
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 50
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 55
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 329
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 335
+        }
+      ],
+      "capabilities": [
+        "Scripted cast arc",
+        "Fish awareness",
+        "Directional detection"
+      ],
+      "tags": [
+        "fishing",
+        "physics",
+        "ai"
+      ]
+    },
+    {
+      "id": "fishing-bite-window",
+      "node": "rod-and-fish",
+      "name": "Nibble and hook timing",
+      "summary": "Visual contact can precede a true bite. Rod choice and fish class affect the available response time.",
+      "behavior": "When an approaching fish reaches its size-based contact distance and the float is available, link the two actors and enter the touch state. Contact may result in another nibble and a delay, or a bite. On bite, the fish timer starts at twice the selected rod and fish-class table value. Before retrieval starts the timer can expire and the fish is removed. If the float signals retrieval in progress, the fish follows it, then transitions to the comeback action on the completion signal.",
+      "constants": [
+        {
+          "name": "Initial contact counter",
+          "value": 5,
+          "unit": "eligible contacts per countdown when the other bite branch is false",
+          "source": "src/actor/ac_gyo_test.c:803"
+        },
+        {
+          "name": "Bite timer scale",
+          "value": 2,
+          "unit": "fish updates per table time unit, rate unverified",
+          "source": "src/actor/ac_gyo_test.c:808"
+        },
+        {
+          "name": "Shortest standard rod bite table value",
+          "value": 10,
+          "unit": "table time units per bite, doubled before countdown",
+          "source": "src/actor/ac_gyo_test.c:61"
+        },
+        {
+          "name": "Shortest upgraded rod bite table value",
+          "value": 11,
+          "unit": "table time units per bite, doubled before countdown",
+          "source": "src/actor/ac_gyo_test.c:62"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 551
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 577
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 586
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 602
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 628
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 681
+        },
+        {
+          "path": "src/actor/ac_gyo_test.c",
+          "line": 807
+        },
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 709
+        },
+        {
+          "path": "src/actor/ac_uki_move.c_inc",
+          "line": 723
+        }
+      ],
+      "capabilities": [
+        "Timed player response",
+        "Actor state synchronization"
+      ],
+      "tags": [
+        "fishing",
+        "reaction",
+        "state-machine"
+      ]
+    },
+    {
+      "id": "insect-calendar-population",
+      "node": "insect-spawns",
+      "name": "Insect activity by month and hour",
+      "summary": "Town insects use month and hour tables, while island insects draw from a separate set.",
+      "behavior": "Cache spawn candidates for the active area type and refresh the normal list on a month or time-band change. The town table selects entries by calendar month and a clock-hour band. During the randomized monthly handover, include weighted entries from both terms using complementary factors. The island generates its own time-band list without the town monthly blend.",
+      "constants": [
+        {
+          "name": "Town month blending interval",
+          "value": 5,
+          "unit": "calendar days per transition",
+          "source": "include/ac_set_ovl_insect.h:12"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1042
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1097
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1105
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1150
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1199
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1355
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1369
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1389
+        }
+      ],
+      "capabilities": [
+        "Calendar-driven insect availability",
+        "Climate-specific populations"
+      ],
+      "tags": [
+        "insects",
+        "spawning",
+        "calendar"
+      ]
+    },
+    {
+      "id": "insect-habitat-filter",
+      "node": "insect-spawns",
+      "name": "Insects on local habitat",
+      "summary": "Nearby scenery and placed objects affect which insects are available to catch.",
+      "behavior": "Check the upcoming block for eligible habitat using its terrain collision attributes, foreground objects and buried-object data. Zero out entries for unavailable habitat categories before the weighted pick. When candy or appropriate trash can host a spawn, constrain the candidate weights to the corresponding habitat options. For the final placement scan, mark qualifying terrain cells and leave a two-cell border around the block.",
+      "constants": [
+        {
+          "name": "Placement scan border",
+          "value": 2,
+          "unit": "terrain cells per edge on each habitat scan",
+          "source": "src/actor/ac_set_ovl_insect.c:1953"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1951
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 1954
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 2006
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 2037
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 2042
+        },
+        {
+          "path": "src/actor/ac_set_ovl_insect.c",
+          "line": 2053
+        }
+      ],
+      "capabilities": [
+        "Habitat-specific insect spawning",
+        "Object-dependent populations"
+      ],
+      "tags": [
+        "insects",
+        "spawning",
+        "terrain"
+      ]
+    },
+    {
+      "id": "insect-movement-disturbance",
+      "node": "insect-capture",
+      "name": "Movement-sensitive insect reactions",
+      "summary": "Fast movement near an insect builds disturbance, while calm updates let that disturbance decay.",
+      "behavior": "For each eligible nearby actor, measure horizontal displacement since its last update and multiply it by a distance-band factor. Use the strongest disturbance for the insect. Add a scaled amount to its meter while disturbance is present, and subtract a fixed step on quiet updates. A hovering butterfly checks the meter and may leave its hover state, with some species changing to an avoidance flight.",
+      "constants": [
+        {
+          "name": "Proximity band size",
+          "value": 20,
+          "unit": "world units per distance band when evaluating an actor update",
+          "source": "src/actor/ac_insect_move.c_inc:142"
+        },
+        {
+          "name": "Quiet decay step and stress gain multiplier",
+          "value": 0.5,
+          "unit": "meter points per quiet update or gain fraction per disturbed update, rate unverified",
+          "source": "include/ac_insect_h.h:15"
+        },
+        {
+          "name": "Butterfly disturbance trigger",
+          "value": 90,
+          "unit": "meter points per hover decision",
+          "source": "src/actor/ac_ins_chou.c:333"
+        },
+        {
+          "name": "Disturbance cap",
+          "value": 100,
+          "unit": "meter points after each calculation",
+          "source": "src/actor/ac_insect_move.c_inc:191"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 128
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 142
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 149
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 159
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 180
+        },
+        {
+          "path": "src/actor/ac_ins_chou.c",
+          "line": 322
+        },
+        {
+          "path": "src/actor/ac_ins_chou.c",
+          "line": 497
+        }
+      ],
+      "capabilities": [
+        "Proximity and movement sensing",
+        "Accumulating behavioral response"
+      ],
+      "tags": [
+        "insects",
+        "ai",
+        "stealth"
+      ]
+    },
+    {
+      "id": "insect-net-capture",
+      "node": "insect-capture",
+      "name": "World-space net capture",
+      "summary": "A swing tests insect volumes against the current net position, and the upgraded net tolerates a wider miss.",
+      "behavior": "During the swing, eligible insects register their current world positions and species-specific radii. Some species register only when the angle from the insect to the player is within the limit relative to the insect heading. Once the swing passes its activation frame, compare each registered center with the three-dimensional capture axis through the net, applying the net radius plus the target radius and a longitudinal extent check. The first accepted target is latched for that swing.",
+      "constants": [
+        {
+          "name": "Baseline target radius",
+          "value": 8,
+          "unit": "world units per insect registration",
+          "source": "src/actor/ac_insect_move.c_inc:299"
+        },
+        {
+          "name": "Angle gate for some insect species",
+          "value": 90,
+          "unit": "degrees per registration check",
+          "source": "src/actor/ac_insect_move.c_inc:290"
+        },
+        {
+          "name": "Standard net radial allowance",
+          "value": 15,
+          "unit": "world units added to target radius per swing check",
+          "source": "src/game/m_player_main_swing_net.c_inc:127"
+        },
+        {
+          "name": "Upgraded net radial allowance",
+          "value": 21,
+          "unit": "world units added to target radius per swing check",
+          "source": "src/game/m_player_main_swing_net.c_inc:125"
+        },
+        {
+          "name": "Exclusive swing activation frame",
+          "value": 6,
+          "unit": "animation frames from swing start",
+          "source": "src/game/m_player_main_swing_net.c_inc:278"
+        }
+      ],
+      "sources": [
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 28
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 285
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 297
+        },
+        {
+          "path": "src/actor/ac_insect_move.c_inc",
+          "line": 332
+        },
+        {
+          "path": "src/game/m_player_common.c_inc",
+          "line": 2469
+        },
+        {
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "line": 104
+        },
+        {
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "line": 178
+        },
+        {
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "line": 237
+        },
+        {
+          "path": "src/game/m_player_main_swing_net.c_inc",
+          "line": 277
+        }
+      ],
+      "capabilities": [
+        "Tool hit volume",
+        "Animation-gated collection"
+      ],
+      "tags": [
+        "insects",
+        "net",
+        "collision"
+      ]
+    }
+  ]
+}
