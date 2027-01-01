@@ -32,6 +32,24 @@ batch is being authored, add `--isolated` to check one game's schema and pinned 
 without requiring every sibling Tier-1 file to exist; the full library check stays mandatory
 before release.
 
+## MCP server
+
+The server needs only Node 20 and reads the data of its own checkout. It works with any engine:
+
+```json
+{ "mcpServers": { "game-references": {
+  "command": "npx", "args": ["-y", "github:ThreeNativeHQ/threenative-reverse-engineer-mcp#<commit>"] } } }
+```
+
+| Tool | Use |
+| --- | --- |
+| `reference_search` | Finds mechanic cards and map nodes for a mechanic in plain words |
+| `reference_detail` | Reads one card or node with its constants and pinned sources, or lists a game |
+| `reference_watch` | Takes frames of a gameplay video into a temporary folder. Needs `yt-dlp` and `ffmpeg` |
+
+`threenative-engine-mcp` serves the same library from the release assets, together with the
+capabilities of its engine.
+
 ## Scope: 3D only
 
 The ThreeNative engine is 3D only, so this library holds 3D games only. Do not add a catalog
